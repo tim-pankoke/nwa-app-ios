@@ -9,18 +9,28 @@ extension ShippedRuleBookTests {
     #expect(try stillWaters().filter { $0.rules == nil }.map(\.number) == [])
   }
 
-  /// Neither the page of these nor the Permit names a Rule. The Permit marks 149, whose
-  /// page names none either, with the sign of a key.
+  /// Neither the page of these nor the Permit names a Rule.
   @Test func sixStillWatersHaveNoRulesOfTheirOwn() throws {
     let withoutRules = try stillWaters().filter { $0.rules == [] }
 
     #expect(withoutRules.map(\.number) == [520, 530, 730, 731, 745, 780])
-    for water in withoutRules {
-      let report = try #require(
-        try self.water(water.number, at: "2027-01-01T00:00:00+01:00").statusReport)
-      #expect(report.status == .open, "\(water.name)")
-      #expect(report.nextChange == nil, "\(water.name)")
-    }
+    for water in withoutRules { try expectOpenAllYear(water.number) }
+  }
+
+  /// Its page names no Rule, and the Permit has the symbol of a key beside its name.
+  @Test func theHaseteichNeedsAKeyAndHasNoOtherRule() throws {
+    expect(try #require(try water(149).rules), toHoldAllYearAs: [Self.needsAKey])
+    try expectOpenAllYear(149)
+  }
+
+  private func expectOpenAllYear(
+    _ number: Int, sourceLocation: SourceLocation = #_sourceLocation
+  ) throws {
+    let report = try #require(
+      try water(number, at: "2027-01-01T00:00:00+01:00").statusReport,
+      sourceLocation: sourceLocation)
+    #expect(report.status == .open, "\(number)", sourceLocation: sourceLocation)
+    #expect(report.nextChange == nil, "\(number)", sourceLocation: sourceLocation)
   }
 
   // MARK: The Alfsee
@@ -272,7 +282,6 @@ extension ShippedRuleBookTests {
   @Test(
     "the other Rules of the lakes hold all year",
     arguments: [
-      (149, [needsAKey]),
       (
         505,
         [
