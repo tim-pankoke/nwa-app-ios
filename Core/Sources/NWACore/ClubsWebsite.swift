@@ -4,7 +4,13 @@ import Foundation
 enum ClubsWebsite {
   static let address = URL(string: "https://www.nwaev.de/")!
   /// The hosts at which it answers, in small letters.
-  static let hosts: Set = ["nwaev.de", "www.nwaev.de"]
+  private static let hosts: Set = ["nwaev.de", "www.nwaev.de"]
+
+  /// Whether the address lies on it, at any of its hosts, in small letters or not.
+  static func holds(_ address: URL) -> Bool {
+    guard let host = address.host() else { return false }
+    return hosts.contains(host.lowercased())
+  }
 
   /// The address of a page of it, by the names and values of its query.
   static func page(_ query: KeyValuePairs<String, String>) -> URL {
