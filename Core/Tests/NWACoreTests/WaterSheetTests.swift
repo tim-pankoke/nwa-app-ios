@@ -38,11 +38,11 @@ struct WaterSheetTests {
   }
 
   @Test func directionsLeadToItsPlaceInAppleMaps() throws {
-    let sheet = try sheet(of: InventedRuleBook.water(latitude: 52.48597, longitude: 7.97292))
+    let sheet = try sheet(of: InventedRuleBook.water(latitude: 52.43219, longitude: 8.04321))
 
     #expect(
       sheet.directions.absoluteString
-        == "https://maps.apple.com/directions?destination=52.48597,7.97292&mode=driving")
+        == "https://maps.apple.com/directions?destination=52.43219,8.04321&mode=driving")
   }
 
   @Test func theClubsPageIsTheWatersOwn() throws {
