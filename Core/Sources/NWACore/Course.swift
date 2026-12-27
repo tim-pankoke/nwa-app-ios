@@ -56,7 +56,7 @@ struct Course {
     for (start, end) in zip(points, points.dropFirst()) {
       let way = end - start
       let length = way.length
-      let share = length == 0 ? 0 : min(max(way.dot(point - start) / (length * length), 0), 1)
+      let share = min(max(way.dot(point - start) / (length * length), 0), 1)
       let distance = (start + share * way - point).length
       if distance < nearest.distance {
         nearest = Nearest(distance: distance, position: position + share * length)
@@ -166,20 +166,29 @@ extension SIMD2<Double> {
   func dot(_ other: Self) -> Double { (self * other).sum() }
 }
 
-extension [Course] {
+/// The Lines of a Water as courses on one plane, which lies around its place.
+struct WaterCourses {
   /// An end of a Stretch is at most this far off its Line, in metres.
-  private static let reachOfALine = 10.0
+  private static let toleranceOfAnEndInMetres = 10.0
 
-  /// The first of them that both ends of a Stretch lie on, and the position of each
+  let plane: Plane
+  /// One for each Line, in the document's order.
+  let courses: [Course]
+
+  init(of water: Water, along lines: [Line]) {
+    let plane = Plane(around: water.place)
+    self.plane = plane
+    courses = lines.map { plane.course(through: $0.points) }
+  }
+
+  /// The first course that both ends of a Stretch lie on, and the position of each
   /// end on it.
-  func find(
-    _ ends: Stretch.Ends, on plane: Plane
-  ) -> (course: Course, from: Double, to: Double)? {
-    for course in self {
+  func find(_ ends: Stretch.Ends) -> (course: Course, from: Double, to: Double)? {
+    for course in courses {
       let (from, to) = (
         course.nearest(to: plane.point(ends.from)), course.nearest(to: plane.point(ends.to))
       )
-      if from.distance <= Self.reachOfALine, to.distance <= Self.reachOfALine {
+      if max(from.distance, to.distance) <= Self.toleranceOfAnEndInMetres {
         return (course, from.position, to.position)
       }
     }

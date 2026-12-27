@@ -11,34 +11,36 @@ extension RuleBookValidation {
       .map { "The document has a Line of \($0), which is no number of the club's list" }
   }
 
-  /// What the Lines of a Water and the Stretches on them have wrong. Each Line is
-  /// at the place of the Water or, as a side arm is, at a Line before it.
+  /// What the Lines of a Water, which are the ones given, and the Stretches on them
+  /// have wrong. Each Line is at the place of the Water or, as a side arm is, at a
+  /// Line before it.
   static func linesFaults(in water: Water, lines: [Line]) -> [String] {
-    let plane = Plane(around: water.place)
-    let courses = lines.filter { $0.water == water.number }
-      .map { plane.course(through: $0.points) }
+    let waterCourses = WaterCourses(of: water, along: lines)
+    let place = waterCourses.plane.point(water.place)
     var faults: [String] = []
-    var there: [Course] = []
-    for (index, course) in courses.enumerated() {
-      if course.nearest(to: plane.point(water.place)).distance <= reachOfAWater
-        || there.contains(where: { $0.distance(to: course) <= reachOfAWater })
+    var coursesAtTheWater: [Course] = []
+    for (index, course) in waterCourses.courses.enumerated() {
+      if course.nearest(to: place).distance <= reachOfAWater
+        || coursesAtTheWater.contains(where: { $0.distance(to: course) <= reachOfAWater })
       {
-        there.append(course)
+        coursesAtTheWater.append(course)
       } else {
         faults.append("its Line \(index + 1) is away from it")
       }
     }
     for (index, stretch) in water.stretches.enumerated() {
-      if let fault = fault(of: stretch, on: courses, plane: plane) {
+      if let fault = fault(of: stretch, on: waterCourses) {
         faults.append("its Stretch \(index + 1) \(fault)")
       }
     }
     return faults
   }
 
-  private static func fault(of stretch: Stretch, on courses: [Course], plane: Plane) -> String? {
-    guard let ends = stretch.ends else { return courses.isEmpty ? nil : "has no ends on a Line" }
-    guard let (_, from, to) = courses.find(ends, on: plane) else {
+  private static func fault(of stretch: Stretch, on waterCourses: WaterCourses) -> String? {
+    guard let ends = stretch.ends else {
+      return waterCourses.courses.isEmpty ? nil : "has no ends on a Line"
+    }
+    guard let (_, from, to) = waterCourses.find(ends) else {
       return "lies on none of its Lines"
     }
     return from < to ? nil : "does not run downstream"

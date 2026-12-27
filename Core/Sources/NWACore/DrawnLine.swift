@@ -33,11 +33,10 @@ extension WaterAtMoment {
   /// What the map draws for the Water along these Lines of it, which is nothing
   /// where the river is too small on the screen.
   func drawnLines(along lines: [Line], at scale: MapScale) -> [DrawnLine] {
-    let plane = Plane(around: water.place)
-    let courses = lines.map { plane.course(through: $0.points) }
-    guard courses.extent >= Self.shortestRiver * scale.metresPerPoint else { return [] }
+    let waterCourses = WaterCourses(of: water, along: lines)
+    guard waterCourses.extent >= Self.shortestRiver * scale.metresPerPoint else { return [] }
     let drawn = partStatuses.flatMap { part, status in
-      courses.courses(of: part.stretch, on: plane)
+      waterCourses.courses(of: part.stretch)
         // Points closer than a centimetre are one, which has no direction.
         .filter { $0.points.count > 1 }
         .map { (course: $0.drawn(for: part.bank, at: scale), look: WaterPin.Look(status)) }
@@ -45,25 +44,24 @@ extension WaterAtMoment {
     return drawn.enumerated().map { index, line in
       DrawnLine(
         id: "\(water.number)-\(index)", water: water.number, look: line.look,
-        points: line.course.points.compactMap(plane.place))
+        points: line.course.points.compactMap(waterCourses.plane.place))
     }
   }
 }
 
-extension [Course] {
+extension WaterCourses {
   /// How far they reach from north to south or from east to west, whichever is
   /// farther, in metres.
   fileprivate var extent: Double {
-    let points = flatMap(\.points)
+    let points = courses.flatMap(\.points)
     let ranges = [points.map(\.x), points.map(\.y)].map { ($0.max() ?? 0) - ($0.min() ?? 0) }
     return ranges.max() ?? 0
   }
 
   /// Where a Stretch lies on them, or all of them where the Water has none.
-  fileprivate func courses(of stretch: Stretch?, on plane: Plane) -> [Course] {
-    guard let stretch else { return self }
-    guard let (course, from, to) = stretch.ends.flatMap({ find($0, on: plane) }), from < to
-    else { return [] }
+  fileprivate func courses(of stretch: Stretch?) -> [Course] {
+    guard let stretch else { return courses }
+    guard let (course, from, to) = stretch.ends.flatMap(find), from < to else { return [] }
     return [course.part(from: from, to: to)]
   }
 }

@@ -89,10 +89,10 @@ public final class MapModel {
   /// Whom the map has to name for its lines, while it shows any.
   public var creditOfLines: String? { lines.isEmpty ? nil : document?.creditOfLines }
 
-  /// How far from the place of a pin a tap still means it, in points.
-  private static let reachOfAPin = 22.0
-  /// How far from a line a tap still means it, in points.
-  private static let reachOfALine = 16.0
+  /// How far from the place of a pin a tap still means it, in points of the screen.
+  private static let tapReachToAPinInPoints = 22.0
+  /// How far from a line a tap still means it, in points of the screen.
+  private static let tapReachToALineInPoints = 16.0
 
   /// Takes in a tap on the map: it opens the Water with the closest pin within the
   /// reach of a finger or, where there is none, with the closest line. A tap beside
@@ -105,8 +105,8 @@ public final class MapModel {
       ($0.water, plane.course(through: $0.points).nearest(to: .zero).distance)
     }
     let closest =
-      Self.closest(of: pins, within: Self.reachOfAPin * scale.metresPerPoint)
-      ?? Self.closest(of: lines, within: Self.reachOfALine * scale.metresPerPoint)
+      Self.closest(of: pins, within: Self.tapReachToAPinInPoints * scale.metresPerPoint)
+      ?? Self.closest(of: lines, within: Self.tapReachToALineInPoints * scale.metresPerPoint)
     if let closest { open(closest) } else { close() }
   }
 
