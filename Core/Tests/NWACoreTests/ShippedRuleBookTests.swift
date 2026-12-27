@@ -60,6 +60,23 @@ struct ShippedRuleBookTests {
     #expect(longitudes.contains(place.longitude))
   }
 
+  /// Directions lead to the Place. These are the Waters with a Line that have a
+  /// Stretch closed all year; in July, no other closure holds at them by day.
+  @Test(arguments: [125, 151, 152])
+  func aPlaceDoesNotLieAtAStretchClosedAllYear(number: Int) throws {
+    let river = FlatLine(try #require(try lines(of: number).first).points)
+    let place = river.position(of: FlatLine.point(try water(number).place))
+
+    let there = try water(number, at: "2027-07-15T12:00:00+02:00").partReports.filter { part in
+      let ends = try #require(part.stretch.ends)
+      let (from, to) = (FlatLine.point(ends.from), FlatLine.point(ends.to))
+      return river.position(of: from) <= place && place <= river.position(of: to)
+    }
+
+    #expect(!there.isEmpty)
+    #expect(there.allSatisfy { $0.report.status == .open })
+  }
+
   // MARK: The Rules of single Waters
 
   @Test(

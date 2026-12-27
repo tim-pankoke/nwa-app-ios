@@ -22,6 +22,8 @@ struct FlatLine {
     SIMD2(degrees[1] - origin[1], degrees[0] - origin[0]) * metresPerDegree
   }
 
+  static func point(_ place: Place) -> SIMD2<Double> { point([place.latitude, place.longitude]) }
+
   /// The latitude and the longitude of a point.
   static func degrees(_ point: SIMD2<Double>) -> [Double] {
     let way = point / metresPerDegree

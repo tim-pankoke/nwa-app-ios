@@ -391,18 +391,31 @@
           "kind": "river",
           "state": "lower-saxony",
           "place": {
-            "latitude": 52.47837,
-            "longitude": 8.07265
+            "latitude": 52.4901,
+            "longitude": 8.06315
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=125&gewaess=fliess",
           "stretches": [
             {
-              "name": "Kreisgrenze bis Mammutsee",
-              "description": "Von der Grenze der Landkreise Osnabrück und Vechta bis zur Mündung in den Mammutsee (Nr. 550).",
+              "name": "Kreisgrenze bis Grenze Vörden-Hörsten",
+              "description": "Von der Grenze der Landkreise Osnabrück und Vechta bis zur Gemeindegrenze Vörden-Hörsten, etwa 1,1 km hinter der Osnabrücker Straße.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.44555,
                 "longitude": 8.10218
+              },
+              "to": {
+                "latitude": 52.48068,
+                "longitude": 8.07124
+              }
+            },
+            {
+              "name": "Grenze Vörden-Hörsten bis Mammutsee",
+              "description": "Von der Gemeindegrenze Vörden-Hörsten, etwa 750 m vor dem Mammutsee (Nr. 550), bis zur Mündung in den See.",
+              "approximateEnd": true,
+              "from": {
+                "latitude": 52.48068,
+                "longitude": 8.07124
               },
               "to": {
                 "latitude": 52.48617,
@@ -424,13 +437,13 @@
           ],
           "rules": [
             {
-              "text": "Die Strecke beginnt an der Grenze der Landkreise Osnabrück und Vechta. Oberhalb davon nicht angeln.",
-              "kind": "other",
+              "text": "Angeln verboten.",
+              "kind": "ban",
               "stretches": [
-                "Kreisgrenze bis Mammutsee"
+                "Kreisgrenze bis Grenze Vörden-Hörsten"
               ],
-              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=125&gewaess=fliess",
-              "note": "Im Erlaubnisschein vom Dezember 2025 beginnt die Strecke erst an der Gemeindegrenze Vörden-Hörsten, rund 5 km weiter flussabwärts und nur etwa 750 m vor dem Mammutsee. Die App folgt der Seite der NWA, die danach noch bearbeitet wurde, und ihrer Skizze. Im Zweifel zählt der Erlaubnisschein."
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512fliessgewaesser.pdf",
+              "note": "Im Erlaubnisschein vom Dezember 2025 beginnt die Flöte erst an der Gemeindegrenze Vörden-Hörsten, rund 5 km weiter flussabwärts als auf der Seite der NWA und in ihrer Skizze. Die App folgt dem Erlaubnisschein, der neueren und strengeren Angabe."
             }
           ]
         },

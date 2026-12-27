@@ -21,12 +21,44 @@ extension ShippedRuleBookTests {
   }
 
   @Test(
-    "a Rule on where a stream begins or ends leaves it open all year",
-    arguments: [125, 130], throughTheYear)
-  func aRuleOnWhereAStreamBeginsOrEnds(number: Int, moment: String) throws {
-    let report = try water(number, at: moment).statusReport
+    "the Flöte is closed all year above the boundary Vörden-Hörsten, and else open",
+    arguments: throughTheYear)
+  func theFloete(moment: String) throws {
+    let floete = try water(125, at: moment)
 
-    #expect(try water(number).rules?.map(\.kind) == [.other])
+    #expect(
+      floete.partReports.map(\.stretch.name) == [
+        "Kreisgrenze bis Grenze Vörden-Hörsten", "Grenze Vörden-Hörsten bis Mammutsee",
+        "Mammutsee bis Vördener Aue",
+      ])
+    #expect(floete.partReports.map(\.report.status) == [.closed, .open, .open])
+    #expect(floete.partReports.allSatisfy { $0.report.nextChange == nil })
+    #expect(floete.statusReport?.status == .open)
+  }
+
+  /// The club's page and its sketch have it begin at the boundary of the districts.
+  /// The Permit is newer and stricter.
+  @Test func theFloeteSaysWhichOfItsSourcesItFollows() throws {
+    let rules = try #require(try water(125).rules)
+
+    #expect(rules.map(\.kind) == [.ban])
+    #expect(rules.first?.source.absoluteString.hasSuffix("2512fliessgewaesser.pdf") == true)
+    let note = try #require(rules.first?.note)
+    for word in [
+      "Erlaubnisschein vom Dezember 2025", "Gemeindegrenze Vörden-Hörsten", "5 km",
+      "Seite der NWA", "Skizze", "strengere",
+    ] {
+      #expect(note.contains(word), "\(word)")
+    }
+  }
+
+  @Test(
+    "the signs at the end of the Großer Dieckfluss leave it open all year",
+    arguments: throughTheYear)
+  func theGrosserDieckfluss(moment: String) throws {
+    let report = try water(130, at: moment).statusReport
+
+    #expect(try water(130).rules?.map(\.kind) == [.other])
     #expect(report?.status == .open)
     #expect(report?.nextChange == nil)
   }
@@ -63,30 +95,6 @@ extension ShippedRuleBookTests {
     #expect(rules.first?.text.contains("Fischereigrenze Stemwede-Rahden") == true)
     let note = try #require(rules.first?.note)
     for word in ["430 m", "Text", "Skizze"] { #expect(note.contains(word), "\(word)") }
-  }
-
-  /// The Permit has it begin at the boundary between Vörden and Hörsten, which by
-  /// the state's cadastre and OpenStreetMap crosses it at this one point.
-  @Test func theFloeteSaysWhereItsSourcesDisagreeOnItsStart() throws {
-    let rule = try #require(try water(125).rules?.first)
-    let first = try #require(try water(125).stretches.first)
-
-    #expect(rule.stretches == [first.name])
-    #expect(rule.source.absoluteString.hasSuffix("nr=125&gewaess=fliess"))
-    let note = try #require(rule.note)
-    for word in [
-      "Erlaubnisschein vom Dezember 2025", "Gemeindegrenze Vörden-Hörsten", "5 km", "750 m",
-      "Seite der NWA",
-    ] {
-      #expect(note.contains(word), "\(word)")
-    }
-
-    let line = FlatLine(try #require(try lines(of: 125).first).points)
-    let boundary = line.position(of: FlatLine.point([52.48068, 8.07124]))
-    let lake = try #require(first.ends).to
-    let mouth = line.position(of: FlatLine.point([lake.latitude, lake.longitude]))
-    #expect(abs(boundary - 5_000) < 100)
-    #expect(abs(mouth - boundary - 750) < 25)
   }
 
   /// The club names the start of the Bühner Bach in no source but an old portrait,
@@ -193,7 +201,7 @@ extension ShippedRuleBookTests {
     let mouth = try #require(try lines(of: number).first?.points.last)
     let line = FlatLine(try #require(try lines(of: other).first).points)
 
-    #expect(line.distance(to: FlatLine.point([mouth.latitude, mouth.longitude])) < 3)
+    #expect(line.distance(to: FlatLine.point(mouth)) < 3)
   }
 
   @Test func theLineOfTheNonnenbachIs650MetresLong() throws {
@@ -202,14 +210,31 @@ extension ShippedRuleBookTests {
     #expect(abs(FlatLine(line.points).length - 650) < 5)
   }
 
+  /// By the state's cadastre and OpenStreetMap, the boundary at which the Permit has
+  /// the Flöte begin crosses it at this one point. It is approximate, since the club's
+  /// portrait puts the same boundary farther up.
+  @Test func theFloeteIsClosedDownToTheBoundaryBetweenVoerdenAndHoersten() throws {
+    let stretches = try water(125).stretches
+    let ends = try stretches.map { try #require($0.ends) }
+    try #require(ends.count == 3)
+    let line = FlatLine(try #require(try lines(of: 125).first).points)
+
+    #expect(ends[0].to == ends[1].from)
+    let boundary = line.position(of: FlatLine.point(ends[0].to))
+    #expect(abs(boundary - line.position(of: FlatLine.point([52.48068, 8.07124]))) < 3)
+    #expect(abs(boundary - 5_000) < 100)
+    #expect(abs(line.position(of: FlatLine.point(ends[1].to)) - boundary - 750) < 25)
+    #expect(stretches.map(\.hasApproximateEnd) == [true, true, false])
+  }
+
   /// The Mammutsee, through which the Flöte runs, is a Water of its own, and the
   /// club's sketch leaves it out. By OpenStreetMap the Flöte enters it at the one
   /// point and leaves it at the other.
   @Test func theStretchesOfTheFloeteLeaveOutTheMammutsee() throws {
     let ends = try water(125).stretches.map { try #require($0.ends) }
-    try #require(ends.count == 2)
+    try #require(ends.count == 3)
 
-    let gap = FlatLine([ends[0].to, ends[1].from])
+    let gap = FlatLine([ends[1].to, ends[2].from])
     let lake = FlatLine([[52.48617, 8.06607], [52.48729, 8.0656]])
     #expect(abs(gap.length - lake.length) < 3)
     #expect(gap.distance(to: lake) < 3)

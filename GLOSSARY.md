@@ -15,7 +15,7 @@ Which of the club's three lists a **Water** is on: still waters, rivers or **Can
 _Avoid_: Type, category
 
 **Place** (Ort):
-The one point on the map that stands for a **Water**: its pin is there, and directions lead there. It lies on the Water, for a river or canal somewhere along it.
+The one point on the map that stands for a **Water**: its pin is there, and directions lead there. It lies on the Water, for a river or canal somewhere along it, but not at a **Stretch** that is **Closed** all year where the Water has another.
 _Avoid_: Location, which is where the User is; position
 
 **Stretch** (Strecke):
