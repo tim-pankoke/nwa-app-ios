@@ -32,7 +32,7 @@ final class ShippedRuleBookTests: XCTestCase {
     for pin in [
       "736 Dalumer Teich 3 (kleiner), Stillgewässer, Gesperrt",
       "145 Tiefe Hase, Fließgewässer, Frei",
-      "735 Dalumer Teich 2 (mittlerer), Stillgewässer, Status unbekannt",
+      "770 Stockumer See, Stillgewässer, Status unbekannt",
       "112 Recker Aa, Fließgewässer, Frei, Schilder beachten",
     ] {
       XCTAssertTrue(app.buttons[pin].exists, pin)
@@ -47,8 +47,8 @@ final class ShippedRuleBookTests: XCTestCase {
     XCTAssertTrue(app.buttons["Schließen"].waitForNonExistence(timeout: 10))
 
     let ponds = [
-      "734 Dalumer Teich 1 (großer), Stillgewässer, Status unbekannt",
-      "735 Dalumer Teich 2 (mittlerer), Stillgewässer, Status unbekannt",
+      "734 Dalumer Teich 1 (großer), Stillgewässer, Frei",
+      "735 Dalumer Teich 2 (mittlerer), Stillgewässer, Frei",
       "736 Dalumer Teich 3 (kleiner), Stillgewässer, Gesperrt",
     ].map { app.buttons[$0] }
     // Two steps closer, the pins beside the open one of the Recker Aa no longer
@@ -69,10 +69,15 @@ final class ShippedRuleBookTests: XCTestCase {
     XCUIDevice.shared.appearance = .dark
     ponds[0].tap()
     XCTAssertTrue(app.staticTexts["Dalumer Teich 1 (großer)"].waitForExistence(timeout: 10))
-    XCTAssertTrue(app.staticTexts["Status unbekannt"].exists)
-    XCTAssertTrue(app.buttons["Route in Apple Karten"].isHittable)
+    XCTAssertTrue(app.staticTexts["Frei"].exists)
+    let nightBan = NSPredicate(format: "label BEGINSWITH 'Gesperrt ab Sonnenuntergang um '")
+    XCTAssertTrue(app.staticTexts.matching(nightBan).firstMatch.isHittable)
     XCTAssertTrue(ponds[0].isHittable, "the sheet covers more than half of the map")
-    screenshot("06-grey-water-dark")
+    screenshot("06-night-ban-dark")
+    app.swipeUp()
+    app.swipeUp()
+    XCTAssertTrue(app.buttons["Route in Apple Karten"].isHittable)
+    screenshot("07-rules-to-the-end-dark")
 
     openAndCloseTheClubsPage(in: app)
   }

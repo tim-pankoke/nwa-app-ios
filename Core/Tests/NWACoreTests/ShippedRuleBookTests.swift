@@ -107,6 +107,40 @@ struct ShippedRuleBookTests {
     #expect(try water(736).rules?.map(\.kind) == [.ban, .ban])
   }
 
+  /// By the US Naval Observatory the sun rises there from 5:05 to 5:06 and sets
+  /// from 21:55 to 21:56 on 21 June, and on 21 December from 8:36 to 8:38 and
+  /// from 16:16 to 16:17. The moments are two minutes off.
+  @Test(
+    "at the Riesenfoot and the ponds at Schlichthorst and Dalum the night is closed all year",
+    arguments: [506, 732, 734, 735],
+    [
+      ("2027-01-01T00:00:00+01:00", Status.closed),
+      ("2027-06-21T05:03:00+02:00", .closed), ("2027-06-21T05:08:00+02:00", .open),
+      ("2027-06-21T21:53:00+02:00", .open), ("2027-06-21T21:58:00+02:00", .closed),
+      ("2027-12-21T08:34:00+01:00", .closed), ("2027-12-21T08:40:00+01:00", .open),
+      ("2027-12-21T16:14:00+01:00", .open), ("2027-12-21T16:19:00+01:00", .closed),
+      ("2027-12-31T23:59:59+01:00", .closed),
+    ])
+  func theNightIsClosedAllYear(number: Int, at time: (moment: String, status: Status)) throws {
+    #expect(try report(on: number, at: time.moment).status == time.status)
+  }
+
+  /// All year, so that they change no Status.
+  @Test(arguments: [
+    (506, ["Höchstens 2 Ruten", "Keine Boilies"]), (732, ["Höchstens 1 Rute", "Keine Boilies"]),
+    (734, ["Höchstens 2 Ruten", "Nicht im großen und im mittleren Teich zugleich"]),
+    (735, ["Höchstens 2 Ruten", "Nicht im großen und im mittleren Teich zugleich"]),
+  ])
+  func theRodsAndTheBaitAreLimitedAllYear(number: Int, limits: [String]) throws {
+    let rules = try #require(try water(number).rules).filter { $0.kind == .rodsAndBait }
+
+    #expect(rules.count == limits.count)
+    for (rule, limit) in zip(rules, limits) {
+      #expect(rule.text.hasPrefix(limit))
+      #expect(rule.periods.isEmpty && rule.weekdays.isEmpty && !rule.isAtNight)
+    }
+  }
+
   /// The three ponds at Dalum are the closest to one another. A map zoomed in as
   /// far as it goes shows their pins well apart.
   @Test func noTwoWatersHaveTheirPlacesWithin50Metres() throws {
