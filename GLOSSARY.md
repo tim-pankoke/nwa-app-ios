@@ -1,0 +1,81 @@
+# NWA
+
+An unofficial iOS app for members of the angling club NWA, which shows the club's Waters on a map, with what is allowed on each, and the club's news. This is the language of its code, tests and issues. The screens are in German: where a term has a word there, it stands in brackets.
+
+## Language
+
+### Waters
+
+**Water** (Gewässer):
+One entry of the club's list, with its number and name: a lake or pond, a part of a river, or a part of a canal. A river that the club splits into several numbers is several Waters.
+_Avoid_: Lake or river for the entry itself, spot, location
+
+**Stretch** (Strecke):
+A part of a Water with **Rules** of its own, between two points of a river, or a marked part of a lake's shore. A Water without such parts is one Stretch.
+_Avoid_: Track, section, segment
+
+**Bank** (Ufer):
+One side of a river. A **Rule** may hold for one Bank of a **Stretch** alone. It is named left or right as seen downstream, or by its compass direction where the club does so.
+_Avoid_: Side, shore
+
+**Canal Water** (Kanalstrecke):
+A **Water** on a canal, for which the regional association AVN issues the permit and makes the rules, not the club. The app shows no **Rules** for it.
+
+**Depth map** (Tiefenkarte):
+The club's picture of how deep a lake is.
+_Avoid_: Sketch, which is the club's drawing of where fishing is allowed
+
+### Rules
+
+**Permit** (Erlaubnisschein):
+The club's yearly document that entitles a member to fish in its **Waters**, and that counts wherever the app differs from it.
+_Avoid_: License, ticket, card
+
+**Rule** (Regel):
+One statement of what is allowed or forbidden at a **Water**, a **Stretch** or a **Bank**, in the app's own words, with the times at which it holds and the source it comes from.
+_Avoid_: Restriction, regulation
+
+**General Rule**:
+A **Rule** of the **Permit** that holds at every **Water**, except where a Water's own Rule or the state it lies in says otherwise.
+
+**On-site Rule**:
+A **Rule** that depends on what a sign or a person at the **Water** says, such as a closure on hunting days, so that no date decides whether it holds.
+
+**Closed season** (Schonzeit):
+The part of the year in which a species may not be caught.
+_Avoid_: Ban, which is a **Rule** that forbids fishing or a bait as such
+
+**Size window** (Entnahmefenster):
+The minimum and maximum size between which a fish may be kept, at the **Waters** that have one. Elsewhere there is only a minimum size.
+
+**Board order** (Weisung):
+A binding notice of the club's board, which may change a **Rule** between two **Permits**.
+
+**Status**:
+What the app works out from the **Rules** for a **Water**, a **Stretch** or a **Bank** at a point in time: closed (red), limited (yellow), open (green), or unknown (grey) where it has no valid Rules.
+_Avoid_: State, which is Lower Saxony or North Rhine-Westphalia
+
+**Closed** (gesperrt):
+The **Status** where no fishing is allowed at that time, a ban at night included. A **Water** is closed only where all its **Stretches** and **Banks** are. A **Stretch** closed all year does not count towards its Water, unless it is the whole of it.
+
+**Limited** (eingeschränkt):
+The **Status** where fishing is allowed, but a **Rule** of the **Water** itself that holds for a part of the year limits it at that time, or only some of its **Stretches** or **Banks** are open.
+
+**Open** (frei):
+The **Status** where no **Rule** of the **Water** that holds for a part of the year or the day applies. Rules that hold all year, **General Rules** and **On-site Rules** do not change it.
+
+**Season** (Saison):
+The calendar year that a **Permit**, and with it the app's **Rules**, holds for.
+
+**Rule book** (Regelwerk):
+All **Waters**, **Stretches** and **Rules** of one **Season**, as the app holds them.
+_Avoid_: Database, dataset
+
+**Check** (Prüfung):
+The User's comparison of a **Water**'s **Rules** with the club's sources, with its date. It lapses once those Rules change.
+_Avoid_: Verification, review
+
+### News
+
+**News item** (Nachricht):
+One article of the club's news on its website, by the club or one of its local groups. Its short notices ("Ticker") and **Board orders** are not News items.

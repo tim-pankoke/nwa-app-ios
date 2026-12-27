@@ -1,0 +1,74 @@
+# The club's waters, rules and news
+
+Read on 2026-12-27 from nwaev.de: the three lists of waters, all 60 water pages, the PDFs of the permit under "Normen", the board's orders ("Weisungen"), the news, and two of the map sketches. It says what is there and how it is shaped, in our own words; the club's text is the source.
+
+## The waters
+
+- 60 waters, each with a number: 30 still waters, 23 river stretches, 7 canal stretches. The old Expo app (`tim-pankoke/nwa-app`, `data/waters.json`, last changed in August 2023) lists the same 60 numbers.
+- A river is split into several numbered waters: the Hase is 142, 143, 144, 145 and 148, the Hunte 151 and 152, the Düte 115 (Lower Saxony) and 118 (North Rhine-Westphalia).
+- A water page has: number and name, where it lies, whether guest cards cover it, the club group that looks after it, an address for navigation, a link to Google Maps (on all but the canals), the restrictions as free text, and mostly a map sketch, a depth map or a portrait as a picture or PDF.
+- About a third of the pages list no restriction. The general rules hold there all the same.
+- The 7 canal pages are empty. The permit for the canals comes from the Anglerverband Niedersachsen (AVN), with its own rules at av-nds.de.
+- Water 736 (the small Dalumer Teich) is listed, and closed all year.
+
+## Where a rule comes from
+
+What holds at a water on a day is put together from up to four places:
+
+1. **The general rules** of the permit (PDFs of December 2025): fishing for predators is closed from 1 February to 15 May, and with it lures and dead fish as bait; closed seasons and minimum sizes per species; a daily catch limit per species; rods, groundbait, boats.
+2. **The state**: the closed season of the Zander ends on 15 May in Lower Saxony and on 31 May in North Rhine-Westphalia, where it starts on 1 April and not on 15 March.
+3. **The water's own rules**, which replace or add to the general ones: the Alfsee (505) has its own closed seasons and minimum sizes; seven waters with an "Entnahmefenster" (Hunte 151 and 152, both Heideseen, Kronensee, Linner See, Niedringhaussee) also set a maximum size for Barsch, Hecht and Zander.
+4. **The board's orders and the news**, between two permits.
+
+The tables of closed seasons, sizes and catch limits are scanned pictures in the PDFs, without text.
+
+## The kinds of rule on the water pages
+
+| Kind | Example |
+| --- | --- |
+| Closed for part of the year | Düte and Nette (172): 15 October to 15 March |
+| Other bait and rods for part of the year | Düte: 16 March to 15 May one rod, artificial lures only |
+| A weekday | Hase 145 and 148: no fishing on Tuesdays in November and December |
+| Night, from sunset to sunrise | Riesenfoot (506), Lordsee (540): never at night; Alfsee: depends on section and month |
+| One bank of the river | Hunte 152: the east bank from 1 July to 31 October, the west bank in three sections with three periods; Nette 171: the left bank between two points closed from 15 October to 1 June; Hase 142: one bank closed from October to December |
+| A closed section | Hunte: around the weir "An der Oelmühle"; Hase 143: along the railway |
+| Numbered sections | Alfsee: sections 1 to 6 |
+| A part of a lake for part of the year | Kronensee: the bathing bay from 15 May to 15 September; Linner See: boats in its right-hand part |
+| Gear, bait, tents, boats, parking | many still waters |
+| Only a sign on site says so | hunting days at the Stockumer See, folding signs at the Kronensee, "note the signs" |
+
+The last kind cannot be computed from a date. The exact ends of closed sections are often only in a sketch or on a sign.
+
+## The rules change now
+
+- News of 14 December 2026: the board decided extensive changes for 2027, to be explained by the end of the year, the Hunte first.
+- The page of the Hunte 152 already shows the new rules. The permit PDF of December 2025 still has the old ones, such as closed until 15 May and no treble hooks until 30 June. So the club's own sources contradict each other today.
+- They also differ in detail: the text of 151 closes the river up to the weir, the sketch up to 150 m below it.
+
+## The geography
+
+- OpenStreetMap has every river, brook and canal of the list as a line, checked by name through the Overpass API. Its data may be used under the ODbL, with the credit "© OpenStreetMap contributors".
+- It has no left and right bank of these rivers as lines of their own. A line beside the river can be drawn from the river's line and its direction.
+- Where a stretch begins and ends is in the club's text and sketches, by bridges, streets and distances. It has to be placed by hand, once per stretch.
+- The old app has a point for each water, and lines only for 6 canal stretches.
+
+## The news
+
+- `index.php?section=nachr` lists the news as plain HTML, newest first: picture, title, date, an excerpt, and a link to the article. There is no RSS feed and no API.
+- An article is a picture, a title and simple text in a page of a fixed width of about 1000 px, which reads badly on a phone.
+- The list holds 30 items, back to May 2025. 3 of them have no picture. The 5 articles read use the same simple tags, without a link in the text.
+- Beside the news, the site has the "Ticker" (short notices) and the "Weisungen" (orders of the board, which are binding).
+- The service behind the old app's news returns an empty list today.
+
+## Rights
+
+The site's legal notice puts its content under German copyright: copying is allowed for private, non-commercial use, and anything beyond that needs written consent. This repo is public. Facts, such as the dates of a closed season, are free to state in our own words; the club's texts, sketches and photos are not.
+
+## The depth maps
+
+24 still waters have a depth map (149, 520, 530, 540, 550, 560, 710, 711, 720, 721, 725, 727, 728, 730, 731, 740, 745, 748, 755, 760, 765, 770, 775 and 780). Its page is `index.php?section=gew_tk&…`, and the picture itself `00/script_bild.php?schub=42&bild=<name>.jpg`, a JPEG of about 800 px in width, up to 236 KB, 2.6 MB in all. It loads without a login or a cookie. The pictures hold no coordinates. The page shows them as a background under an empty picture, which keeps a visitor from saving them with a right click.
+
+## GitHub as the source of the rules and as the watcher
+
+- `raw.githubusercontent.com` serves a file of a public repo's `main` with `cache-control: max-age=300` and an ETag, so a merged change is there after about five minutes.
+- "In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days" (GitHub Docs, Events that trigger workflows).
