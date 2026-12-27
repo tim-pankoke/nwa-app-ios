@@ -1,6 +1,7 @@
 import XCTest
 
-/// The journey to a river with two Banks, on the invented Rule book.
+/// The journey to a river with two Banks, today and on another day, on the invented
+/// Rule book.
 final class RiverTests: XCTestCase {
   override func setUp() {
     continueAfterFailure = false
@@ -20,6 +21,11 @@ final class RiverTests: XCTestCase {
     XCTAssertTrue(pin.isHittable)
     screenshot("10-river-on-the-map")
 
+    // The choice of a day opens over the map alone, and later over the sheet.
+    app.buttons["Heute"].tap()
+    app.buttons["Abbrechen"].tap()
+    XCTAssertTrue(app.buttons["Abbrechen"].waitForNonExistence(timeout: 10))
+
     pin.tap()
     let whereItIsOpen = app.staticTexts[
       "Angeln ist nur hier erlaubt: Musterdorf bis Steinbrücke (rechtes Ufer)."]
@@ -27,6 +33,25 @@ final class RiverTests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Eingeschränkt"].exists)
     XCTAssertTrue(app.staticTexts["Frei ab 1. Juli."].exists)
     screenshot("11-river-with-two-banks")
+
+    pickADayInOctober(in: app)
+    let whereItIsOpenThen = app.staticTexts[
+      "Angeln ist nur hier erlaubt: Musterdorf bis Steinbrücke (linkes Ufer)."]
+    XCTAssertTrue(whereItIsOpenThen.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.staticTexts["Dienstag, 12. Oktober 2027"].isHittable)
+    let nightBan = "In der Nacht zum 13. Oktober ist das Angeln von Sonnenuntergang um "
+    XCTAssertTrue(
+      app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", nightBan))
+        .firstMatch.isHittable)
+    XCTAssertTrue(app.buttons["Gewählter Tag: Dienstag, 12. Oktober 2027"].isHittable)
+    XCTAssertFalse(app.buttons["Heute"].exists)
+    try app.performAccessibilityAudit(for: .dynamicType)
+    screenshot("20-another-day")
+
+    app.buttons["Zurück zu heute"].tap()
+    XCTAssertTrue(whereItIsOpen.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.buttons["Heute"].isHittable)
+    XCTAssertFalse(app.staticTexts["Dienstag, 12. Oktober 2027"].exists)
 
     app.swipeUp()
     let banks = [
@@ -45,5 +70,18 @@ final class RiverTests: XCTestCase {
 
     // The fish are between the Rules and the way there.
     scroll(to: app.buttons["Route in Apple Karten"], in: app)
+  }
+
+  /// Picks 12 October over the open sheet, four months after today.
+  @MainActor
+  private func pickADayInOctober(in app: XCUIApplication) {
+    app.buttons["Heute"].tap()
+    let calendar = app.datePickers.firstMatch
+    XCTAssertTrue(calendar.waitForExistence(timeout: 10))
+    for _ in 0..<4 { calendar.buttons["Nächster Monat"].tap() }
+    let day = NSPredicate(format: "label CONTAINS '12. Oktober'")
+    calendar.buttons.matching(day).firstMatch.tap()
+    screenshot("19-choice-of-a-day")
+    app.buttons["Anzeigen"].tap()
   }
 }

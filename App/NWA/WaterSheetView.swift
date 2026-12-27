@@ -58,9 +58,18 @@ struct WaterSheetView: View {
     }
   }
 
-  /// The Status with its reason and its next change, and the notice on lures.
+  /// The Picked day where it is not for now, the Status with its reason, the bans in
+  /// the nights beside that day and the next change, and the notice on lures.
   private var answer: some View {
     VStack(alignment: .leading, spacing: 8) {
+      if let pickedDay = sheet.pickedDay {
+        Label(pickedDay, systemImage: "calendar")
+          .font(.subheadline.bold())
+          .foregroundStyle(.white)
+          .padding(.horizontal, 12)
+          .padding(.vertical, 6)
+          .background(Color.pickedDay, in: .rect(cornerRadius: 16))
+      }
       HStack {
         WaterPinView(look: sheet.look).accessibilityHidden(true)
         Text(sheet.answer.title)
@@ -68,6 +77,7 @@ struct WaterSheetView: View {
           .accessibilityAddTraits(.isHeader)
       }
       Text(sheet.answer.text)
+      NightBansView(nightBans: sheet.answer.nightBans)
       if let nextChange = sheet.answer.nextChange { Text(nextChange) }
       if let link = sheet.answer.link { WebLinkButton(link: link, page: $page) }
       if let lureNotice = sheet.lureNotice {

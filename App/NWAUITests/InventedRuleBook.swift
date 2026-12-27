@@ -6,8 +6,9 @@ enum InventedRuleBook {
   /// It has two Waters:
   /// - a lake with a Predator Rule, a Size window and a daily limit of its own, and
   ///   with notes on what its sources disagree about;
-  /// - a river whose left Bank is open from July to October, and its right one from
-  ///   May to September, with a weir where fishing is never allowed.
+  /// - a river whose left Bank is open from July to October, in October by day only,
+  ///   and its right one from May to September, with a weir where fishing is never
+  ///   allowed.
   static let document = """
     {
       "format": 1,
@@ -100,6 +101,15 @@ enum InventedRuleBook {
                   "text": "Angeln verboten.",
                   "kind": "ban",
                   "periods": [{ "from": "11-01", "to": "06-30" }],
+                  "stretches": ["Musterdorf bis Steinbrücke"],
+                  "banks": ["left"],
+                  "source": "https://www.example.com/musterbach"
+                },
+                {
+                  "text": "Angeln verboten.",
+                  "kind": "ban",
+                  "periods": [{ "from": "10-01", "to": "10-31" }],
+                  "atNight": true,
                   "stretches": ["Musterdorf bis Steinbrücke"],
                   "banks": ["left"],
                   "source": "https://www.example.com/musterbach"
