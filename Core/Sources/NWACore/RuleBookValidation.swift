@@ -29,7 +29,7 @@ public enum RuleBookValidation {
   private static func faults(in waters: [Water]) -> [String] {
     var faults: [String] = []
     let byNumber = Dictionary(grouping: waters, by: \.number)
-    for number in ClubsList.numbers.keys.sorted() where byNumber[number] == nil {
+    for number in ClubsList.kindByNumber.keys.sorted() where byNumber[number] == nil {
       faults.append("\(number): is missing")
     }
     for (_, same) in byNumber.sorted(by: { $0.key < $1.key }) {
@@ -44,7 +44,7 @@ public enum RuleBookValidation {
   }
 
   private static func faults(in water: Water) -> [String] {
-    guard let kind = ClubsList.numbers[water.number] else {
+    guard let kind = ClubsList.kindByNumber[water.number] else {
       return ["is no number of the club's list"]
     }
     var faults: [String] = []
@@ -55,7 +55,7 @@ public enum RuleBookValidation {
       let place = "\(water.place.latitude), \(water.place.longitude)"
       faults.append("has its place at \(place), outside the club's region")
     }
-    if !ClubsList.isPage(water.page, of: water) {
+    if !ClubsList.linksToOwnPage(water) {
       faults.append("links to \(water.page), not to its own page")
     }
     return faults

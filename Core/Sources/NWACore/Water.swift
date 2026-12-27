@@ -39,6 +39,10 @@ public enum WaterKind: String, Decodable, Sendable {
   /// A Canal Water: the AVN makes its rules, not the club.
   case canal
 
+  /// Whether the app can have Rules for a Water of this kind. It never has any
+  /// for a Canal Water.
+  var canHaveRules: Bool { self != .canal }
+
   /// The kind in the club's words.
   var name: String {
     switch self {

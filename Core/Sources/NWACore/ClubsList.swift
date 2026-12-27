@@ -4,8 +4,8 @@ import Foundation
 /// them: 30 still waters, 23 rivers and 7 Canal Waters. 785, which has a page
 /// there, is on none of them (docs/research/the-clubs-waters-and-rules.md).
 public enum ClubsList {
-  /// Each number with the kind of its Water.
-  public static let numbers: [Int: WaterKind] = Dictionary(
+  /// The kind of each Water, by its number.
+  public static let kindByNumber: [Int: WaterKind] = Dictionary(
     uniqueKeysWithValues: [
       (WaterKind.still, still), (.river, rivers), (.canal, canals),
     ].flatMap { kind, numbers in numbers.map { ($0, kind) } })
@@ -21,11 +21,11 @@ public enum ClubsList {
   ]
   private static let canals = [300, 301, 302, 303, 304, 400, 401]
 
-  /// Whether the address is that of the Water's own page: on the club's website,
-  /// with its number and the list of its kind.
-  static func isPage(_ address: URL, of water: Water) -> Bool {
-    guard address.host() == "www.nwaev.de",
-      let query = URLComponents(url: address, resolvingAgainstBaseURL: false)?.queryItems
+  /// Whether the Water links to its own page: on the club's website, with its
+  /// number and the list of its kind.
+  static func linksToOwnPage(_ water: Water) -> Bool {
+    guard water.page.host() == "www.nwaev.de",
+      let query = URLComponents(url: water.page, resolvingAgainstBaseURL: false)?.queryItems
     else { return false }
     let list =
       switch water.kind {

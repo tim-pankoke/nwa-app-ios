@@ -21,7 +21,7 @@ public struct WaterPin: Equatable, Identifiable, Sendable {
     number = water.number
     name = water.name
     place = water.place
-    look = water.kind == .canal ? .canal : .unknown
+    look = water.kind.canHaveRules ? .unknown : .canal
     accessibilityLabel = "\(water.number) \(water.name), \(water.kind.name)"
   }
 }

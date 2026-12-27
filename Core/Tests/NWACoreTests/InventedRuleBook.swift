@@ -22,9 +22,9 @@ enum InventedRuleBook {
   /// A Water for each number of the club's list, with the one given in the place
   /// of its number's.
   static func clubsWaters(replacing replacement: [String: Any]? = nil) -> [[String: Any]] {
-    ClubsList.numbers.keys.sorted().map { number in
+    ClubsList.kindByNumber.keys.sorted().map { number in
       if let replacement, replacement["number"] as? Int == number { return replacement }
-      return water(number, name: "Muster \(number)", kind: ClubsList.numbers[number]!.rawValue)
+      return water(number, name: "Muster \(number)", kind: ClubsList.kindByNumber[number]!.rawValue)
     }
   }
 

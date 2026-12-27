@@ -93,16 +93,16 @@ struct MapModelTests {
 
   @Test func aTapOnAPinOpensItsWaterUntilAnotherOneOrTheEnd() throws {
     let map = try map(of: [InventedRuleBook.water(505), InventedRuleBook.water(506)])
-    #expect(map.openWater == nil)
+    #expect(map.openSheet == nil)
 
     map.open(506)
-    #expect(map.openWater?.number == 506)
+    #expect(map.openSheet?.number == 506)
 
     map.open(505)
-    #expect(map.openWater?.number == 505)
+    #expect(map.openSheet?.number == 505)
 
     map.close()
-    #expect(map.openWater == nil)
+    #expect(map.openSheet == nil)
   }
 
   @Test func aNumberThatIsNotOnTheMapOpensNothing() throws {
@@ -110,7 +110,7 @@ struct MapModelTests {
 
     map.open(999)
 
-    #expect(map.openWater == nil)
+    #expect(map.openSheet == nil)
   }
 
   private func map(of waters: [[String: Any]]) throws -> MapModel {

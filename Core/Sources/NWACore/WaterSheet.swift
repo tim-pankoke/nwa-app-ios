@@ -29,7 +29,7 @@ public struct WaterSheet: Equatable, Sendable {
     number = water.number
     name = water.name
     numberAndKind = "Nr. \(water.number) · \(water.kind.name)"
-    rules = water.kind == .canal ? .avn : .notEntered
+    rules = water.kind.canHaveRules ? .notEntered : .avn
     directions = Self.directions(to: water.place)
     clubsPage = water.page
   }
@@ -49,7 +49,8 @@ extension WaterSheet.Rules {
     text: "Die App kennt die Regeln dieses Gewässers noch nicht. Es gilt der Erlaubnisschein.",
     link: nil)
 
-  /// A Canal Water: the regional association AVN issues the Permit there.
+  /// A Canal Water: the regional association AVN issues the permit there, not
+  /// the club.
   fileprivate static let avn = Self(
     title: "Hier gelten die Regeln des AVN",
     text: """

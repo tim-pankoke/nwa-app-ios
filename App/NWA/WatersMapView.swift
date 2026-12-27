@@ -6,8 +6,8 @@ import SwiftUI
 struct WatersMapView: View {
   let model: MapModel
 
-  /// The Water that was open last, which its sheet shows while it closes.
-  @State private var lastOpen: WaterSheet?
+  /// The sheet that was open last, which still shows while it closes.
+  @State private var lastOpenSheet: WaterSheet?
 
   var body: some View {
     Map(initialPosition: .region(MKCoordinateRegion(model.start)), selection: openNumber) {
@@ -35,14 +35,14 @@ struct WatersMapView: View {
     // One sheet for whichever Water is open. With `sheet(item:)`, a tap on
     // another pin would bring a second one, which opens at full height.
     .sheet(isPresented: isOpen) {
-      if let sheet = model.openWater ?? lastOpen { WaterSheetView(sheet: sheet) }
+      if let sheet = model.openSheet ?? lastOpenSheet { WaterSheetView(sheet: sheet) }
     }
-    .onChange(of: model.openWater) { before, now in lastOpen = now ?? before }
+    .onChange(of: model.openSheet) { before, now in lastOpenSheet = now ?? before }
   }
 
   private var openNumber: Binding<Int?> {
     Binding {
-      model.openWater?.number
+      model.openSheet?.number
     } set: { number in
       if let number { model.open(number) } else { model.close() }
     }
@@ -50,7 +50,7 @@ struct WatersMapView: View {
 
   private var isOpen: Binding<Bool> {
     Binding {
-      model.openWater != nil
+      model.openSheet != nil
     } set: { isOpen in
       if !isOpen { model.close() }
     }

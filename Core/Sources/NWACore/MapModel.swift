@@ -10,7 +10,7 @@ public final class MapModel {
   /// What the app has to say in the place of pins.
   public private(set) var message: String?
   /// The sheet of the Water that is open, or none.
-  public private(set) var openWater: WaterSheet?
+  public private(set) var openSheet: WaterSheet?
 
   @ObservationIgnored private var waters: [Water] = []
 
@@ -26,9 +26,9 @@ public final class MapModel {
 
   /// Opens the Water with that number, as a tap on its pin does.
   public func open(_ number: Int) {
-    openWater = waters.first { $0.number == number }.map(WaterSheet.init)
+    openSheet = waters.first { $0.number == number }.map(WaterSheet.init)
   }
 
   /// Closes the Water that is open.
-  public func close() { openWater = nil }
+  public func close() { openSheet = nil }
 }
