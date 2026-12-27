@@ -8,7 +8,8 @@ public enum RuleBookValidation {
   private static let sizeLimit = 1_000_000
 
   /// What is wrong in the document, one sentence per fault, which names the
-  /// Season and the Water. An empty list means that the document is valid.
+  /// Season and the Water. An empty list means that the document is valid. One
+  /// that cannot be read has no list: its first error is thrown.
   public static func faults(in data: Data) throws(RuleBookDocumentError) -> [String] {
     let document = try RuleBookDocument(data: data)
     var faults: [String] = []
