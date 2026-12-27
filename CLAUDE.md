@@ -34,7 +34,7 @@ The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and 
 
 - `Core/`: the Swift package `NWACore`, which holds the app's logic, with Swift Testing tests in `Tests/`. It builds for iOS and macOS, so `swift test` runs it on the Mac without a simulator (ADR 0002).
 - `App/`: the Xcode project. `NWA/` is the app target: SwiftUI views and what binds them to the package. `NWAUITests/` holds the XCUITests and `Screenshot.swift`. Both folders are synchronized with their targets, so a new file needs no change to `project.pbxproj`, which was written by hand and lists no source file. The shared scheme `NWA` builds the app and tests the UI tests.
-- `.github/workflows/`: CI and Dependabot's auto-merge. `.github/scripts/`: the scripts CI, the pipeline, the Makefile and the git hooks in `.githooks/` run, each with a `*_test.sh`, and the `*_test.sh` with no script beside them, which check the repo itself: the workflows' pinned Actions, the budget of UI tests, and the build settings and docs for building to the iPhone.
+- `.github/workflows/`: CI, Dependabot's auto-merge, and the weekly check of the club's pages (`club-pages.yml`), which opens an issue where a page differs from its fingerprint in `.github/club-pages.tsv`. `.github/scripts/`: the scripts CI, the pipeline, the Makefile and the git hooks in `.githooks/` run, each with a `*_test.sh`, and the `*_test.sh` with no script beside them, which check the repo itself: the workflows' pinned Actions, the budget of UI tests, and the build settings and docs for building to the iPhone.
 - `.claude/`: the pipeline's skills, agents and the `ship-tickets` workflow.
 - `artifacts/` and `.build/`: screenshots, and the builds and result bundles. Both are ignored by git.
 
