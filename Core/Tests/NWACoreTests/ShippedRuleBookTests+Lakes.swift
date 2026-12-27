@@ -196,7 +196,7 @@ extension ShippedRuleBookTests {
 
     #expect(onSite.map(\.kind) == [.other])
     #expect(onSite.first?.stretches == ["Angelstrecke am Westufer"])
-    #expect(onSite.first?.text.contains("NWA-Nachrichten") == true)
+    #expect(onSite.first?.text.contains("Vereinszeitschrift „NWA-Nachrichten“") == true)
   }
 
   // MARK: Boats
@@ -360,7 +360,7 @@ extension ShippedRuleBookTests {
         760,
         [
           (.rodsAndBait, "Nur mit Maden und Würmern anfüttern."),
-          (.rodsAndBait, "Den Köder am Haken schränkt dieses Gewässer nicht ein."),
+          (.rodsAndBait, "Beim Köder am Haken macht dieses Gewässer keine Einschränkung"),
         ]
       ),
       (
@@ -382,7 +382,7 @@ extension ShippedRuleBookTests {
         [
           (.other, "Keine Angelzelte."), (.other, "Vorsicht, Lebensgefahr"),
           (.access, "Auf dem Teichgelände nicht mit Kraftfahrzeugen fahren."),
-          (.access, "So parken"), needsAKey,
+          (.access, "Beim Parken Platz"), needsAKey,
         ]
       ),
     ] as [(Int, [(RuleKind, String)])])
@@ -444,6 +444,7 @@ extension ShippedRuleBookTests {
   // MARK: Where the sources disagree
 
   @Test(
+      (560, "Angeln verboten.", ["2008", "100 m", "Landspitze", "neueren Skizze", "strengeren"]),
     "a Rule on which the sources disagree says which one it follows",
     arguments: [
       (
@@ -474,9 +475,6 @@ extension ShippedRuleBookTests {
         ["Lebendköder", "Erlaubnisschein vom Dezember 2025", "strengeren"]
       ),
       (
-        760, "Den Köder am Haken", ["Kunstköder", "Raubfischschonzeit", "strengeren allgemeinen"]
-      ),
-      (
         775, "Angeln verboten.",
         ["8. August 2025", "Laichschongebiet", "Erlaubnisschein vom Dezember 2025", "strengeren"]
       ),
@@ -486,6 +484,15 @@ extension ShippedRuleBookTests {
     ])
   func aLakeSaysWhichOfItsSourcesItFollows(
     number: Int, start: String, words: [String]
+  /// The sources disagree on lures only while the Predator Rule holds, which has the note.
+  @Test func atTheReckerTeichTheRuleOnLuresLeavesTheirDatesToThePredatorRule() throws {
+    let rules = try #require(try water(760).rules).filter { $0.text.contains("Kunstköder") }
+
+    #expect(rules.count == 1)
+    #expect(rules.first?.text.contains("schonzeit") == false)
+    #expect(rules.first?.note == nil)
+  }
+
   ) throws {
     let note = try #require(try water(number).rules?.first { $0.text.hasPrefix(start) }?.note)
 

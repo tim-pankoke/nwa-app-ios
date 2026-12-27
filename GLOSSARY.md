@@ -145,6 +145,7 @@ _Avoid_: **Check** alone, which is the User's
 
 **News item** (Nachricht):
 One entry of the club's news on its website, by the club or one of its local groups. Its short notices ("Ticker") and **Board orders** are not News items.
+_Avoid_: NWA-Nachrichten, which is the club's printed magazine (Vereinszeitschrift)
 
 **News page**:
 The page of the club's website that lists its latest **News items**, newest first, with the title, the day, the **Excerpt** and mostly a picture of each. The app reads its list from there.

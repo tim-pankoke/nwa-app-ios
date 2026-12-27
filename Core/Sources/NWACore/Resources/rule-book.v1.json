@@ -1523,10 +1523,11 @@
               "stretches": [
                 "Übriges Ufer"
               ],
-              "source": "https://www.nwaev.de/index.php?section=artikel&id=395"
+              "source": "https://www.nwaev.de/index.php?section=artikel&id=395",
+              "note": "Das Gewässerporträt der NWA von 2008 rechnet noch etwa 100 m jenseits der Landspitze zur Angelstrecke. Die App folgt der neueren Skizze, der strengeren Angabe."
             },
             {
-              "text": "Schilder der NWA zeigen die freigegebenen Stellen. Nur dort angeln, und auch die Hinweise in den NWA-Nachrichten beachten.",
+              "text": "Schilder der NWA zeigen die freigegebenen Stellen. Nur dort angeln. Auch in der Vereinszeitschrift „NWA-Nachrichten“ können Hinweise dazu stehen, die zu beachten sind.",
               "kind": "other",
               "onSite": true,
               "stretches": [
@@ -2458,10 +2459,9 @@
               "note": "Die Seite des Gewässers spricht nur von Lebendköder. Die App folgt dem Erlaubnisschein vom Dezember 2025, der strengeren Angabe."
             },
             {
-              "text": "Den Köder am Haken schränkt dieses Gewässer nicht ein. Auch Kunstköder sind erlaubt, außer in der Raubfischschonzeit.",
+              "text": "Beim Köder am Haken macht dieses Gewässer keine Einschränkung, auch nicht bei Kunstködern.",
               "kind": "rods-and-bait",
-              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=760&gewaess=still",
-              "note": "Die Seite des Gewässers und der Erlaubnisschein vom Dezember 2025 erlauben hier Kunstköder, ohne die Raubfischschonzeit zu erwähnen. Die App folgt der strengeren allgemeinen Regel."
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=760&gewaess=still"
             }
           ],
           "predatorRules": [
@@ -2625,7 +2625,7 @@
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=775&gewaess=still"
             },
             {
-              "text": "So parken, dass der landwirtschaftliche Verkehr nicht behindert wird.",
+              "text": "Beim Parken Platz für Traktoren und andere Fahrzeuge der Landwirte lassen.",
               "kind": "access",
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=775&gewaess=still"
             },
