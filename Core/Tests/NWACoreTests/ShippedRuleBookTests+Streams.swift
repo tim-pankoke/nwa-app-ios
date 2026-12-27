@@ -11,7 +11,7 @@ extension ShippedRuleBookTests {
   @Test(
     "a stream without Rules of its own is open all year",
     arguments: [101, 102, 103, 104, 110, 120, 125, 131],
-    ["2027-01-01T00:00:00+01:00", "2027-06-15T12:00:00+02:00", "2027-12-31T23:59:59+01:00"])
+    throughTheYear)
   func aStreamWithoutRulesOfItsOwn(number: Int, moment: String) throws {
     let report = try water(number, at: moment).statusReport
 
@@ -22,9 +22,7 @@ extension ShippedRuleBookTests {
 
   @Test(
     "at the Nonnenbach fishing is allowed on the right Bank alone, all year",
-    arguments: [
-      "2027-01-01T00:00:00+01:00", "2027-06-15T12:00:00+02:00", "2027-12-31T23:59:59+01:00",
-    ])
+    arguments: throughTheYear)
   func theNonnenbach(moment: String) throws {
     let nonnenbach = try water(180, at: moment)
 

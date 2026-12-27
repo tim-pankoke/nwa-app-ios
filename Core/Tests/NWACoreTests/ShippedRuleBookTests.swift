@@ -92,9 +92,7 @@ struct ShippedRuleBookTests {
     #expect(try report(on: 145, at: moment).status == status)
   }
 
-  @Test(arguments: [
-    "2027-01-01T00:00:00+01:00", "2027-06-15T12:00:00+02:00", "2027-12-31T23:59:59+01:00",
-  ])
+  @Test(arguments: throughTheYear)
   func theSmallDalumerTeichIsClosedAllYear(moment: String) throws {
     let report = try report(on: 736, at: moment)
 
@@ -149,9 +147,7 @@ struct ShippedRuleBookTests {
 
   @Test(
     "the Hase 143 is closed all year from the Schellenbergbrücke to the Ringlokschuppen, and else open",
-    arguments: [
-      "2027-01-01T00:00:00+01:00", "2027-06-15T12:00:00+02:00", "2027-12-31T23:59:59+01:00",
-    ])
+    arguments: throughTheYear)
   func theHase143(moment: String) throws {
     let hase = try water(143, at: moment)
 
@@ -230,6 +226,12 @@ struct ShippedRuleBookTests {
     }
   }
 
+  /// The first and the last moment of the Season, and one in its middle, for what
+  /// holds all year.
+  static let throughTheYear = [
+    "2027-01-01T00:00:00+01:00", "2027-06-15T12:00:00+02:00", "2027-12-31T23:59:59+01:00",
+  ]
+
   func ruleBook() throws -> RuleBook {
     let document = try RuleBookDocument(data: RuleBookDocument.shippedData())
     return try #require(document.ruleBooks.first { $0.season == 2027 })
@@ -247,5 +249,10 @@ struct ShippedRuleBookTests {
 
   func water(_ number: Int) throws -> Water {
     try #require(waters().first { $0.number == number })
+  }
+
+  func lines(of number: Int) throws -> [Line] {
+    try RuleBookDocument(data: RuleBookDocument.shippedData()).lines
+      .filter { $0.water == number }
   }
 }
