@@ -51,11 +51,31 @@ final class ShippedRuleBookTests: XCTestCase {
     try app.performAccessibilityAudit(for: .dynamicType)
     screenshot("04-lake")
 
+    openAndCloseTheClubsPage(in: app)
+
     XCUIDevice.shared.appearance = .dark
     ponds[0].tap()
     XCTAssertTrue(app.staticTexts["Dalumer Teich 1 (großer)"].waitForExistence(timeout: 10))
     XCTAssertTrue(ponds[0].isHittable, "the sheet covers more than half of the map")
     screenshot("05-lake-dark")
+  }
+
+  /// Opens the page of the open Water on the club's website, in Safari's view
+  /// within the app, and goes back to the sheet. It looks at the address alone,
+  /// which Safari's view shows whether or not the page loads, and keeps no
+  /// screenshot, since the club's pages stay out of the repo.
+  @MainActor
+  private func openAndCloseTheClubsPage(in app: XCUIApplication) {
+    let page = app.buttons["Seite der NWA zu diesem Gewässer"]
+    page.tap()
+    // Safari itself would be another app, whose elements `app` does not have.
+    let address = app.buttons["URL"]
+    XCTAssertTrue(address.waitForExistence(timeout: 20), "Safari's view is not over the app")
+    let isTheClubs = NSPredicate(format: "value CONTAINS 'nwaev.de'")
+    wait(for: [expectation(for: isTheClubs, evaluatedWith: address)], timeout: 10)
+    app.buttons["Close"].tap()
+    XCTAssertTrue(address.waitForNonExistence(timeout: 10))
+    XCTAssertTrue(page.isHittable, "the sheet is gone")
   }
 
   /// Zooms in until none of the pins covers another. Each double tap doubles the
