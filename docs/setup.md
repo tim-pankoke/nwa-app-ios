@@ -1,0 +1,41 @@
+# Setup and release
+
+The steps only the User can do, or approve. Each says when it is due.
+
+## 1. Branch protection and labels
+
+Due right after the repo's first push, before the first `/ship-spec` run:
+
+- `main` is the default branch, and protected: a PR, with the checks `make check` and `make e2e` green, no force push, and no exception for admins.
+- The labels of `docs/agents/triage-labels.md` exist.
+
+When a CI job is renamed, the required checks in the repo's settings (Branches → `main`) need the new name, or no PR can merge.
+
+## 2. Xcode
+
+Install the Xcode that `.xcode-version` names, and an iOS simulator runtime with the device the Makefile's `DEVICE` names. To move to a newer Xcode, change `.xcode-version` in a PR, and with it `runs-on` in `.github/workflows/ci.yml` where the runner image does not hold that version.
+
+## 3. Building to the iPhone
+
+Due whenever the User runs the app on their iPhone. Agents never run the app on a device.
+
+1. **The team**: create `App/Local.xcconfig` with one line, your team ID in place of the invented one:
+
+   ```
+   DEVELOPMENT_TEAM = A1B2C3D4E5
+   ```
+
+   Git ignores the file, and `App/Project.xcconfig` includes it where it exists, so the ID stays out of the public repo. The ID is the ten characters on developer.apple.com, under Account in the membership details. Leave the team in the target's Signing & Capabilities in Xcode as the file sets it: a team chosen there goes into `project.pbxproj`, and `make check` fails while that holds one.
+
+2. **The iPhone**: connect it to the Mac, unlock it, and trust the Mac when it asks. Turn on Developer Mode in Settings → Privacy & Security → Developer Mode.
+
+3. **The build**: open `App/NWA.xcodeproj` in Xcode, signed in with the team's Apple ID. Choose the iPhone as the run destination, and run (⌘R).
+
+## 4. Releasing: not set up yet
+
+A release will be a tag on `main` that the User pushes (ADR 0001). Everything behind it is open and gets a grilling session of its own, once there is an app to ship:
+
+- the Apple Developer team, and how the app is signed;
+- the bundle ID, now the placeholder `de.tim-pankoke.NWA`, which is final once the app is on App Store Connect;
+- who archives and uploads to TestFlight: the User in Xcode, or CI;
+- the version scheme behind `MARKETING_VERSION` and the build number.

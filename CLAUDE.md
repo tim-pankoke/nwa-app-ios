@@ -1,0 +1,73 @@
+# nwa-app-ios
+
+"NWA", an iOS app for the anglers of the NWA (nwaev.de) and its waters. So far it is a scaffold: one screen with the app's name, and the development workflow around it. What the app does is decided in its first spec, through `/feature`. An earlier Expo app, `tim-pankoke/nwa-app`, is a reference for that, not a specification.
+
+The repo is public. Write code, docs, issues, PRs and commit messages for the public.
+
+## Docs
+
+- `GLOSSARY.md`: the app's language, once its first term is settled. Use its terms in code, tests, issues and PRs.
+- `docs/adr/`: decisions that are hard to reverse.
+- `docs/specs/`: approved specs, one per feature.
+- `docs/grilling/`: the interview that produced each spec.
+- `docs/research/`: sourced facts. Check here before searching the web again.
+- `docs/setup.md`: the steps only the User can do, and what is not set up yet.
+- `docs/agents/`: the pipeline, and how agents use the issue tracker, the triage labels and the domain docs.
+
+## Commands
+
+The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and gh for the scripts. `make check` and `make e2e` fail on another Xcode and say which to select.
+
+- `make check`: every static check and unit test: `swift format lint --strict` on `App/` and `Core/`, `swift test` in `Core/`, the build of the app and its UI tests for the simulator with warnings as errors, and the `*_test.sh` in `.github/scripts/`. It needs no simulator device.
+- `make e2e`: the UI tests in `App/NWAUITests/`, on the simulator `DEVICE` (default `iPhone 17`) at the newest iOS it is installed with.
+  - A full run tests on `WORKERS` (default 4) clones of it at once, which xcodebuild makes, boots and removes. A run with `ONLY=NWAUITests/<class>[/<method>]`, which runs only those tests and takes several, separated by spaces, or with `WORKERS=1`, tests on `DEVICE` itself, which `.github/scripts/boot-simulator.sh` boots after the build.
+  - A test that runs longer than 2 minutes fails. A failed test runs once more, and passes when its retry does. `.github/scripts/retried-tests.sh` then names it: it depends on timing, the date or the order of the tests, a bug in the test to fix at its source.
+  - Each screenshot a test keeps with `screenshot("<name>")` in its last attempt lands in `artifacts/e2e/<name>.png`. `SCREENSHOTS=<dir>` puts them elsewhere, and `BUILD_DIR=<dir>` keeps a second run at the same time apart.
+  - A full run that passes in a worktree with no change that git sees is kept for its commit, and `REUSE=1` hands over its screenshots in place of running the tests again on that commit (`.github/scripts/last-full-run.sh`).
+- `make fmt`: formats every Swift file with `swift format`.
+- `make build`: builds the app for the simulator.
+- `make run`: builds the app, and installs and launches it on the device `make e2e` tests on, booted the same way.
+- `make deps`: switches on the git hooks in `.githooks/`. Every target above runs it.
+
+## Code layout
+
+- `Core/`: the Swift package `NWACore`, which holds the app's logic, with Swift Testing tests in `Tests/`. It builds for iOS and macOS, so `swift test` runs it on the Mac without a simulator (ADR 0002).
+- `App/`: the Xcode project. `NWA/` is the app target: SwiftUI views and what binds them to the package. `NWAUITests/` holds the XCUITests and `Screenshot.swift`. Both folders are synchronized with their targets, so a new file needs no change to `project.pbxproj`, which was written by hand and lists no source file. The shared scheme `NWA` builds the app and tests the UI tests.
+- `.github/workflows/`: CI and Dependabot's auto-merge. `.github/scripts/`: the scripts CI, the pipeline, the Makefile and the git hooks in `.githooks/` run, each with a `*_test.sh`, and the `*_test.sh` with no script beside them, which check the repo itself: the workflows' pinned Actions, the budget of UI tests, and the build settings and docs for building to the iPhone.
+- `.claude/`: the pipeline's skills, agents and the `ship-tickets` workflow.
+- `artifacts/` and `.build/`: screenshots, and the builds and result bundles. Both are ignored by git.
+
+## Conventions
+
+- Swift 6 language mode with strict concurrency, warnings as errors, iOS 26.0 as the minimum. `swift format` with its default style is the formatter and the linter.
+- Unit tests use Swift Testing; UI tests use XCTest, which XCUITest requires. Unit tests carry the detail; UI tests are a few journeys, one per main flow, within the budget that `make check` enforces (`docs/agents/pipeline.md`, UI tests stay few).
+- No third-party package without a decision in a spec.
+- Conventional Commits, one subject line per commit. Commit messages and PR bodies end with their own content: no Co-Authored-By trailer, no "Generated with Claude Code" footer. The `commit-msg` hook in `.githooks/` strips every `Co-Authored-By` and `Claude-Session` trailer from a commit's message, and the blank lines they leave at its end. `.github/scripts/install-hooks.sh` switches it on: it sets `core.hooksPath` to `.githooks` in the repo's config, which every worktree shares.
+- One branch `ticket/<issue>-<slug>` and one PR per ticket into `main`, squash-merged; the PR body says `Closes #<issue>`.
+- `main` is the only long-lived branch, and a release is a tag on it, which only the User pushes (ADR 0001). It changes only through a PR with `make check` and `make e2e` green, never by a force push; `docs/setup.md` says how GitHub enforces that. For now CI skips its `make e2e` job (`if: false` in `.github/workflows/ci.yml`), whose check then counts as passed, so on CI only `make check` tests a PR. Never push to `main` directly.
+- Code, comments, docs, issues, PRs and commits are in English, and so is the app's text until a spec decides its languages.
+- The bundle ID is `de.tim-pankoke.NWA`, a placeholder until the first release. The project sets no development team, since the simulator needs none. To build to the iPhone, the User sets theirs in `App/Local.xcconfig`, which git ignores and `App/Project.xcconfig` includes where it exists.
+
+## Data and secrets
+
+- No secret, API key, signing certificate, provisioning profile or App Store Connect key in the repo.
+- No personal data in fixtures, logs, issues or PRs. Tests use invented names and addresses at `example.com`.
+- Screenshots come only from a simulator, never from a device.
+
+## Pipeline
+
+Requirements reach code through `/feature` (grill → spec → tickets) and `/ship-spec` (tickets → reviewed, simulator-verified PRs into `main`, each merged once the merge gate `.github/scripts/merge-ticket-pr.sh` passes it). Agents merge ticket PRs through that gate only; the User merges every other PR and makes every release. Stages and gates: `docs/agents/pipeline.md`.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `tim-pankoke/nwa-app-ios`. A spec is a file in `docs/specs/` plus a tracking issue; its tickets are sub-issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The default triage labels plus `spec`, `in-progress` and `needs-human`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` is the project's language, and `docs/adr/` holds the decisions. See `docs/agents/domain.md`.
