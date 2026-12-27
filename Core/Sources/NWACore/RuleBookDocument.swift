@@ -43,8 +43,11 @@ public struct RuleBookDocument: Equatable, Sendable {
   /// year has none: the Waters stay, but their Rules don't count then.
   func ruleBook(on moment: Date) -> RuleBook? {
     let year = Day(of: moment).year
-    return ruleBooks.first { $0.season == year } ?? ruleBooks.max { $0.season < $1.season }
+    return ruleBooks.first { $0.season == year } ?? newestRuleBook
   }
+
+  /// The one of the latest Season.
+  var newestRuleBook: RuleBook? { ruleBooks.max { $0.season < $1.season } }
 
   func hasRuleBook(for year: Int) -> Bool { ruleBooks.contains { $0.season == year } }
 

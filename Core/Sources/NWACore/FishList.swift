@@ -125,7 +125,7 @@ extension [Species] {
 extension SpeciesValues {
   /// Between which sizes one may be kept, such as "45 bis 75 cm", or its minimum
   /// size alone.
-  fileprivate var sizes: String? {
+  var sizes: String? {
     guard let minimumSize else { return nil }
     return maximumSize.map { "\(minimumSize) bis \($0) cm" } ?? "\(minimumSize) cm"
   }

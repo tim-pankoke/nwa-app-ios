@@ -19,6 +19,16 @@ ONLY ?=
 # PAGES='<page> ...' renews the fingerprints of only those pages of the club,
 # such as still/505 or normen (club-pages.sh).
 PAGES ?=
+# The Rule book's document, which sheet-for-check reads and enter-check changes.
+DOCUMENT ?= Core/Sources/NWACore/Resources/rule-book.v1.json
+# WATERS='<number> ...' names the Waters of the club for these two, such as
+# WATERS='505 720'. sheet-for-check also takes WATERS=unchecked, and without it
+# takes them all.
+WATERS ?=
+# Where sheet-for-check writes the sheet.
+SHEET ?= artifacts/sheet-for-check.md
+CHECK_TOOL := swift run --package-path Core CheckTool
+
 # How many simulators make e2e runs the UI tests on at once: xcodebuild clones
 # $(DEVICE) that many times and gives each clone a share of the test classes.
 # WORKERS=1, and every run with ONLY, tests on $(DEVICE) itself.
@@ -35,7 +45,7 @@ PARALLEL := $(if $(CLONES),-parallel-testing-enabled YES -parallel-testing-worke
 
 XCODEBUILD := xcodebuild -quiet -project $(PROJECT) -scheme $(SCHEME) -derivedDataPath $(DERIVED_DATA)
 
-.PHONY: build check check-app check-core check-format check-scripts check-xcode deps e2e fingerprints fmt run
+.PHONY: build check check-app check-core check-format check-scripts check-xcode deps e2e enter-check fingerprints fmt run sheet-for-check
 
 ## check: the format lint, the package's unit tests, the app's build with warnings as errors, and the *_test.sh in .github/scripts/
 check: check-format check-core check-app check-scripts
@@ -114,3 +124,14 @@ fmt: deps
 ## fingerprints: record the club's pages as they are now, all or those in PAGES
 fingerprints: deps
 	bash .github/scripts/club-pages.sh renew $(PAGES)
+
+## sheet-for-check: write the sheet by which the User checks the Waters, all or those in WATERS
+sheet-for-check: deps check-xcode
+	@mkdir -p '$(dir $(SHEET))'
+	$(CHECK_TOOL) sheet '$(DOCUMENT)' '$(SHEET)' $(WATERS)
+	@echo 'The sheet for the Check is in $(SHEET)'
+
+## enter-check: enter the User's Check of the Waters in WATERS, with today's date
+# Only the User runs it (docs/setup.md, The User's Check of a Water).
+enter-check: deps check-xcode
+	$(CHECK_TOOL) enter '$(DOCUMENT)' $(WATERS)
