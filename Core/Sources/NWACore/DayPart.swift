@@ -53,4 +53,10 @@ struct DayPart {
     }
     return DayPart(of: day, from: turn, at: place)
   }
+
+  /// Whether it is the first one after an earlier part to begin with its turn, so
+  /// that "sunset" alone says which one it is.
+  func isFirstOfItsTurn(after earlier: DayPart) -> Bool {
+    DayPart(of: day.previous, from: turn, at: place).start <= earlier.start
+  }
 }

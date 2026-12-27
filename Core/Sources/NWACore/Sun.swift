@@ -11,11 +11,12 @@ struct Sun {
   let sunset: Date
 
   init(on day: Day, at place: Place) {
-    // Half a day after midnight in Berlin it is the same date in UTC.
-    let morning = day.start.addingTimeInterval(12 * 3600)
-    let noon = (morning.timeIntervalSince1970 / 86400).rounded(.down) * 86400 + 12 * 3600
-    sunrise = Self.crossing(of: place, from: Date(timeIntervalSince1970: noon), direction: -1)
-    sunset = Self.crossing(of: place, from: Date(timeIntervalSince1970: noon), direction: 1)
+    // The date in UTC is the same then, unlike at midnight in Berlin.
+    let middayInBerlin = day.start.addingTimeInterval(12 * 3600)
+    let daysInUTC = (middayInBerlin.timeIntervalSince1970 / 86400).rounded(.down)
+    let noonInUTC = Date(timeIntervalSince1970: daysInUTC * 86400 + 12 * 3600)
+    sunrise = Self.crossing(of: place, from: noonInUTC, direction: -1)
+    sunset = Self.crossing(of: place, from: noonInUTC, direction: 1)
   }
 
   /// When the upper edge of the sun crosses the horizon of the place, before

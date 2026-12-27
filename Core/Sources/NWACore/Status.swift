@@ -137,20 +137,18 @@ extension NextChange {
   /// finding, or is none where the Status stays the same in all of them.
   fileprivate init?(after finding: Finding) {
     var (before, after) = (finding, finding)
-    var steps = 0
     repeat {
       before = after
       after = Finding(of: finding.rules, in: before.part.next)
-      steps += 1
       guard after.part.day.year == finding.part.day.year else { return nil }
     } while after.status == before.status
 
+    let needsDay = !after.part.isFirstOfItsTurn(after: finding.part)
+    let turnInWords = after.part.beginning(withDay: needsDay)
     let (cause, beginning): (Cause, String) =
       switch after.part.turn {
-      // A day has three parts, so the first three hold the next sunrise and the
-      // next sunset. A later one names its day.
-      case .sunrise: (.sunrise, after.part.beginning(withDay: steps > 3))
-      case .sunset: (.sunset, after.part.beginning(withDay: steps > 3))
+      case .sunrise: (.sunrise, turnInWords)
+      case .sunset: (.sunset, turnInWords)
       case .midnight: Self.atMidnight(from: before, to: after)
       }
     self.init(
