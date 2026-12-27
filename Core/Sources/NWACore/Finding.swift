@@ -26,13 +26,14 @@ struct WaterPart {
 
 extension Water {
   /// Its Parts: its Stretches, each by its Banks where it has any, or the whole
-  /// Water.
-  func parts(with rules: [Rule]) -> [WaterPart] {
-    if stretches.isEmpty { return [WaterPart(rules: rules)] }
+  /// Water. Without Rules nothing tells the Banks of a Stretch apart.
+  func parts(with rules: [Rule]?) -> [WaterPart] {
+    guard !stretches.isEmpty else { return [WaterPart(rules: rules ?? [])] }
     return stretches.flatMap { stretch in
-      stretch.banks.isEmpty
-        ? [WaterPart(stretch: stretch, rules: rules)]
-        : stretch.banks.map { WaterPart(stretch: stretch, bank: $0, rules: rules) }
+      guard let rules, !stretch.banks.isEmpty else {
+        return [WaterPart(stretch: stretch, rules: rules ?? [])]
+      }
+      return stretch.banks.map { WaterPart(stretch: stretch, bank: $0, rules: rules) }
     }
   }
 }

@@ -111,26 +111,24 @@ public struct WaterAtMoment: Sendable {
     return finding.report
   }
 
-  /// Each Part with its Status, which looks at no later moment. Where the app has
-  /// no Rules, nothing tells the Banks of a Stretch apart. A Canal Water has no
-  /// Status.
+  /// Each Part with what the Rules make of it alone, and with nothing where the
+  /// app has none.
+  private var partFindings: [(part: WaterPart, finding: Finding?)] {
+    water.parts(with: rules).map { ($0, rules == nil ? nil : Finding(of: [$0], in: dayPart)) }
+  }
+
+  /// Each Part with its Status, which looks at no later moment. A Canal Water has
+  /// none.
   var partStatuses: [(part: WaterPart, status: Status?)] {
-    guard let rules else {
-      let parts = water.stretches.map { WaterPart(stretch: $0, rules: []) }
-      return (parts.isEmpty ? [WaterPart(rules: [])] : parts).map { ($0, status) }
-    }
-    return water.parts(with: rules).map { ($0, Finding(of: [$0], in: dayPart).status) }
+    partFindings.map { ($0, $1?.status ?? status) }
   }
 
   /// The Status of each Stretch, by its Banks where it has any, in the document's
   /// order. It is empty where the Water has no Stretches, or the app no Rules.
   public var partReports: [PartReport] {
-    guard let rules else { return [] }
-    return water.parts(with: rules).compactMap { waterPart in
-      waterPart.stretch.map {
-        PartReport(
-          stretch: $0, bank: waterPart.bank, report: Finding(of: [waterPart], in: dayPart).report)
-      }
+    partFindings.compactMap { part, finding in
+      guard let stretch = part.stretch, let finding else { return nil }
+      return PartReport(stretch: stretch, bank: part.bank, report: finding.report)
     }
   }
 }
