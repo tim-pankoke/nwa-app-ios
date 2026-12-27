@@ -46,6 +46,8 @@ checking=$(titled "$root/docs/setup.md" "The User's Check of a Water")
 for target in sheet-for-check enter-check; do
   check "docs/setup.md has the step make $target" grep -qF "make $target" <<<"$checking"
 done
+check "and the fingerprints of the pages compared" \
+  grep -qF "make fingerprints PAGES='still/505 still/720'" <<<"$checking"
 check "and the PR at its end" grep -qF 'gh pr create' <<<"$checking"
 check "CLAUDE.md says that agents never enter a Check" \
   grep -qF 'Agents never enter a Check' "$root/CLAUDE.md"

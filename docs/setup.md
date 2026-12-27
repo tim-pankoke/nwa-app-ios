@@ -42,7 +42,7 @@ Every Monday, the workflow `.github/workflows/club-pages.yml` compares the club'
 
 Agents enter the Rules of the Waters, and the app says "Noch nicht geprüft" at each Water until the User has compared them with the club's sources. Due once the Rules of a Water are entered, and again each time they change: its Check then no longer counts, without anybody taking it back.
 
-1. **The sheet**: on an up-to-date `main`, run `make sheet-for-check WATERS=unchecked`. It writes `artifacts/sheet-for-check.md`, which git ignores, and is best read rendered, such as in the preview of an editor. It has what the app states about each Water that is not checked: its Status through the year, its Stretches, Rules, Predator Rules and fish, with the links to the club's page and to the source of each Rule. `WATERS='505 720'` limits it to these Waters, and without `WATERS` it has all.
+1. **The sheet for the Check**: on an up-to-date `main`, run `make sheet-for-check WATERS=unchecked`. It writes `artifacts/sheet-for-check.md`, which git ignores, and is best read rendered, such as in the preview of an editor. It has what the app states about each Water that is not checked: its Status through the year, its Stretches, Rules, Predator Rules and fish, with the links to the club's page and to the source of each Rule. `WATERS='505 720'` limits it to these Waters, and without `WATERS` it has all.
 2. **The comparison**: compare everything the sheet says about a Water with its page and the sources, and also look there for a Rule that the sheet lacks. Where something is wrong, open an issue that names the Water and the source, and leave the Water out of the next step. It is due again once the correction is merged.
 3. **The Check**: on a branch of its own, enter the Waters you have compared, by their numbers:
 
@@ -52,15 +52,14 @@ Agents enter the Rules of the Waters, and the app says "Noch nicht geprüft" at 
    ```
 
    It writes today's date and the fingerprint of their Rules into the document, raises its version, and changes nothing else. It takes the Rules as they are in your working tree, so they have to be the ones on the sheet.
-4. **The PR**: commit the document, push the branch, open the PR, and merge it once its checks are green. No agent merges it.
+4. **The PR**: renew the fingerprints of the club's pages you have compared these Waters with, or the weekly check reports a page you have already seen. Leave out a page you did not look at. The names of the pages are in `.github/club-pages.tsv`. Then commit both files, push the branch, open the PR, and merge it once its checks are green. No agent merges it.
 
    ```
+   make fingerprints PAGES='still/505 still/720'
    git commit -am 'chore(rules): enter the Check of 505 and 720'
    git push -u origin check/505-720
    gh pr create --fill
    ```
-
-   Where the weekly check has reported the page of one of these Waters as changed, renew its fingerprint in the same PR, such as with `make fingerprints PAGES='still/505'`.
 
 The document may hold the Rule books of several Seasons. Both commands are for the newest one. A Check covers neither the General Rules nor the course of a river's line on the map.
 
