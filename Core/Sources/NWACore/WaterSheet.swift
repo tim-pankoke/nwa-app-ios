@@ -1,37 +1,68 @@
 import Foundation
 
-/// What the sheet of a Water shows.
+/// What the sheet of a Water shows at a moment.
 public struct WaterSheet: Equatable, Sendable {
-  /// What the sheet says about the Rules.
-  public struct Rules: Equatable, Sendable {
+  /// What the User wants to know first: whether fishing is allowed.
+  public struct Answer: Equatable, Sendable {
+    /// The Status, or whose Rules hold at a Canal Water.
     public let title: String
+    /// Why.
     public let text: String
-    /// The web page that has them.
-    public let link: Link?
+    /// Until when, where the app knows the Rules.
+    public let nextChange: String?
+    /// The web page that says more.
+    public let link: WebLink?
   }
 
-  /// A web page, with the text of the button that opens it.
-  public struct Link: Equatable, Sendable {
+  /// The Water's own Rules through the year.
+  public struct RuleList: Equatable, Sendable {
     public let title: String
-    public let address: URL
+    /// Those that hold on the day come first, then the others, among them every
+    /// On-site Rule, both in the document's order.
+    public let rules: [ListedRule]
+    /// What the list says where it is empty.
+    public let hint: String?
+  }
+
+  /// A Rule as a line of the list.
+  public struct ListedRule: Equatable, Sendable {
+    public let text: String
+    /// When it holds, or nothing where the signs alone say it.
+    public let times: String?
+    /// Says that it holds on the day, or in its night.
+    public let today: String?
+    /// From when to when a Rule that holds at night only does so in this night, or
+    /// by day in the coming one, where it holds on the day.
+    public let tonight: String?
+    /// The mark of an On-site Rule, with the request to heed the signs.
+    public let signs: String?
+    /// Where the sources disagree.
+    public let note: String?
   }
 
   public let number: Int
   public let name: String
   public let numberAndKind: String
-  public let rules: Rules
+  /// The colour and the symbol beside the answer: those of the Water's pin.
+  public let look: WaterPin.Look
+  public let answer: Answer
+  /// None where the app has no Rules for the Water at the moment.
+  public let rules: RuleList?
   /// The way to the Water by car, in Apple Maps.
   public let directions: URL
   /// The club's own page of the Water.
-  public let clubsPage: URL
+  public let clubsPage: WebLink
 
-  public init(_ water: Water) {
+  public init(_ now: WaterAtMoment) {
+    let (water, report) = (now.water, now.statusReport)
     number = water.number
     name = water.name
     numberAndKind = "Nr. \(water.number) · \(water.kind.name)"
-    rules = water.kind.canHaveRules ? .notEntered : .avn
+    look = WaterPin.Look(report?.status)
+    answer = report.map { Answer($0, season: now.season) } ?? .avn
+    rules = now.rules.map { RuleList($0, season: now.season, in: now.part) }
     directions = Self.directions(to: water.place)
-    clubsPage = water.page
+    clubsPage = WebLink(title: "Seite der NWA zu diesem Gewässer", address: water.page)
   }
 
   private static func directions(to place: Place) -> URL {
@@ -42,12 +73,16 @@ public struct WaterSheet: Equatable, Sendable {
   }
 }
 
-extension WaterSheet.Rules {
-  /// A Water whose Rules nobody has entered yet.
-  fileprivate static let notEntered = Self(
-    title: "Regeln noch nicht eingetragen",
-    text: "Die App kennt die Regeln dieses Gewässers noch nicht. Es gilt der Erlaubnisschein.",
-    link: nil)
+extension WaterSheet.Answer {
+  fileprivate init(_ report: StatusReport, season: Int) {
+    title = report.status.name
+    text = report.reason
+    nextChange =
+      report.status == .unknown
+      ? nil
+      : report.nextChange?.text ?? "Das bleibt bis zum Ende der Saison \(season) so."
+    link = nil
+  }
 
   /// A Canal Water: the regional association AVN issues the permit there, not
   /// the club.
@@ -57,7 +92,35 @@ extension WaterSheet.Rules {
       An den Kanalstrecken gibt der Anglerverband Niedersachsen (AVN) den Erlaubnisschein aus \
       und macht die Regeln, nicht die NWA.
       """,
-    link: .init(
+    nextChange: nil,
+    link: WebLink(
       title: "Regeln des AVN",
       address: URL(string: "https://www.av-nds.de/angeln/verbandsgewaesser/mittellandkanal")!))
+}
+
+extension WaterSheet.RuleList {
+  fileprivate init(_ rules: [Rule], season: Int, in part: DayPart) {
+    title = "Regeln \(season)"
+    let (holding, others) = (
+      rules.filter { $0.holds(on: part.day) }, rules.filter { !$0.holds(on: part.day) }
+    )
+    self.rules = (holding + others).map { WaterSheet.ListedRule($0, in: part) }
+    hint =
+      rules.isEmpty
+      ? "Dieses Gewässer hat keine eigenen Regeln. Es gelten die allgemeinen des Erlaubnisscheins."
+      : nil
+  }
+}
+
+extension WaterSheet.ListedRule {
+  fileprivate init(_ rule: Rule, in part: DayPart) {
+    let holds = rule.holds(on: part.day)
+    text = rule.text
+    times = rule.times ?? (rule.isOnSite ? nil : "Ganzjährig")
+    today = holds ? (rule.isAtNight ? "Gilt heute Nacht" : "Gilt heute") : nil
+    tonight =
+      holds && rule.isAtNight ? rule.timesTonight(in: part).capitalizedAtItsStart : nil
+    signs = rule.isOnSite ? "Regel vor Ort: Bitte die Schilder am Gewässer beachten." : nil
+    note = rule.note
+  }
 }

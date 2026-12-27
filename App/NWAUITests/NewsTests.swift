@@ -32,7 +32,7 @@ final class NewsTests: XCTestCase {
     }
     XCTAssertTrue(items.allSatisfy(\.isHittable))
     try app.performAccessibilityAudit(for: .dynamicType)
-    screenshot("06-news")
+    screenshot("08-news")
 
     items[0].tap()
     let original = "Original auf der Website der NWA"
@@ -46,7 +46,7 @@ final class NewsTests: XCTestCase {
     XCTAssertTrue(app.staticTexts[texts[0]].waitForExistence(timeout: 10))
     XCTAssertEqual(self.texts(in: app.scrollViews.firstMatch), texts)
     try app.performAccessibilityAudit(for: .dynamicType)
-    screenshot("07-article")
+    screenshot("09-article")
 
     // The menu of a selection has more than the one of a text copied as a whole.
     let word = CGVector(dx: 0.35, dy: 0.5)

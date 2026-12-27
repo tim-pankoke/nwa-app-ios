@@ -32,7 +32,7 @@ struct ArticleView: View {
         VStack(alignment: .leading, spacing: 16) {
           header(of: article)
           ForEach(Array(article.parts.enumerated()), id: \.offset) { _, part in view(of: part) }
-          LineButton("Original auf der Website der NWA", systemImage: "safari") {
+          LineButton(title: "Original auf der Website der NWA", systemImage: "safari") {
             open(model.original)
           }
         }

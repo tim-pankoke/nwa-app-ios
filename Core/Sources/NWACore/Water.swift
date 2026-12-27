@@ -11,6 +11,9 @@ public struct Water: Decodable, Equatable, Sendable {
   public let place: Place
   /// The club's own page of the Water, always over HTTPS.
   public let page: URL
+  /// The Water's own Rules, in the document's order: empty where it has none,
+  /// and nil where nobody has entered them yet.
+  public let rules: [Rule]?
 
   public init(from decoder: any Decoder) throws {
     let content = try decoder.container(keyedBy: CodingKeys.self)
@@ -19,16 +22,31 @@ public struct Water: Decodable, Equatable, Sendable {
     kind = try content.decode(WaterKind.self, forKey: .kind)
     state = try content.decode(FederalState.self, forKey: .state)
     place = try content.decode(Place.self, forKey: .place)
-    page = try content.decode(URL.self, forKey: .page)
-    // Safari's view within the app crashes on an address of another kind.
-    guard page.scheme == "https", page.host() != nil else {
-      throw DecodingError.dataCorruptedError(
-        forKey: .page, in: content, debugDescription: "\(number) \(name): no HTTPS address")
+    do {
+      page = try content.decodeWebAddress(forKey: .page)
+      rules = try content.decodeIfPresent([Rule].self, forKey: .rules)
+    } catch {
+      // The error alone names a Water by its place in the document.
+      throw DecodingError.dataCorrupted(
+        .init(codingPath: content.codingPath, debugDescription: "\(number) \(name): \(error)"))
     }
   }
 
   private enum CodingKeys: CodingKey {
-    case number, name, kind, state, place, page
+    case number, name, kind, state, place, page, rules
+  }
+}
+
+extension KeyedDecodingContainer {
+  /// Decodes the address of a web page. Safari's view within the app crashes on
+  /// one that is not over HTTPS.
+  func decodeWebAddress(forKey key: Key) throws -> URL {
+    let address = try decode(URL.self, forKey: key)
+    guard address.scheme == "https", address.host() != nil else {
+      throw DecodingError.dataCorruptedError(
+        forKey: key, in: self, debugDescription: "\(address) is no HTTPS address")
+    }
+    return address
   }
 }
 

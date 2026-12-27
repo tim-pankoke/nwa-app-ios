@@ -1,3 +1,4 @@
+import NWACore
 import SafariServices
 import SwiftUI
 
@@ -8,11 +9,21 @@ struct WebPage: Identifiable {
 }
 
 extension View {
-  /// Opens the web page in Safari's view over the app, where there is one.
+  /// Opens the web page in Safari's view over the app, while there is one.
   func webPage(_ page: Binding<WebPage?>, onClose: (() -> Void)? = nil) -> some View {
     fullScreenCover(item: page, onDismiss: onClose) {
       SafariView(address: $0.address).ignoresSafeArea()
     }
+  }
+}
+
+/// The button that opens a web page over the view, which has it in `webPage(_:)`.
+struct WebLinkButton: View {
+  let link: WebLink
+  @Binding var page: WebPage?
+
+  var body: some View {
+    LineButton(title: link.title, systemImage: "safari") { page = WebPage(address: link.address) }
   }
 }
 

@@ -8,13 +8,15 @@ struct WatersMapView: View {
 
   /// The sheet that was open last, which still shows while it closes.
   @State private var lastOpenSheet: WaterSheet?
+  @State private var page: WebPage?
+  @Environment(\.scenePhase) private var scenePhase
 
   var body: some View {
     Map(initialPosition: .region(MKCoordinateRegion(model.start)), selection: openNumber) {
       ForEach(model.pins) { pin in
         Annotation(pin.name, coordinate: CLLocationCoordinate2D(pin.place), anchor: .center) {
           // Larger pins would only cover one another; the sheet has the text.
-          WaterPinView(look: pin.look)
+          WaterPinView(look: pin.look, hasOnSiteRule: pin.hasOnSiteRule)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityElement()
             .accessibilityLabel(pin.accessibilityLabel)
@@ -26,6 +28,12 @@ struct WatersMapView: View {
       }
     }
     .mapStyle(.standard(emphasis: .muted, pointsOfInterest: .excludingAll))
+    .safeAreaInset(edge: .top) {
+      if let notice = model.notice {
+        MapNoticeView(notice: notice, page: $page)
+      }
+    }
+    .webPage($page)
     .overlay {
       if let message = model.message {
         ContentUnavailableView(message, systemImage: "exclamationmark.triangle")
@@ -38,6 +46,10 @@ struct WatersMapView: View {
       if let sheet = model.openSheet ?? lastOpenSheet { WaterSheetView(sheet: sheet) }
     }
     .onChange(of: model.openSheet) { before, now in lastOpenSheet = now ?? before }
+    // Coming to the front starts it anew, and leaving it ends it.
+    .task(id: scenePhase) {
+      if scenePhase == .active { await model.stayCurrent() }
+    }
   }
 
   private var openNumber: Binding<Int?> {

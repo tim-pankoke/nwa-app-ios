@@ -80,6 +80,49 @@ struct RuleBookValidationTests {
       try faults(in: waters) == ["2027: 505 Mustersee: links to \(page), not to its own page"])
   }
 
+  @Test func aRuleWithEverythingItNeedsIsNoFault() throws {
+    let rules = [
+      InventedRuleBook.rule("boats", periods: [("02-28", "03-01")], weekdays: ["monday"])
+    ]
+
+    #expect(try faults(in: InventedRuleBook.clubsWaters(replacing: water(with: rules))) == [])
+  }
+
+  /// 2028 is a leap year, 2027 is none.
+  @Test(arguments: [("02-29", "03-15"), ("02-01", "02-29")])
+  func a29FebruaryIsAFaultWhereTheSeasonHasNone(from: String, to: String) throws {
+    let waters = InventedRuleBook.clubsWaters(
+      replacing: water(with: [
+        InventedRuleBook.rule(), InventedRuleBook.rule(periods: [(from, to)]),
+      ]))
+
+    #expect(
+      try faults(in: waters)
+        == ["2027: 505 Mustersee: its Rule 2 names 02-29, which 2027 does not have"])
+    #expect(try faults(in: waters, season: 2028) == [])
+  }
+
+  @Test(arguments: ["", " \n"])
+  func aRuleWithoutATextIsAFault(text: String) throws {
+    let waters = InventedRuleBook.clubsWaters(
+      replacing: water(with: [InventedRuleBook.rule(text: text)]))
+
+    #expect(try faults(in: waters) == ["2027: 505 Mustersee: its Rule 1 has no text"])
+  }
+
+  @Test(arguments: [0, 1])
+  func aCanalWaterWithItsRulesEnteredIsAFault(count: Int) throws {
+    let rules = Array(repeating: InventedRuleBook.rule(), count: count)
+    let waters = InventedRuleBook.clubsWaters(
+      replacing: InventedRuleBook.water(300, name: "Musterkanal", kind: "canal", rules: rules))
+
+    #expect(
+      try faults(in: waters) == [
+        "2027: 300 Musterkanal: is a Canal Water, and has its Rules entered"
+      ]
+    )
+  }
+
   @Test func aDocumentMustStayBelow1MB() throws {
     let document = try InventedRuleBook.document(
       seasons: [2027: InventedRuleBook.clubsWaters()])
@@ -104,7 +147,11 @@ struct RuleBookValidationTests {
     }
   }
 
-  private func faults(in waters: [[String: Any]]) throws -> [String] {
-    try RuleBookValidation.faults(in: InventedRuleBook.document(seasons: [2027: waters]))
+  private func water(with rules: [[String: Any]]) -> [String: Any] {
+    InventedRuleBook.water(505, rules: rules)
+  }
+
+  private func faults(in waters: [[String: Any]], season: Int = 2027) throws -> [String] {
+    try RuleBookValidation.faults(in: InventedRuleBook.document(seasons: [season: waters]))
   }
 }
