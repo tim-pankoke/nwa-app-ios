@@ -29,6 +29,11 @@ public final class MapModel {
   public private(set) var openSheet: WaterSheet?
 
   @ObservationIgnored private let now: @Sendable () -> Date
+  @ObservationIgnored private let latestDocument: LatestDocument
+  @ObservationIgnored private let load = SingleLoad()
+  /// What `stayCurrent` waits with for the next turn.
+  @ObservationIgnored private var waitForTheTurn: Task<Void, Never>?
+  /// The document that all of it comes from, or none where the app has none it can read.
   @ObservationIgnored private var document: RuleBookDocument?
   /// The Picked day, or none while the map shows today. It is stored nowhere, so
   /// that the app opens on today.
@@ -39,11 +44,9 @@ public final class MapModel {
 
   public init(launch: Launch) {
     now = launch.seams.now
-    do {
-      document = try launch.document()
-    } catch {
-      message = "Das Regelwerk der App lässt sich nicht lesen."
-    }
+    latestDocument = LatestDocument(launch: launch)
+    document = latestDocument.atLaunch
+    if document == nil { message = "Das Regelwerk der App lässt sich nicht lesen." }
     update()
     start = MapRegion(around: pins.map(\.place)) ?? .club
   }
@@ -101,10 +104,23 @@ public final class MapModel {
     update()
   }
 
+  /// Asks for the latest document, as each time the app comes to the front. What the map
+  /// shows stays until a newer one is there, and then changes to its Rules.
+  public func askForNewRules() async {
+    await load.run {
+      guard let newer = await self.latestDocument.download() else { return }
+      self.document = newer
+      self.message = nil
+      self.update()
+      // The new Rules may turn earlier than the old ones.
+      self.waitForTheTurn?.cancel()
+    }
+  }
+
   /// Keeps what the map shows right while the app is in front: works it out anew
   /// now, at each midnight in Berlin, and at sunrise and sunset where a Rule holds
   /// at night only, until its task ends. Every change by date or weekday falls on
-  /// a midnight, as does the turn of the year.
+  /// a midnight, as does the turn of the year. New Rules count from their arrival on.
   public func stayCurrent() async {
     while !Task.isCancelled {
       let moment = now()
@@ -112,7 +128,18 @@ public final class MapModel {
       // From the moment it worked with, so that no turn slips by unseen.
       let turn =
         document?.ruleBook(on: moment)?.nextTurn(after: moment) ?? Day(of: moment).next.start
-      try? await Task.sleep(for: .seconds(turn.timeIntervalSince(now())))
+      await wait(for: turn.timeIntervalSince(now()))
+    }
+  }
+
+  /// Waits that many seconds, or until its task ends or new Rules are there.
+  private func wait(for seconds: TimeInterval) async {
+    let wait = Task { _ = try? await Task.sleep(for: .seconds(seconds)) }
+    waitForTheTurn = wait
+    await withTaskCancellationHandler {
+      await wait.value
+    } onCancel: {
+      wait.cancel()
     }
   }
 

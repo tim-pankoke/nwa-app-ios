@@ -1,7 +1,7 @@
 import Foundation
 
 /// The check of a document's content, which `make check` runs on the one that
-/// ships with the app.
+/// ships with the app, and the app on each one it downloads.
 public enum RuleBookValidation {
   /// A document has fewer bytes than this, so that the app can download it
   /// anywhere: 1 MB.
@@ -11,10 +11,21 @@ public enum RuleBookValidation {
   /// Season and the Water. An empty list means that the document is valid. One
   /// that cannot be read has no list: its first error is thrown.
   public static func faults(in data: Data) throws(RuleBookDocumentError) -> [String] {
-    let document = try RuleBookDocument(data: data)
+    faults(in: try RuleBookDocument(data: data), size: data.count)
+  }
+
+  /// The document in the data, or none where it cannot be read or has a fault.
+  static func validDocument(in data: Data) -> RuleBookDocument? {
+    guard let document = try? RuleBookDocument(data: data),
+      faults(in: document, size: data.count).isEmpty
+    else { return nil }
+    return document
+  }
+
+  private static func faults(in document: RuleBookDocument, size: Int) -> [String] {
     var faults: [String] = []
-    if data.count >= sizeLimit {
-      faults.append("The document has \(data.count) bytes, and must stay below \(sizeLimit)")
+    if size >= sizeLimit {
+      faults.append("The document has \(size) bytes, and must stay below \(sizeLimit)")
     }
     if document.ruleBooks.isEmpty {
       faults.append("The document holds no Rule book")

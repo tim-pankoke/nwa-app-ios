@@ -6,7 +6,7 @@ extension Launch {
   /// A launch without a network, on the document and the clock given.
   static func invented(with document: Data, now: @escaping @Sendable () -> Date) -> Launch {
     Launch(
-      seams: Seams(now: now, network: NoNetwork(), storage: .temporaryDirectory),
+      seams: Seams(now: now, network: NoNetwork(), storage: InventedStorage.folder()),
       documentData: document)
   }
 }
