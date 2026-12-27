@@ -50,6 +50,19 @@ section() {
   ' "$1"
 }
 
+# titled <file> <title> prints the file's section, as `section` prints it,
+# under the `##` heading of that title, numbered or not, such as
+# '## 3. Building to the iPhone' for 'Building to the iPhone'. It prints
+# nothing where the file has no such heading. The User edits docs/setup.md, so a
+# test finds a section there whatever number it has.
+titled() {
+  local heading
+  heading=$(awk -v title="$2" '
+    /^## / { name = $0; sub(/^## ([0-9]+\. )?/, "", name); if (name == title) { print; exit } }
+  ' "$1")
+  if [ -n "$heading" ]; then section "$1" "$heading"; fi
+}
+
 # runs <job> prints each command that a workflow's job, as `block` prints it,
 # runs, one line each.
 runs() { grep -E '^ +(- )?run:' <<<"$1" | sed -E 's/^ +(- )?run: *//'; }

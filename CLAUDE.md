@@ -16,7 +16,7 @@ The repo is public. Write code, docs, issues, PRs and commit messages for the pu
 
 ## Commands
 
-The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and gh for the scripts. `make check` and `make e2e` fail on another Xcode and say which to select.
+The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and gh for the scripts. The one Python script among them needs only the `python3` that comes with Xcode. `make check` and `make e2e` fail on another Xcode and say which to select.
 
 - `make check`: every static check and unit test: `swift format lint --strict` on `App/` and `Core/`, `swift test` in `Core/`, which also validates the Rule book's document, the build of the app and its UI tests for the simulator with warnings as errors, and the `*_test.sh` in `.github/scripts/`. It needs no simulator device.
 - `make e2e`: the UI tests in `App/NWAUITests/`, on the simulator `DEVICE` (default `iPhone 17`) at the newest iOS it is installed with.
@@ -25,6 +25,7 @@ The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and 
   - Each screenshot a test keeps with `screenshot("<name>")` in its last attempt lands in `artifacts/e2e/<name>.png`. `SCREENSHOTS=<dir>` puts them elsewhere, and `BUILD_DIR=<dir>` keeps a second run at the same time apart.
   - A full run that passes in a worktree with no change that git sees is kept for its commit, and `REUSE=1` hands over its screenshots in place of running the tests again on that commit (`.github/scripts/last-full-run.sh`).
 - `make fmt`: formats every Swift file with `swift format`.
+- `make fingerprints`: loads the club's pages from nwaev.de, in about a minute and a half, and records their fingerprints in `.github/club-pages.tsv`; `PAGES='still/505 normen'` does so for these pages alone. `bash .github/scripts/club-pages.sh compare` only prints which pages differ.
 - `make build`: builds the app for the simulator.
 - `make run`: builds the app, and installs and launches it on the device `make e2e` tests on, booted the same way.
 - `make deps`: switches on the git hooks in `.githooks/`. Every target above runs it.
@@ -35,7 +36,7 @@ The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and 
   - **The Rule book's document** is `Core/Sources/NWACore/Resources/rule-book.v1.json`: the Rule books by Season, with their Waters. It is part of the app, and installed apps will download it from that very path on `main` (ADR 0003), so it never moves; an incompatible format gets a file of its own, `rule-book.v<format>.json`. Every change raises its `version` by one. `RuleBookValidation` finds its faults, and `make check` fails with each of them, by Season, number and name of the Water.
   - **The seams**, `Seams.swift`: the clock, the network and the folder the app stores in. Tests replace these three and nothing else. A UI test does it with launch arguments, which can also bring an invented Rule book: `--now <moment>`, `--without-network`, `--empty-storage` and `--rule-book <JSON>` (`Launch.swift`). They exist in debug builds only.
 - `App/`: the Xcode project. `NWA/` is the app target: SwiftUI views and what binds them to the package. `NWAUITests/` holds the XCUITests and `Screenshot.swift`. Both folders are synchronized with their targets, so a new file needs no change to `project.pbxproj`, which was written by hand and lists no source file. The shared scheme `NWA` builds the app and tests the UI tests.
-- `.github/workflows/`: CI and Dependabot's auto-merge. `.github/scripts/`: the scripts CI, the pipeline, the Makefile and the git hooks in `.githooks/` run, each with a `*_test.sh`, and the `*_test.sh` with no script beside them, which check the repo itself: the workflows' pinned Actions, the budget of UI tests, what the app is built as, and the build settings and docs for building to the iPhone.
+- `.github/workflows/`: CI, Dependabot's auto-merge, and the weekly check of the club's pages (`club-pages.yml`), which opens an issue where a page differs from its fingerprint in `.github/club-pages.tsv`. `.github/scripts/`: the scripts CI, the pipeline, the Makefile and the git hooks in `.githooks/` run, each with a `*_test.sh`, and the `*_test.sh` with no script beside them, which check the repo itself: the workflows' pinned Actions, the budget of UI tests, what the app is built as, and the build settings and docs for building to the iPhone.
 - `.claude/`: the pipeline's skills, agents and the `ship-tickets` workflow.
 - `artifacts/` and `.build/`: screenshots, and the builds and result bundles. Both are ignored by git.
 
@@ -44,6 +45,7 @@ The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and 
 - Swift 6 language mode with strict concurrency, warnings as errors, iOS 26.0 as the minimum. `swift format` with its default style is the formatter and the linter.
 - Unit tests use Swift Testing; UI tests use XCTest, which XCUITest requires. Unit tests carry the detail; UI tests are a few journeys, one per main flow, within the budget that `make check` enforces (`docs/agents/pipeline.md`, UI tests stay few).
 - No third-party package without a decision in a spec.
+- Whoever updates the Rule book runs `make fingerprints PAGES='...'` for the club's pages they compared it with, in the same PR, also for a changed page that changes no Rule. A page whose fingerprint is not renewed is reported again each week; one renewed without a look at it is never reported, so leave out the pages you did not compare.
 - Conventional Commits, one subject line per commit. Commit messages and PR bodies end with their own content: no Co-Authored-By trailer, no "Generated with Claude Code" footer. The `commit-msg` hook in `.githooks/` strips every `Co-Authored-By` and `Claude-Session` trailer from a commit's message, and the blank lines they leave at its end. `.github/scripts/install-hooks.sh` switches it on: it sets `core.hooksPath` to `.githooks` in the repo's config, which every worktree shares.
 - One branch `ticket/<issue>-<slug>` and one PR per ticket into `main`, squash-merged; the PR body says `Closes #<issue>`.
 - `main` is the only long-lived branch, and a release is a tag on it, which only the User pushes (ADR 0001). It changes only through a PR with `make check` and `make e2e` green, never by a force push; `docs/setup.md` says how GitHub enforces that. For now CI skips its `make e2e` job (`if: false` in `.github/workflows/ci.yml`), whose check then counts as passed, so on CI only `make check` tests a PR. Never push to `main` directly.

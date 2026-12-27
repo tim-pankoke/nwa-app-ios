@@ -42,21 +42,7 @@ for configuration in Debug Release; do
     reports "$configuration" A1B2C3D4E5
 done
 
-# The docs: the steps. The User edits them, so the checks hold whatever number
-# a section of docs/setup.md has.
-
-# titled <file> <title> prints the file's section, as `section` prints it,
-# under the `##` heading of that title, numbered or not, such as
-# '## 3. Building to the iPhone' for 'Building to the iPhone'. It prints
-# nothing where the file has no such heading.
-titled() {
-  local heading
-  heading=$(awk -v title="$2" '
-    /^## / { name = $0; sub(/^## ([0-9]+\. )?/, "", name); if (name == title) { print; exit } }
-  ' "$1")
-  if [ -n "$heading" ]; then section "$1" "$heading"; fi
-}
-
+# The docs: the steps.
 setup=$root/docs/setup.md
 building=$(titled "$setup" 'Building to the iPhone')
 check "docs/setup.md has the steps to build to the iPhone, with App/Local.xcconfig" \
