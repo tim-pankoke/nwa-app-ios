@@ -63,15 +63,29 @@ final class ShippedRuleBookTests: XCTestCase {
   /// and on the right of the pins in turn keep them on the screen.
   @MainActor
   private func zoomIn(on pins: [XCUIElement], in app: XCUIApplication) {
+    var frames = pins.map(\.frame)
     for step in 0..<10 {
-      let frames = pins.map(\.frame)
       if zip(frames, frames.dropFirst()).allSatisfy({ !$0.intersects($1) }) { return }
       let beside = CGVector(
         dx: frames[0].midX + (step.isMultiple(of: 2) ? -50 : 50), dy: frames[0].midY)
       app.coordinate(withNormalizedOffset: .zero).withOffset(beside).doubleTap()
-      // The map glides to its new scale.
-      sleep(1)
+      frames = framesAtRest(of: pins, movedFrom: frames)
     }
     XCTFail("the pins still cover one another")
+  }
+
+  /// Waits while the map glides to its new scale: until the pins have left the
+  /// frames given, and are then in the same place twice in a row.
+  @MainActor
+  private func framesAtRest(of pins: [XCUIElement], movedFrom start: [CGRect]) -> [CGRect] {
+    let deadline = Date.now.addingTimeInterval(20)
+    var last = start
+    while Date.now < deadline {
+      let frames = pins.map(\.frame)
+      if frames != start, frames == last { return frames }
+      last = frames
+    }
+    XCTFail("the map did not come to rest at a new scale")
+    return last
   }
 }
