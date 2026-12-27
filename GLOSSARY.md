@@ -42,6 +42,10 @@ _Avoid_: Filter, which would hide Waters on the map
 What the pins and the **Lines** lie on: the map, or the satellite view, which shows paths and banks. The User switches it, and the app keeps it.
 _Avoid_: **Kind** alone, which is a Water's; map type, layer
 
+**Location** (Standort):
+Where the User is. The map shows it once the User has tapped its button and allowed it. Only the system's map knows it: the app itself neither reads, stores nor sends it.
+_Avoid_: **Place**, which is a Water's; position
+
 **Canal Water** (Kanalstrecke):
 A **Water** on a canal, for which the regional association AVN issues the permit and makes the rules, not the club. The app shows no **Rules** for it.
 
