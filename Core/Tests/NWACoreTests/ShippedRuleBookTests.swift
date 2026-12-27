@@ -61,8 +61,9 @@ struct ShippedRuleBookTests {
   }
 
   /// Directions lead to the Place. These are the Waters with a Line that have a
-  /// Stretch closed all year; in July, no other closure holds at them by day.
-  @Test(arguments: [125, 151, 152])
+  /// Stretch closed all year; in July, no other closure holds at them by day. At the
+  /// Düte 115 it lies where the left Bank alone is closed.
+  @Test(arguments: [115, 118, 125, 143, 148, 151, 152, 171, 172])
   func aPlaceDoesNotLieAtAStretchClosedAllYear(number: Int) throws {
     let river = FlatLine(try #require(try lines(of: number).first).points)
     let place = river.position(of: FlatLine.point(try water(number).place))
@@ -74,7 +75,23 @@ struct ShippedRuleBookTests {
     }
 
     #expect(!there.isEmpty)
-    #expect(there.allSatisfy { $0.report.status == .open })
+    for stretch in Dictionary(grouping: there, by: \.stretch.name) {
+      #expect(stretch.value.contains { $0.report.status != .closed }, "\(stretch.key)")
+    }
+  }
+
+  /// The three ponds at Dalum are the closest to one another. A map zoomed in as
+  /// far as it goes shows their pins well apart.
+  @Test func noTwoWatersHaveTheirPlacesWithin50Metres() throws {
+    let waters = try waters()
+
+    for (index, one) in waters.enumerated() {
+      for other in waters[(index + 1)...] {
+        let north = (one.place.latitude - other.place.latitude) * 111_000
+        let east = (one.place.longitude - other.place.longitude) * 67_800
+        #expect((north * north + east * east).squareRoot() > 50, "\(one.name), \(other.name)")
+      }
+    }
   }
 
   // MARK: The Rules of single Waters
@@ -100,19 +117,6 @@ struct ShippedRuleBookTests {
     for word in ["gesperrt", "unterhalb der Hammermühle", "nur am Nordufer"] {
       #expect(onSite.first?.text.contains(word) == true, "\(word)")
     }
-  }
-
-  /// 26 October, 2 November and 28 December 2027 are Tuesdays, as is 5 January.
-  @Test(
-    "the Tiefe Hase is closed on Tuesdays in November and December",
-    arguments: [
-      ("2027-01-05T12:00:00+01:00", Status.open), ("2027-10-26T12:00:00+02:00", .open),
-      ("2027-11-01T23:59:59+01:00", .open), ("2027-11-02T00:00:00+01:00", .closed),
-      ("2027-11-02T23:59:59+01:00", .closed), ("2027-11-03T00:00:00+01:00", .open),
-      ("2027-12-28T12:00:00+01:00", .closed), ("2027-12-31T12:00:00+01:00", .open),
-    ])
-  func theTiefeHase(moment: String, status: Status) throws {
-    #expect(try report(on: 145, at: moment).status == status)
   }
 
   @Test(arguments: throughTheYear)
@@ -144,50 +148,6 @@ struct ShippedRuleBookTests {
     ])
   func theNightIsClosedAllYear(number: Int, at time: (moment: String, status: Status)) throws {
     #expect(try report(on: number, at: time.moment).status == time.status)
-  }
-
-  /// The manor lies on the left Bank, and the club's sketch names that one too.
-  @Test(
-    "at the Hase 142 the Bank on the side of the manor is closed from 1 October to 31 December",
-    arguments: [
-      ("2027-01-01T00:00:00+01:00", [.open, .open, .open], .open),
-      ("2027-09-30T23:59:59+02:00", [.open, .open, .open], .open),
-      ("2027-10-01T00:00:00+02:00", [.closed, .open, .open], .limited),
-      ("2027-12-31T23:59:59+01:00", [.closed, .open, .open], .limited),
-    ] as [(String, [Status], Status)])
-  func theHase142(moment: String, parts: [Status], status: Status) throws {
-    let hase = try water(142, at: moment)
-
-    #expect(
-      hase.partReports.map(\.stretch.name) == [
-        "Gut Stockum bis Natberger Brücke", "Gut Stockum bis Natberger Brücke",
-        "Natberger Brücke bis Eisenbahnbrücke Fledder",
-      ])
-    #expect(hase.partReports.map(\.bank) == [.left, .right, nil])
-    #expect(hase.partReports.map(\.report.status) == parts)
-    #expect(hase.statusReport?.status == status)
-  }
-
-  @Test(
-    "the Hase 143 is closed all year from the Schellenbergbrücke to the Ringlokschuppen, and else open",
-    arguments: throughTheYear)
-  func theHase143(moment: String) throws {
-    let hase = try water(143, at: moment)
-
-    #expect(
-      hase.partReports.map(\.stretch.name) == [
-        "Eisenbahnbrücke Fledder bis Schellenbergbrücke",
-        "Schellenbergbrücke bis Wehr am Ringlokschuppen",
-        "Wehr am Ringlokschuppen bis Brücke Halen/Hollage",
-      ])
-    #expect(hase.partReports.map(\.report.status) == [.open, .closed, .open])
-    #expect(hase.partReports.allSatisfy { $0.report.nextChange == nil })
-    #expect(hase.statusReport?.status == .open)
-    #expect(hase.statusReport?.nextChange == nil)
-    #expect(
-      hase.statusReport?.reason
-        == "Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt; "
-        + "das ganze Jahr gesperrt: Schellenbergbrücke bis Wehr am Ringlokschuppen.")
   }
 
   /// Those on rods and bait change no Status, since they hold all year.
@@ -231,6 +191,8 @@ struct ShippedRuleBookTests {
     (.access, "Für den Zugang wird ein Schlüssel gebraucht."),
   ]
 
+  // MARK: The Rules of several Waters
+
   /// A note is there for a disagreement of the sources alone. What else is worth
   /// knowing belongs into the text, or into the description of a Stretch.
   @Test func eachNoteOnARuleSaysWhichSourceTheAppFollows() throws {
@@ -244,18 +206,70 @@ struct ShippedRuleBookTests {
     }
   }
 
-  /// The three ponds at Dalum are the closest to one another. A map zoomed in as
-  /// far as it goes shows their pins well apart.
-  @Test func noTwoWatersHaveTheirPlacesWithin50Metres() throws {
-    let waters = try waters()
+  /// They are limited too while two rods are allowed, since that Rule holds for a part
+  /// of the year.
+  @Test(
+    "the Düte and the Nette 172 have three periods: closed, one rod with lures, two rods",
+    arguments: [(115, twoRods), (118, twoRods), (172, twoRodsWithoutCrayfishNet)],
+    [
+      ("2027-01-01T00:00:00+01:00", .closed, 0), ("2027-03-15T23:59:59+01:00", .closed, 0),
+      ("2027-03-16T00:00:00+01:00", .limited, 1), ("2027-05-15T23:59:59+02:00", .limited, 1),
+      ("2027-05-16T00:00:00+02:00", .limited, 2), ("2027-10-14T23:59:59+02:00", .limited, 2),
+      ("2027-10-15T00:00:00+02:00", .closed, 0), ("2027-12-31T23:59:59+01:00", .closed, 0),
+    ] as [(String, Status, Int)])
+  func theThreePeriods(
+    of water: (number: Int, twoRods: String), at time: (moment: String, status: Status, rods: Int)
+  ) throws {
+    let limits = [[], [Self.oneRodWithLures], [water.twoRods]]
 
-    for (index, one) in waters.enumerated() {
-      for other in waters[(index + 1)...] {
-        let north = (one.place.latitude - other.place.latitude) * 111_000
-        let east = (one.place.longitude - other.place.longitude) * 67_800
-        #expect((north * north + east * east).squareRoot() > 50, "\(one.name), \(other.name)")
-      }
+    #expect(try report(on: water.number, at: time.moment).status == time.status)
+    #expect(
+      try limitsOfAPeriod(at: water.number, holdingAt: time.moment) == limits[time.rods])
+  }
+
+  static let oneRodWithLures =
+    "Höchstens 1 Rute, nur zum Spinnfischen oder Fliegenfischen und nur mit Kunstködern. "
+    + "Nachbildungen von Maden oder Würmern sind nicht erlaubt."
+  static let twoRods =
+    "Höchstens 2 Ruten mit beliebigem Köder, "
+    + "oder stattdessen 1 Spinnrute, 1 Senke oder 1 Krebsteller."
+  static let twoRodsWithoutCrayfishNet =
+    "Höchstens 2 Ruten mit beliebigem Köder, oder stattdessen 1 Spinnrute oder 1 Senke."
+
+  /// The page alone names the lures, and the Permit alone the two ways to fish.
+  @Test(arguments: [115, 118, 171, 172])
+  func theRuleOnOneRodHoldsWhatThePageAndThePermitSay(number: Int) throws {
+    let rule = try #require(try water(number).rules?.first { $0.text == Self.oneRodWithLures })
+
+    let note = try #require(rule.note)
+    for word in ["Seite der NWA", "Kunstköder", "Erlaubnisschein vom Dezember 2025", "Fliegen"] {
+      #expect(note.contains(word), "\(word)")
     }
+  }
+
+  /// They hold all year, so that they change no Status.
+  @Test(
+    "the Rules on hooks, driving and parking are listed all year",
+    arguments: [
+      (115, RuleKind.rodsAndBait, "Nur Schonhaken"), (115, .access, "Im Stavern"),
+      (118, .rodsAndBait, "Nur Schonhaken"), (118, .access, "Mühle Bohle"),
+      (118, .access, "Alter Mühlenweg"),
+      (171, .rodsAndBait, "Nur Schonhaken"), (171, .rodsAndBait, oneRodWithLures),
+      (172, .rodsAndBait, "Nur Schonhaken"), (504, .access, "Betriebsweg"),
+    ])
+  func isListedAllYear(number: Int, kind: RuleKind, words: String) throws {
+    let rules = try #require(try water(number).rules)
+    let rule = try #require(rules.first { $0.kind == kind && $0.text.contains(words) })
+
+    #expect(rule.periods.isEmpty && rule.weekdays.isEmpty && !rule.isAtNight)
+    #expect(rule.stretches.isEmpty && rule.banks.isEmpty)
+  }
+
+  @Test func eachRiverHasItsRulesEntered() throws {
+    let rivers = try waters().filter { $0.kind == .river }
+
+    #expect(rivers.filter { $0.rules == nil }.map(\.number) == [])
+    #expect(rivers.count == 23)
   }
 
   /// The first and the last moment of the Season, and one in its middle, for what
@@ -288,9 +302,9 @@ struct ShippedRuleBookTests {
     return try #require(document.ruleBooks.first { $0.season == 2027 })
   }
 
-  private func waters() throws -> [Water] { try ruleBook().waters }
+  func waters() throws -> [Water] { try ruleBook().waters }
 
-  private func report(on number: Int, at moment: String) throws -> StatusReport {
+  func report(on number: Int, at moment: String) throws -> StatusReport {
     try #require(try water(number, at: moment).statusReport)
   }
 
@@ -302,8 +316,35 @@ struct ShippedRuleBookTests {
     try #require(waters().first { $0.number == number })
   }
 
+  /// The names of the Parts that are closed at the moment, each with its Bank where
+  /// it is one.
+  func closedParts(of number: Int, at moment: String) throws -> [String] {
+    try water(number, at: moment).partReports.filter { $0.report.status == .closed }
+      .map { part in part.stretch.name + (part.bank.map { ", \($0)" } ?? "") }
+  }
+
+  /// The Rules of a Water on rods and bait that hold for a part of the year, and at
+  /// the moment, as its sheet says.
+  func limitsOfAPeriod(at number: Int, holdingAt moment: String) throws -> [String] {
+    let ofAPeriod = try #require(try water(number).rules)
+      .filter { $0.kind == .rodsAndBait && !$0.periods.isEmpty }.map(\.text)
+    let rules = try #require(WaterSheet(try water(number, at: moment)).rules?.rules)
+    return rules.filter { $0.holding != nil && ofAPeriod.contains($0.text) }.map(\.text)
+  }
+
+  /// Those of a Water, in the order of the document.
   func lines(of number: Int) throws -> [Line] {
     try RuleBookDocument(data: RuleBookDocument.shippedData()).lines
       .filter { $0.water == number }
+  }
+
+  /// How long a Stretch is along its Line, in metres.
+  func length(of stretch: Stretch, of number: Int) throws -> Double {
+    let ends = try #require(stretch.ends)
+    let line = try #require(
+      try lines(of: number).first { $0.points.contains(ends.from) && $0.points.contains(ends.to) })
+    let from = try #require(line.points.firstIndex(of: ends.from))
+    let to = try #require(line.points.lastIndex(of: ends.to))
+    return FlatLine(Array(line.points[from...to])).length
   }
 }

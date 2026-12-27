@@ -2,7 +2,7 @@ import Foundation
 
 /// A part of a Water: of a river between two points, or a marked part of a lake.
 /// The Stretches of a Water make up the whole of it, so the ones without Rules
-/// of their own are among them.
+/// of their own are among them. What the Permit doesn't cover is in none.
 public struct Stretch: Decodable, Equatable, Sendable {
   /// Its German name, by which the Rules name it. No other Stretch of the Water
   /// has the same.
