@@ -213,15 +213,14 @@ struct MapModelTests {
     try await stayCurrentUntilItIsOpen(map)
   }
 
-  /// The clock runs from a tenth of a second before midnight on.
+  /// The clock stands a tenth of a second before midnight, and runs once the app is open.
   @Test(.timeLimit(.minutes(1)))
   func whileTheAppIsOpenThePinsTurnAtTheNextChange() async throws {
-    let start = try date("2027-07-01T00:00:00+02:00") - 0.1
-    let launched = Date.now
-    let map = try mapWithAWaterClosedInJune(
-      now: { start + Date.now.timeIntervalSince(launched) })
+    let clock = Clock(try date("2027-07-01T00:00:00+02:00") - 0.1)
+    let map = try mapWithAWaterClosedInJune(now: { clock.now })
     #expect(map.pins.map(\.look) == [.status(.closed)])
 
+    clock.run()
     try await stayCurrentUntilItIsOpen(map)
   }
 
@@ -236,9 +235,9 @@ struct MapModelTests {
     try await stayCurrentUntilItIsOpen(map)
   }
 
-  /// The clock runs from a tenth of a second before the sunrise or the sunset of
-  /// the second Water. At the first one, further west, both come later. The third
-  /// one is closed by day too, and the last one never.
+  /// The clock stands a tenth of a second before the sunrise or the sunset of the
+  /// second Water, and runs once the app is open. At the first one, further west, both
+  /// come later. The third one is closed by day too, and the last one never.
   @Test(
     .timeLimit(.minutes(1)),
     arguments: [
@@ -257,15 +256,14 @@ struct MapModelTests {
         InventedRuleBook.water(4, rules: []),
       ]
     ])
-    let start = try date(turn) - 0.1
-    let launched = Date.now
-    let map = MapModel(
-      launch: .invented(with: document, now: { start + Date.now.timeIntervalSince(launched) }))
+    let clock = Clock(try date(turn) - 0.1)
+    let map = MapModel(launch: .invented(with: document, now: { clock.now }))
     #expect(
       map.pins.map(\.look) == [
         .status(before), .status(before), .status(.closed), .status(.open),
       ])
 
+    clock.run()
     try await stayCurrent(
       map, until: [.status(before), .status(after), .status(.closed), .status(.open)])
   }
