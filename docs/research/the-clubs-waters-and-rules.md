@@ -184,8 +184,10 @@ Placed in the same way on 2026-12-27, on the ways with a `waterway` and the name
 | 145 | Municipal boundary of Rieste and Sögeln, north-west of Malgarten | 52.45975, 8.02424 | text; the sketch has it 5 m away |
 | 148 | Meschers Brücke (Quadenorter Weg) | 52.57188, 7.96409 | text and sketch |
 | 148 | Nabers Brücke (Zum Ahrbruch) | 52.64953, 8.00222 | text and sketch |
+| 148 | Upper side arm, the northern end of its outline | 52.61012, 7.99065 | OpenStreetMap; see below |
 | 148 | Mouth of the upper side arm, 400 m below the K 138 | 52.60910, 7.99182 | OpenStreetMap and the aerial image; see below |
-| 148 | Mouth of the lower side arm, 1.2 km below the K 138 | 52.61531, 7.99784 | the same |
+| 148 | Lower side arm, the south-eastern end of its outline | 52.61394, 7.99589 | OpenStreetMap; see below |
+| 148 | Mouth of the lower side arm, 1.2 km below the K 138 | 52.61531, 7.99784 | OpenStreetMap and the aerial image; see below |
 | 504 | Distribution structure at Sögeln, the bridge over the weir of the feeder | 52.43611, 7.99420 | text and sketch |
 | 504 | Dreihorstbrücke | 52.46322, 7.96820 | text and sketch |
 | 115 | Steelworks in Georgsmarienhütte | 52.21063, 8.04301 | text; the point by the sketch |
@@ -197,6 +199,7 @@ Placed in the same way on 2026-12-27, on the ways with a `waterway` and the name
 | 115 | Where the river parts above Gut Sutthausen | 52.23215, 8.01545 | sketch |
 | 115 | Von-Korff-Allee, eastern arm | 52.23487, 8.01440 | sketch |
 | 115 | Von-Korff-Allee, western arm | 52.23395, 8.01173 | sketch, which closes both arms |
+| 115 | Mouth of the western arm in the eastern one, below the Von-Korff-Allee | 52.23763, 8.01185 | OpenStreetMap, where the two courses meet; no text names it |
 | 115 | Dütekolksiedlung, upper end | 52.24227, 8.00731 | sketch |
 | 115 | Bridge of the street Zum Dütekolk | 52.24501, 8.00676 | sketch |
 | 115 | 180 m above the Lengericher Landstraße | 52.25112, 7.98675 | text of the sketch, which draws less |
@@ -210,7 +213,8 @@ Placed in the same way on 2026-12-27, on the ways with a `waterway` and the name
 | 115 | End of the hunting ground | 52.28866, 7.94935 | sketch, which draws it in two pieces with 140 m between them |
 | 115 | 50 m above the ramp in Atter | 52.28948, 7.94801 | see below |
 | 115 | 50 m below it | 52.29109, 7.94788 | see below |
-| 115, 118 | Border of the two states | 52.30124, 7.93238 | text; both sketches have the end at the bridge of the Birkenallee in Atter, 1.9 km above |
+| 115 | Bridge of the Birkenallee (K 9) in Atter | 52.29192, 7.94607 | sketches of 115 and 118, which have the end of 115 here; see below |
+| 115, 118 | Border of the two states | 52.30124, 7.93238 | text and PDF |
 | 118 | 30 m above the wooden bridge at Tüchters Mühle | 52.31009, 7.94108 | text, "about" |
 | 118 | Wooden bridge at Tüchters Mühle (Alter Mühlenweg) | 52.31015, 7.94151 | text |
 | 118 | 30 m above the bridge at the Mühle Bohle (Zur Kupfermühle) | 52.31894, 7.95204 | text |
@@ -247,17 +251,20 @@ Placed in the same way on 2026-12-27, on the ways with a `waterway` and the name
 | 172 | The same, lower end | 52.29967, 8.04202 | sketch |
 | 172 | Mouth in the Hase | 52.29379, 8.02418 | text |
 
-Where an end is only in a sketch, the sketch was fitted to OpenStreetMap's course of the river and the end read off. Measured for four of the sketches, such a fit is off by 4 to 8 m on the water on average. All of these ends are approximate in the Rule book, unless they are at a bridge or where the river parts.
+Where an end is only in a sketch, the sketch was fitted to OpenStreetMap's course of the river and the end read off. Measured for four of the sketches, such a fit is off by 4 to 8 m on the water on average. All of these ends are approximate in the Rule book, also those at a bridge or where the river parts: no text confirms them, so the signs count there.
 
 What the sources leave open there, and what the app does:
 
 - **The ramp of 115.** The club closes 50 m above and below "the ramp" (Sohlgleite) without saying which. The app closes the one in Atter, 250 m above the Birkenallee: the state's terrain model has the river fall by 1.3 m there, and the aerial image shows rough water on both sides of the bridge of a track. That it is the one the club means is an assumption. The model has more such steps outside the closed parts, which the app doesn't mark: 1.5 m about 550 m below the start of 115, where trees hide the river in the image, 0.9 m at the Von-Galen-Straße and in the wood 1.05 km above the Lengericher Landstraße, and 0.7 m about 480 m above the ramp in Atter. The note of the Rule says to keep the distance at every other ramp too.
-- **The side arm of 148.** The club closes a fenced side arm on the west side of the Hase without its place. Between the two ends of 148, two arms open into the river on that side, 400 m and 1.2 km below the K 138. The aerial image shows no fence, so the app closes both until somebody has seen it. Their lines are drawn by hand through OpenStreetMap's outlines, the ways 241667986 and 1357157069.
+- **The end of 115.** The page and the PDF of December 2025 have 115 end, and 118 begin, at the border of the states. The sketches of both change from 115 to 118 at the bridge of the Birkenallee, 1.9 km above. The app follows the page and the PDF, which agree and of which the PDF is the newest source. The part between is a stretch of its own at 115, and its description says that the sketches count it to 118, as that of the first stretch of 118 does. It has no ban, since fishing is allowed there by each source, in the same periods and with the same limits on rods. Only the fish differ, by the state: the zander has its closed season from 15 March to 15 May in Lower Saxony, where this part lies, and from 1 April to 31 May in North Rhine-Westphalia.
+- **The side arm of 148.** The club closes a fenced side arm on the west bank of the Hase without its place. Between the two ends of 148, two arms open into the river on that bank, 400 m and 1.2 km below the K 138. The aerial image shows no fence, so the app closes both until somebody has seen it. Their lines are drawn by hand through OpenStreetMap's outlines, the ways 241667986 and 1357157069: the upper one from the northern end of its outline, and the lower one from the south-eastern end, each down to its mouth.
 - **Two arms at Wersen (118).** Below the Eversburger Straße the Düte parts. Tüchters Mühle is on the eastern arm, which the app follows. The club doesn't name the western one, at the Mühle Kluth, so the app has no line there.
 - **Side channels of 172.** The Nette parts several times between the Haneschstraße and the Nettebad. The club names none of these channels, and the app has the main one alone.
 - **The Permit's parts of 171.** Where neither bank is covered, the app has no stretch: 50 m on either side of Knollmeyers Mühle, between the trout ponds and the Östringer Esch, from there to the convent, and just below its second bridge. The club closes all bypasses without naming one. OpenStreetMap has one, at the Nackte Mühle.
+- **One rod with lures.** At 115, 118 and 172 from 16 March to 15 May, and at 171 all year, one rod is allowed. The page demands lures, without imitations of maggots or worms, and names no way to fish. The PDF allows spinning and fly fishing alone, and names no bait. The app has both conditions in one Rule, with a note.
 - **Rods from 16 May to 14 October.** At 115, 118 and 172 two rods are allowed then, or one of several other things. That limits rods for a part of the year, so these waters are limited in that time and never open.
 - **The crayfish net of 172.** The page and the Permit allow one from 16 May. The board's order of 26 November 2025 forbids to catch crayfish that are not native there, so the app leaves the net out and says so in a note.
+- **The service road of 504.** From the Dreihorstbrücke to the south, the page allows it with the badge west of the railway side, and the PDF on the side of the railway. In the sketch the railway runs west of the feeder, so the app has the road on the west bank.
 
 ## The news
 

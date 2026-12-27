@@ -93,6 +93,21 @@ extension ShippedRuleBookTests {
     #expect(zip(ends, ends.dropFirst()).allSatisfy { $0.to == $1.from })
   }
 
+  /// Both ends of the named ones are in the club's text. Of the others, one is only in
+  /// its sketch, or as about so many metres in the text.
+  @Test(
+    arguments: [
+      (115, []), (118, []), (142, ["Natberger Brücke bis Eisenbahnbrücke Fledder"]),
+      (143, ["Eisenbahnbrücke Fledder bis Schellenbergbrücke"]),
+      (148, ["Meschers Brücke bis Nabers Brücke"]),
+      (171, ["Niederrielager Bach bis Knollmeyers Mühle"]), (172, []),
+    ] as [(Int, [String])])
+  func anEndIsApproximateUnlessTheTextNamesIt(number: Int, exact: [String]) throws {
+    let stretches = try water(number).stretches
+
+    #expect(stretches.filter { !$0.hasApproximateEnd }.map(\.name) == exact)
+  }
+
   /// Downstream is north there, to the Dümmer, the Hase and the North Sea.
   @Test(arguments: [151, 152, 115, 118, 142, 143, 144, 145, 148, 504])
   func aLineRunsDownstream(number: Int) throws {

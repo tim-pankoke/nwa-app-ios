@@ -127,6 +127,5 @@ extension ShippedRuleBookTests {
 
   @Test func theNette172IsClosedAllYearWithinTheGroundsOfTheConvent() throws {
     #expect(try closedParts(of: 172, at: "2027-06-15T12:00:00+02:00") == ["Kloster St. Angela"])
-    #expect(try water(172).stretches.allSatisfy(\.hasApproximateEnd))
   }
 }

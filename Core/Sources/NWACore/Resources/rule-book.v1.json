@@ -419,6 +419,7 @@
             {
               "name": "Im Dütetal bis Hermann-Ehlers-Straße",
               "description": "Von der Brücke der Straße Im Dütetal bis zur Hermann-Ehlers-Straße (K 301).",
+              "approximateEnd": true,
               "from": {
                 "latitude": 52.22938,
                 "longitude": 8.01759
@@ -431,6 +432,7 @@
             {
               "name": "Hermann-Ehlers-Straße bis Gut Sutthausen",
               "description": "Von der Hermann-Ehlers-Straße (K 301) bis zur Teilung des Flusses vor dem Gut Sutthausen.",
+              "approximateEnd": true,
               "from": {
                 "latitude": 52.23041,
                 "longitude": 8.017
@@ -443,6 +445,7 @@
             {
               "name": "Mühlenarm am Gut Sutthausen",
               "description": "Der östliche Arm am Gut Sutthausen, von der Teilung des Flusses bis zur Von-Korff-Allee.",
+              "approximateEnd": true,
               "from": {
                 "latitude": 52.23215,
                 "longitude": 8.01545
@@ -455,6 +458,7 @@
             {
               "name": "Umflut am Gut Sutthausen",
               "description": "Der westliche Arm am Gut Sutthausen, von der Teilung des Flusses bis zur Von-Korff-Allee.",
+              "approximateEnd": true,
               "from": {
                 "latitude": 52.23215,
                 "longitude": 8.01545
@@ -467,6 +471,7 @@
             {
               "name": "Umflut unterhalb der Von-Korff-Allee",
               "description": "Der westliche Arm unterhalb des Guts Sutthausen, von der Von-Korff-Allee bis zur Mündung in den anderen.",
+              "approximateEnd": true,
               "from": {
                 "latitude": 52.23395,
                 "longitude": 8.01173
@@ -662,12 +667,25 @@
               }
             },
             {
-              "name": "Sohlgleite in Atter bis Landesgrenze",
-              "description": "Von 50 m unterhalb der Sohlgleite in Atter bis zur Grenze zu Nordrhein-Westfalen, hinter dem Campingplatz am Attersee. Dort fängt die Düte Nr. 118 an.",
+              "name": "Sohlgleite in Atter bis Birkenallee",
+              "description": "Von 50 m unterhalb der Sohlgleite in Atter bis zur Brücke der Birkenallee (K 9).",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.29109,
                 "longitude": 7.94788
+              },
+              "to": {
+                "latitude": 52.29192,
+                "longitude": 7.94607
+              }
+            },
+            {
+              "name": "Birkenallee bis Landesgrenze",
+              "description": "Etwa 1,9 km, von der Brücke der Birkenallee (K 9) in Atter bis zur Grenze zu Nordrhein-Westfalen, hinter dem Campingplatz am Attersee. Dort fängt die Düte Nr. 118 an. Die Skizzen der NWA zählen diese Strecke schon zu Nr. 118. Die App folgt der Seite der NWA und dem Erlaubnisschein.",
+              "approximateEnd": true,
+              "from": {
+                "latitude": 52.29192,
+                "longitude": 7.94607
               },
               "to": {
                 "latitude": 52.30124,
@@ -688,7 +706,7 @@
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=115&gewaess=fliess"
             },
             {
-              "text": "Höchstens 1 Rute, und nur mit Kunstködern. Nachbildungen von Maden oder Würmern sind nicht erlaubt.",
+              "text": "Höchstens 1 Rute, nur zum Spinnfischen oder Fliegenfischen und nur mit Kunstködern. Nachbildungen von Maden oder Würmern sind nicht erlaubt.",
               "kind": "rods-and-bait",
               "periods": [
                 {
@@ -696,7 +714,8 @@
                   "to": "05-15"
                 }
               ],
-              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=115&gewaess=fliess"
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=115&gewaess=fliess",
+              "note": "Die Seite der NWA verlangt nur Kunstköder und verbietet diese Nachbildungen. Der Erlaubnisschein vom Dezember 2025 erlaubt nur das Spinnfischen und das Fliegenfischen. Die App nennt beides."
             },
             {
               "text": "Höchstens 2 Ruten mit beliebigem Köder, oder stattdessen 1 Spinnrute, 1 Senke oder 1 Krebsteller.",
@@ -794,7 +813,7 @@
           "stretches": [
             {
               "name": "Landesgrenze bis Tüchters Mühle",
-              "description": "Von der Grenze zu Niedersachsen, hinter dem Campingplatz am Attersee, bis 30 m vor die Holzbrücke an Tüchters Mühle in Wersen.",
+              "description": "Von der Grenze zu Niedersachsen, hinter dem Campingplatz am Attersee, bis 30 m vor die Holzbrücke an Tüchters Mühle in Wersen. In den Skizzen der NWA fängt Nr. 118 schon 1,9 km weiter oben an, an der Brücke der Birkenallee in Atter. Die App folgt der Seite der NWA und dem Erlaubnisschein.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.30124,
@@ -871,7 +890,7 @@
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=118&gewaess=fliess"
             },
             {
-              "text": "Höchstens 1 Rute, und nur mit Kunstködern. Nachbildungen von Maden oder Würmern sind nicht erlaubt.",
+              "text": "Höchstens 1 Rute, nur zum Spinnfischen oder Fliegenfischen und nur mit Kunstködern. Nachbildungen von Maden oder Würmern sind nicht erlaubt.",
               "kind": "rods-and-bait",
               "periods": [
                 {
@@ -879,7 +898,8 @@
                   "to": "05-15"
                 }
               ],
-              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=118&gewaess=fliess"
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=118&gewaess=fliess",
+              "note": "Die Seite der NWA verlangt nur Kunstköder und verbietet diese Nachbildungen. Der Erlaubnisschein vom Dezember 2025 erlaubt nur das Spinnfischen und das Fliegenfischen. Die App nennt beides."
             },
             {
               "text": "Höchstens 2 Ruten mit beliebigem Köder, oder stattdessen 1 Spinnrute, 1 Senke oder 1 Krebsteller.",
@@ -1288,7 +1308,7 @@
                 "Unterer Seitenarm unterhalb der K 138"
               ],
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=148&gewaess=fliess",
-              "note": "Die NWA sperrt einen eingezäunten Seitenarm an der Westseite der Hase und nennt keinen Ort. Dort liegen zwei. Die App sperrt beide, bis geklärt ist, an welchem der Zaun steht."
+              "note": "Die NWA sperrt einen eingezäunten Seitenarm am westlichen Ufer der Hase und nennt keinen Ort. Dort liegen zwei. Die App sperrt beide, bis geklärt ist, an welchem der Zaun steht."
             },
             {
               "text": "Schwarzmundgrundeln sind als tote Köderfische erlaubt.",
@@ -1901,6 +1921,7 @@
               "banks": [
                 "right"
               ],
+              "approximateEnd": true,
               "from": {
                 "latitude": 52.31176,
                 "longitude": 8.06807
@@ -1992,9 +2013,10 @@
               "note": "Die NWA sperrt alle Umgehungsgerinne der Nette und benennt sie nicht. Eingezeichnet ist nur dieses. In OpenStreetMap fängt es weiter unten an als in der Skizze der NWA."
             },
             {
-              "text": "Höchstens 1 Rute, und nur mit Kunstködern. Nachbildungen von Maden oder Würmern sind nicht erlaubt.",
+              "text": "Höchstens 1 Rute, nur zum Spinnfischen oder Fliegenfischen und nur mit Kunstködern. Nachbildungen von Maden oder Würmern sind nicht erlaubt.",
               "kind": "rods-and-bait",
-              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=171&gewaess=fliess"
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=171&gewaess=fliess",
+              "note": "Die Seite der NWA verlangt nur Kunstköder und verbietet diese Nachbildungen. Der Erlaubnisschein vom Dezember 2025 erlaubt nur das Spinnfischen und das Fliegenfischen. Die App nennt beides."
             },
             {
               "text": "Nur Schonhaken oder Haken mit angedrücktem Widerhaken.",
@@ -2087,7 +2109,7 @@
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=172&gewaess=fliess"
             },
             {
-              "text": "Höchstens 1 Rute, und nur mit Kunstködern. Nachbildungen von Maden oder Würmern sind nicht erlaubt.",
+              "text": "Höchstens 1 Rute, nur zum Spinnfischen oder Fliegenfischen und nur mit Kunstködern. Nachbildungen von Maden oder Würmern sind nicht erlaubt.",
               "kind": "rods-and-bait",
               "periods": [
                 {
@@ -2095,7 +2117,8 @@
                   "to": "05-15"
                 }
               ],
-              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=172&gewaess=fliess"
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=172&gewaess=fliess",
+              "note": "Die Seite der NWA verlangt nur Kunstköder und verbietet diese Nachbildungen. Der Erlaubnisschein vom Dezember 2025 erlaubt nur das Spinnfischen und das Fliegenfischen. Die App nennt beides."
             },
             {
               "text": "Höchstens 2 Ruten mit beliebigem Köder, oder stattdessen 1 Spinnrute oder 1 Senke.",
@@ -2270,7 +2293,7 @@
               "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf"
             },
             {
-              "text": "Den Betriebsweg des NLWKN ab der Dreihorstbrücke nach Süden nur mit gültiger NWA-Plakette befahren. Das Schild am Tor beachten.",
+              "text": "Den Betriebsweg des NLWKN auf der Seite der Bahn, also am westlichen Ufer, ab der Dreihorstbrücke nach Süden nur mit gültiger NWA-Plakette befahren. Das Schild am Tor beachten.",
               "kind": "access",
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=504&gewaess=fliess"
             },
@@ -3255,21 +3278,21 @@
           [52.28797, 7.95052], [52.28811, 7.95042], [52.28821, 7.95027], [52.28866, 7.94935],
           [52.28896, 7.94843], [52.28908, 7.94828], [52.28948, 7.94801], [52.28968, 7.94795],
           [52.29061, 7.94796], [52.29109, 7.94788], [52.29133, 7.94775], [52.29147, 7.94760],
-          [52.29161, 7.94743], [52.29183, 7.94703], [52.29191, 7.94658], [52.29195, 7.94470],
-          [52.29202, 7.94447], [52.29212, 7.94431], [52.29219, 7.94422], [52.29250, 7.94410],
-          [52.29269, 7.94415], [52.29303, 7.94445], [52.29314, 7.94450], [52.29349, 7.94451],
-          [52.29371, 7.94445], [52.29381, 7.94436], [52.29457, 7.94324], [52.29547, 7.94207],
-          [52.29560, 7.94205], [52.29584, 7.94228], [52.29604, 7.94227], [52.29609, 7.94221],
-          [52.29614, 7.94207], [52.29621, 7.94121], [52.29657, 7.94124], [52.29685, 7.94103],
-          [52.29721, 7.94059], [52.29793, 7.93851], [52.29800, 7.93810], [52.29836, 7.93811],
-          [52.29863, 7.93800], [52.29888, 7.93803], [52.29897, 7.93809], [52.29947, 7.93872],
-          [52.29953, 7.93874], [52.29976, 7.93859], [52.30024, 7.93854], [52.30068, 7.93839],
-          [52.30075, 7.93826], [52.30076, 7.93813], [52.30037, 7.93764], [52.30034, 7.93753],
-          [52.30045, 7.93695], [52.30047, 7.93682], [52.30044, 7.93667], [52.30040, 7.93655],
-          [52.30001, 7.93594], [52.29986, 7.93559], [52.29987, 7.93546], [52.29991, 7.93534],
-          [52.29998, 7.93532], [52.30041, 7.93546], [52.30057, 7.93543], [52.30059, 7.93525],
-          [52.30054, 7.93486], [52.30060, 7.93458], [52.30093, 7.93431], [52.30105, 7.93400],
-          [52.30111, 7.93351], [52.30114, 7.93274], [52.30124, 7.93238]
+          [52.29161, 7.94743], [52.29183, 7.94703], [52.29191, 7.94658], [52.29192, 7.94607],
+          [52.29195, 7.94470], [52.29202, 7.94447], [52.29212, 7.94431], [52.29219, 7.94422],
+          [52.29250, 7.94410], [52.29269, 7.94415], [52.29303, 7.94445], [52.29314, 7.94450],
+          [52.29349, 7.94451], [52.29371, 7.94445], [52.29381, 7.94436], [52.29457, 7.94324],
+          [52.29547, 7.94207], [52.29560, 7.94205], [52.29584, 7.94228], [52.29604, 7.94227],
+          [52.29609, 7.94221], [52.29614, 7.94207], [52.29621, 7.94121], [52.29657, 7.94124],
+          [52.29685, 7.94103], [52.29721, 7.94059], [52.29793, 7.93851], [52.29800, 7.93810],
+          [52.29836, 7.93811], [52.29863, 7.93800], [52.29888, 7.93803], [52.29897, 7.93809],
+          [52.29947, 7.93872], [52.29953, 7.93874], [52.29976, 7.93859], [52.30024, 7.93854],
+          [52.30068, 7.93839], [52.30075, 7.93826], [52.30076, 7.93813], [52.30037, 7.93764],
+          [52.30034, 7.93753], [52.30045, 7.93695], [52.30047, 7.93682], [52.30044, 7.93667],
+          [52.30040, 7.93655], [52.30001, 7.93594], [52.29986, 7.93559], [52.29987, 7.93546],
+          [52.29991, 7.93534], [52.29998, 7.93532], [52.30041, 7.93546], [52.30057, 7.93543],
+          [52.30059, 7.93525], [52.30054, 7.93486], [52.30060, 7.93458], [52.30093, 7.93431],
+          [52.30105, 7.93400], [52.30111, 7.93351], [52.30114, 7.93274], [52.30124, 7.93238]
         ]
       },
       {

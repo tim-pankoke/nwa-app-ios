@@ -89,13 +89,21 @@ extension ShippedRuleBookTests {
   }
 
   /// The Permit and the page end 115 at the border of the state, and the two sketches
-  /// at the bridge of the Birkenallee.
-  @Test func theDuete115EndsWhere118BeginsAtTheBorderOfTheState() throws {
-    let end = try #require(
-      try water(115).stretches.first { $0.name == "Sohlgleite in Atter bis Landesgrenze" })
-    let start = try #require(try water(118).stretches.first)
+  /// 1.9 km farther up, at the bridge of the Birkenallee.
+  @Test func theDuete115EndsAtTheBorderOfTheStateAndSaysThatTheSketchesDisagree() throws {
+    let last = try #require(try water(115).stretches.last)
+    let first = try #require(try water(118).stretches.first)
+    let ends = try #require(last.ends)
 
-    #expect(end.ends?.to == start.ends?.from)
-    #expect(end.hasApproximateEnd && start.hasApproximateEnd)
+    #expect(last.name == "Birkenallee bis Landesgrenze")
+    #expect(ends.to == first.ends?.from)
+    let bridge = [52.29192, 7.94607]
+    #expect(FlatLine([[ends.from.latitude, ends.from.longitude], bridge]).length < 3)
+    #expect((1_850...1_950).contains(try length(of: last, of: 115)))
+    for stretch in [last, first] {
+      for word in ["Skizzen", "Birkenallee", "Erlaubnisschein"] {
+        #expect(stretch.description.contains(word), "\(stretch.name): \(word)")
+      }
+    }
   }
 }

@@ -55,8 +55,6 @@ extension ShippedRuleBookTests {
     let rule = try #require(try water(143).rules?.first)
 
     #expect(rule.note?.contains("Skizze") ?? false)
-    #expect(
-      try water(143).stretches.map(\.hasApproximateEnd) == [false, true, true])
   }
 
   /// 5 January, 26 October, 2 November and 28 December 2027 are Tuesdays, 3 November
@@ -82,7 +80,6 @@ extension ShippedRuleBookTests {
     let rule = try #require(try water(148).rules?.first { $0.stretches == Set(arms) })
     #expect(rule.text.contains("betreten"))
     #expect(rule.note?.contains("Zaun") ?? false)
-    #expect(try water(148).stretches.filter(\.hasApproximateEnd).map(\.name) == arms)
   }
 
   @Test func theSideArmsLieWestOfTheHase148() throws {
@@ -106,6 +103,15 @@ extension ShippedRuleBookTests {
   @Test(arguments: throughTheYear)
   func theAlfseesFeederIsOpenAllYear(moment: String) throws {
     #expect(try report(on: 504, at: moment).status == .open)
+  }
+
+  /// The page names the western one, and the Permit the one beside the railway.
+  @Test func theAlfseesFeederSaysWhichServiceRoadIsOpenToMembers() throws {
+    let rule = try #require(try water(504).rules?.first { $0.kind == .access })
+
+    for word in ["Betriebsweg", "westlichen Ufer", "Bahn", "Süden", "Plakette"] {
+      #expect(rule.text.contains(word), "\(word)")
+    }
   }
 
   @Test func theAlfseesFeederSaysWhereTheAlfseeBegins() throws {

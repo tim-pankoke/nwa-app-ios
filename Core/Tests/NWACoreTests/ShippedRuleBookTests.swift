@@ -80,6 +80,20 @@ struct ShippedRuleBookTests {
     }
   }
 
+  /// The three ponds at Dalum are the closest to one another. A map zoomed in as
+  /// far as it goes shows their pins well apart.
+  @Test func noTwoWatersHaveTheirPlacesWithin50Metres() throws {
+    let waters = try waters()
+
+    for (index, one) in waters.enumerated() {
+      for other in waters[(index + 1)...] {
+        let north = (one.place.latitude - other.place.latitude) * 111_000
+        let east = (one.place.longitude - other.place.longitude) * 67_800
+        #expect((north * north + east * east).squareRoot() > 50, "\(one.name), \(other.name)")
+      }
+    }
+  }
+
   // MARK: The Rules of single Waters
 
   @Test(
@@ -205,13 +219,24 @@ struct ShippedRuleBookTests {
   }
 
   static let oneRodWithLures =
-    "Höchstens 1 Rute, und nur mit Kunstködern. "
+    "Höchstens 1 Rute, nur zum Spinnfischen oder Fliegenfischen und nur mit Kunstködern. "
     + "Nachbildungen von Maden oder Würmern sind nicht erlaubt."
   static let twoRods =
     "Höchstens 2 Ruten mit beliebigem Köder, "
     + "oder stattdessen 1 Spinnrute, 1 Senke oder 1 Krebsteller."
   static let twoRodsWithoutCrayfishNet =
     "Höchstens 2 Ruten mit beliebigem Köder, oder stattdessen 1 Spinnrute oder 1 Senke."
+
+  /// The page alone names the lures, and the Permit alone the two ways to fish.
+  @Test(arguments: [115, 118, 171, 172])
+  func theRuleOnOneRodHoldsWhatThePageAndThePermitSay(number: Int) throws {
+    let rule = try #require(try water(number).rules?.first { $0.text == Self.oneRodWithLures })
+
+    let note = try #require(rule.note)
+    for word in ["Seite der NWA", "Kunstköder", "Erlaubnisschein vom Dezember 2025", "Fliegen"] {
+      #expect(note.contains(word), "\(word)")
+    }
+  }
 
   /// They hold all year, so that they change no Status.
   @Test(
@@ -236,22 +261,6 @@ struct ShippedRuleBookTests {
 
     #expect(rivers.filter { $0.rules == nil }.map(\.number) == [])
     #expect(rivers.count == 23)
-  }
-
-  // MARK: The Places
-
-  /// The three ponds at Dalum are the closest to one another. A map zoomed in as
-  /// far as it goes shows their pins well apart.
-  @Test func noTwoWatersHaveTheirPlacesWithin50Metres() throws {
-    let waters = try waters()
-
-    for (index, one) in waters.enumerated() {
-      for other in waters[(index + 1)...] {
-        let north = (one.place.latitude - other.place.latitude) * 111_000
-        let east = (one.place.longitude - other.place.longitude) * 67_800
-        #expect((north * north + east * east).squareRoot() > 50, "\(one.name), \(other.name)")
-      }
-    }
   }
 
   /// The first and the last moment of the Season, and one in its middle, for what
