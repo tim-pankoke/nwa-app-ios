@@ -200,6 +200,15 @@ public final class MapModel {
       .water(number, at: moment, among: document.ruleBooks).map(WaterSheet.init)
   }
 
+  /// Opens a Water that the search has found, and gives the part of the map to go to. It
+  /// is none where the Water is no longer there, since new Rules have come.
+  public func goTo(_ number: Int) -> MapRegion? {
+    guard let document, let water = waters.first(where: { $0.water.number == number })?.water
+    else { return nil }
+    open(number)
+    return MapRegion(for: water, along: document.lines(of: water))
+  }
+
   /// Closes the Water that is open.
   public func close() { openSheet = nil }
 }

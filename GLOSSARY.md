@@ -34,6 +34,10 @@ _Avoid_: Side, shore
 What has a **Status** of its own at a **Water**, whose Status follows from those of its Parts: a **Stretch** or, where it is split into its **Banks**, one Bank of it. A Water without Stretches is a single Part.
 _Avoid_: **Place**, which is the Water's point on the map
 
+**Search** (Suche):
+Finds the **Waters** whose name has a text in it, or whose number begins with it. It takes an umlaut written in any of the usual ways: "Düte", "Dute" and "Duete" are the same.
+_Avoid_: Filter, which would hide Waters on the map
+
 **Canal Water** (Kanalstrecke):
 A **Water** on a canal, for which the regional association AVN issues the permit and makes the rules, not the club. The app shows no **Rules** for it.
 
