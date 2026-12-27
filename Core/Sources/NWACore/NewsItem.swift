@@ -13,7 +13,7 @@ public struct NewsItem: Codable, Equatable, Identifiable, Sendable {
   public let picture: URL?
 
   /// Its day, such as "24. Dezember 2026".
-  public var date: String? { day?.germanDay }
+  public var germanDay: String? { day?.germanDay }
 
   /// The address of its article on the club's website.
   public var article: URL { ClubsWebsite.page(["section": "artikel", "id": String(id)]) }

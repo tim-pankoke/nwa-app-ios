@@ -14,7 +14,7 @@ struct NewsPageTests {
 
     #expect(item.id == 402)
     #expect(item.title == "Neuer Steg am Mustersee")
-    #expect(item.date == "24. Dezember 2026")
+    #expect(item.germanDay == "24. Dezember 2026")
     #expect(item.excerpt == "Der Steg ist fertig. Ab sofort...")
     #expect(
       item.article.absoluteString == "https://www.nwaev.de/index.php?section=artikel&id=402")
@@ -79,7 +79,7 @@ struct NewsPageTests {
   func onlyARealDayIsADate(date: String, day: String?) throws {
     let item = try item(InventedNewsPage.row(date: date, excerpt: "Der Text"))
 
-    #expect(item.date == day)
+    #expect(item.germanDay == day)
     #expect(item.excerpt == "Der Text")
   }
 
@@ -87,7 +87,7 @@ struct NewsPageTests {
     let item = try item(InventedNewsPage.row(date: nil, excerpt: "[Neu] Der Text"))
 
     #expect(item.title == "Neuer Steg am Mustersee")
-    #expect(item.date == nil)
+    #expect(item.germanDay == nil)
     #expect(item.excerpt == "[Neu] Der Text")
   }
 

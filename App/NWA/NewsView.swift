@@ -72,8 +72,8 @@ private struct NewsItemView: View {
     layout {
       VStack(alignment: .leading, spacing: 4) {
         Text(item.title).font(.headline)
-        if let date = item.date {
-          Text(date).font(.subheadline).foregroundStyle(.secondary)
+        if let day = item.germanDay {
+          Text(day).font(.subheadline).foregroundStyle(.secondary)
         }
         if !item.excerpt.isEmpty {
           Text(item.excerpt).font(.subheadline)
