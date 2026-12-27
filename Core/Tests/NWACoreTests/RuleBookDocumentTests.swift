@@ -69,6 +69,40 @@ struct RuleBookDocumentTests {
     #expect(try rules(of: [InventedRuleBook.rule(name)])?.map(\.kind) == [kind])
   }
 
+  // MARK: Stretches and Banks
+
+  @Test func aStretchHasItsNameDescriptionBanksAndTheMarkOfAnApproximateEnd() throws {
+    let stretches = try water(
+      InventedRuleBook.water(stretches: [
+        InventedRuleBook.stretch(
+          "Obere Strecke", description: "Vom Wehr bis zur Steinbrücke.", banks: ["right", "left"],
+          approximateEnd: true),
+        InventedRuleBook.stretch("Badebucht"),
+      ])
+    ).stretches
+
+    #expect(stretches.map(\.name) == ["Obere Strecke", "Badebucht"])
+    #expect(stretches.first?.description == "Vom Wehr bis zur Steinbrücke.")
+    #expect(stretches.map(\.banks) == [[.left, .right], []])
+    #expect(stretches.map(\.hasApproximateEnd) == [true, false])
+  }
+
+  @Test func aWaterMayHaveNoStretches() throws {
+    #expect(try water(InventedRuleBook.water(stretches: nil)).stretches.isEmpty)
+    #expect(try water(InventedRuleBook.water(stretches: [])).stretches.isEmpty)
+  }
+
+  @Test func aRuleNamesTheStretchesAndBanksItHoldsForOrNone() throws {
+    let rules = try #require(
+      try rules(of: [
+        InventedRuleBook.rule(stretches: ["Obere Strecke", "Badebucht"], banks: ["west"]),
+        InventedRuleBook.rule(),
+      ]))
+
+    #expect(rules.map(\.stretches) == [["Obere Strecke", "Badebucht"], []])
+    #expect(rules.map(\.banks) == [[.west], []])
+  }
+
   /// A Water that has no Rules of its own differs from one whose Rules nobody
   /// has entered.
   @Test func aWaterSaysWhetherItsRulesAreEntered() throws {
@@ -126,14 +160,16 @@ struct RuleBookDocumentTests {
   }
 
   private func rules(of rules: [[String: Any]]?) throws -> [Rule]? {
-    let water = InventedRuleBook.water(rules: rules)
-    let document = try RuleBookDocument(data: InventedRuleBook.document(seasons: [2027: [water]]))
-    return try #require(document.ruleBooks.first?.waters.first).rules
+    try water(InventedRuleBook.water(rules: rules)).rules
+  }
+
+  private func water(_ water: [String: Any]) throws -> Water {
+    try #require(try InventedRuleBook.ruleBook(of: [water]).waters.first)
   }
 }
 
 enum BrokenRule: CaseIterable {
-  case withoutSource, sourceWithoutHTTPS, unknownKind, unknownWeekday
+  case withoutSource, sourceWithoutHTTPS, unknownKind, unknownWeekday, unknownBank
   case dayThatIsNone, monthThatIsNone, dayZero, dayInWords
 
   var rule: [String: Any] {
@@ -142,6 +178,7 @@ enum BrokenRule: CaseIterable {
     case .sourceWithoutHTTPS: InventedRuleBook.rule(source: "http://www.example.com/regeln")
     case .unknownKind: InventedRuleBook.rule("tents")
     case .unknownWeekday: InventedRuleBook.rule(weekdays: ["someday"])
+    case .unknownBank: InventedRuleBook.rule(banks: ["upper"])
     case .dayThatIsNone: InventedRuleBook.rule(periods: [("02-01", "02-30")])
     case .monthThatIsNone: InventedRuleBook.rule(periods: [("13-01", "12-31")])
     case .dayZero: InventedRuleBook.rule(periods: [("01-00", "02-01")])
@@ -155,6 +192,7 @@ enum BrokenRule: CaseIterable {
     case .withoutSource, .sourceWithoutHTTPS: "source"
     case .unknownKind: "tents"
     case .unknownWeekday: "someday"
+    case .unknownBank: "upper"
     case .dayThatIsNone: "02-30"
     case .monthThatIsNone: "13-01"
     case .dayZero: "01-00"
@@ -166,6 +204,7 @@ enum BrokenRule: CaseIterable {
 enum BrokenDocument: CaseIterable {
   case empty, noJSON, cutOff, withoutFormat, unknownKind, unknownState
   case latitudeOffTheGlobe, longitudeOffTheGlobe, pageWithoutHTTPS, pageWithoutHost
+  case stretchWithoutName, stretchWithoutDescription, unknownBank
 
   func data() throws -> Data {
     switch self {
@@ -180,6 +219,13 @@ enum BrokenDocument: CaseIterable {
     case .pageWithoutHTTPS:
       try document(InventedRuleBook.water(page: "http://www.nwaev.de/index.php?nr=505"))
     case .pageWithoutHost: try document(InventedRuleBook.water(page: "https:index.php"))
+    case .stretchWithoutName:
+      try document(InventedRuleBook.water(stretches: [["description": "Vom Wehr an."]]))
+    case .stretchWithoutDescription:
+      try document(InventedRuleBook.water(stretches: [["name": "Obere Strecke"]]))
+    case .unknownBank:
+      try document(
+        InventedRuleBook.water(stretches: [InventedRuleBook.stretch(banks: ["upper"])]))
     }
   }
 

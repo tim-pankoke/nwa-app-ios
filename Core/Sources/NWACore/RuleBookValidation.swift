@@ -38,7 +38,9 @@ public enum RuleBookValidation {
         faults.append("\(name(of: same[0])): is there \(same.count) times")
       }
       for water in same {
-        faults += (self.faults(in: water) + rulesFaults(in: water, season: ruleBook.season))
+        faults +=
+          (self.faults(in: water) + stretchesFaults(in: water)
+          + rulesFaults(in: water, season: ruleBook.season))
           .map { "\(name(of: water)): \($0)" }
       }
     }
@@ -63,8 +65,26 @@ public enum RuleBookValidation {
     return faults
   }
 
+  /// The Rules name a Stretch by its name, so that each needs one of its own.
+  private static func stretchesFaults(in water: Water) -> [String] {
+    var faults: [String] = []
+    for (index, stretch) in water.stretches.enumerated() {
+      if stretch.name.isBlank { faults.append("its Stretch \(index + 1) has no name") }
+      if stretch.description.isBlank {
+        faults.append("its Stretch \(index + 1) has no description")
+      }
+    }
+    for (name, same) in Dictionary(grouping: water.stretches, by: \.name)
+      .sorted(by: { $0.key < $1.key }) where same.count > 1 && !name.isBlank
+    {
+      faults.append("has \(same.count) Stretches with the name \(name)")
+    }
+    return faults
+  }
+
   /// What the Rules of a Water have wrong beside what no document can hold: a
-  /// date that is in no year, a kind that the app doesn't know, or no source.
+  /// date that is in no year, a kind or a Bank that the app doesn't know, or no
+  /// source.
   private static func rulesFaults(in water: Water, season: Int) -> [String] {
     guard let rules = water.rules else { return [] }
     guard water.kind.canHaveRules else {
@@ -72,15 +92,34 @@ public enum RuleBookValidation {
     }
     var faults: [String] = []
     for (index, rule) in rules.enumerated() {
-      if rule.text.allSatisfy(\.isWhitespace) {
-        faults.append("its Rule \(index + 1) has no text")
-      }
+      if rule.text.isBlank { faults.append("its Rule \(index + 1) has no text") }
       for day in rule.periods.flatMap({ [$0.from, $0.to] }) where !day.exists(in: season) {
         faults.append("its Rule \(index + 1) names \(day), which \(season) does not have")
       }
+      faults += partFaults(of: rule, in: water).map { "its Rule \(index + 1) names \($0)" }
     }
     return faults
   }
 
+  /// The Stretches and Banks that a Rule names and its Water does not have. A
+  /// Bank has to be there at each Stretch that the Rule holds for.
+  private static func partFaults(of rule: Rule, in water: Water) -> [String] {
+    let unknown = rule.stretches.subtracting(water.stretches.map(\.name)).sorted()
+      .map { "the Stretch \($0), which it does not have" }
+    if water.stretches.isEmpty, !rule.banks.isEmpty {
+      return unknown + ["Banks, but it has no Stretches"]
+    }
+    return unknown
+      + water.stretches.filter(rule.holds(at:)).flatMap { stretch in
+        Bank.allCases.filter { rule.banks.contains($0) && !stretch.banks.contains($0) }
+          .map { "the Bank \($0), which its Stretch \(stretch.name) does not have" }
+      }
+  }
+
   private static func name(of water: Water) -> String { "\(water.number) \(water.name)" }
+}
+
+extension String {
+  /// Whether it says nothing.
+  fileprivate var isBlank: Bool { allSatisfy(\.isWhitespace) }
 }

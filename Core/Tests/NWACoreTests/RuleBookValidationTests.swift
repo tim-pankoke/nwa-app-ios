@@ -110,6 +110,74 @@ struct RuleBookValidationTests {
     #expect(try faults(in: waters) == ["2027: 505 Mustersee: its Rule 1 has no text"])
   }
 
+  // MARK: Stretches and Banks
+
+  @Test func aRuleForAStretchThatDoesNotExistIsAFault() throws {
+    let rules = [
+      InventedRuleBook.rule(stretches: ["Obere Strecke"]),
+      InventedRuleBook.rule(stretches: ["Obere Strecke", "Mittlere Strecke", "Altarm"]),
+    ]
+
+    #expect(
+      try faults(of: rules, at: [InventedRuleBook.stretch("Obere Strecke")]) == [
+        "2027: 505 Mustersee: its Rule 2 names the Stretch Altarm, which it does not have",
+        "2027: 505 Mustersee: its Rule 2 names the Stretch Mittlere Strecke, which it does not have",
+      ])
+    #expect(
+      try faults(of: [rules[0]], at: []) == [
+        "2027: 505 Mustersee: its Rule 1 names the Stretch Obere Strecke, which it does not have"
+      ])
+  }
+
+  /// A Rule without Stretches holds for each, so that each needs its Banks.
+  @Test(
+    "a Rule for a Bank that one of its Stretches does not have is a fault",
+    arguments: [
+      (["Obere Strecke"], ["left"], nil), (["Obere Strecke"], ["left", "right"], nil),
+      (nil, nil, nil), (["Untere Strecke"], nil, nil),
+      (["Obere Strecke"], ["east"], "names the Bank east, which its Stretch Obere Strecke"),
+      (["Untere Strecke"], ["left"], "names the Bank left, which its Stretch Untere Strecke"),
+      (nil, ["left"], "names the Bank left, which its Stretch Untere Strecke"),
+    ] as [([String]?, [String]?, String?)])
+  func aRuleForABankThatDoesNotExistIsAFault(
+    stretches: [String]?, banks: [String]?, fault: String?
+  ) throws {
+    let faults = try faults(
+      of: [InventedRuleBook.rule(stretches: stretches, banks: banks)],
+      at: [
+        InventedRuleBook.stretch("Obere Strecke", banks: ["left", "right"]),
+        InventedRuleBook.stretch("Untere Strecke"),
+      ])
+
+    #expect(
+      faults == (fault.map { ["2027: 505 Mustersee: its Rule 1 \($0) does not have"] } ?? []))
+  }
+
+  @Test func aRuleForABankOfAWaterWithoutStretchesIsAFault() throws {
+    #expect(
+      try faults(of: [InventedRuleBook.rule(banks: ["left"])], at: []) == [
+        "2027: 505 Mustersee: its Rule 1 names Banks, but it has no Stretches"
+      ])
+  }
+
+  @Test func twoStretchesOfTheSameNameAreAFaultNamedOnce() throws {
+    let stretches = ["Bucht", "Damm", "Bucht"].map { InventedRuleBook.stretch($0) }
+
+    #expect(
+      try faults(of: [], at: stretches)
+        == ["2027: 505 Mustersee: has 2 Stretches with the name Bucht"])
+  }
+
+  @Test(arguments: ["", " \n"])
+  func aStretchWithoutANameOrADescriptionIsAFault(text: String) throws {
+    #expect(
+      try faults(of: [], at: [InventedRuleBook.stretch(text)])
+        == ["2027: 505 Mustersee: its Stretch 1 has no name"])
+    #expect(
+      try faults(of: [], at: [InventedRuleBook.stretch(description: text)])
+        == ["2027: 505 Mustersee: its Stretch 1 has no description"])
+  }
+
   @Test(arguments: [0, 1])
   func aCanalWaterWithItsRulesEnteredIsAFault(count: Int) throws {
     let rules = Array(repeating: InventedRuleBook.rule(), count: count)
@@ -145,6 +213,13 @@ struct RuleBookValidationTests {
     #expect(throws: RuleBookDocumentError.self) {
       try RuleBookValidation.faults(in: Data())
     }
+  }
+
+  private func faults(
+    of rules: [[String: Any]], at stretches: [[String: Any]]
+  ) throws -> [String] {
+    let water = InventedRuleBook.water(505, stretches: stretches, rules: rules)
+    return try faults(in: InventedRuleBook.clubsWaters(replacing: water))
   }
 
   private func water(with rules: [[String: Any]]) -> [String: Any] {
