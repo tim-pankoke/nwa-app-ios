@@ -24,6 +24,8 @@ public struct Water: Decodable, Equatable, Sendable {
   /// What the Water has of its own on some species, in the place of the General
   /// Rules, or none where these hold for each.
   public let fish: FishRules?
+  /// Where the club's Depth map of the lake lies on its website, or none without one.
+  public let depthMap: URL?
 
   public init(from decoder: any Decoder) throws {
     let content = try decoder.container(keyedBy: CodingKeys.self)
@@ -38,6 +40,7 @@ public struct Water: Decodable, Equatable, Sendable {
       rules = try content.decodeIfPresent([Rule].self, forKey: .rules)
       predatorRules = try content.decodeIfPresent([Rule].self, forKey: .predatorRules)
       fish = try content.decodeIfPresent(FishRules.self, forKey: .fish)
+      depthMap = try content.decodeWebAddressIfPresent(forKey: .depthMap)
     } catch {
       // The error alone names a Water by its place in the document.
       throw DecodingError.dataCorrupted(
@@ -46,7 +49,7 @@ public struct Water: Decodable, Equatable, Sendable {
   }
 
   private enum CodingKeys: CodingKey {
-    case number, name, kind, state, place, page, stretches, rules, predatorRules, fish
+    case number, name, kind, state, place, page, stretches, rules, predatorRules, fish, depthMap
   }
 }
 
@@ -55,6 +58,13 @@ extension KeyedDecodingContainer {
   /// one that is not over HTTPS.
   func decodeWebAddress(forKey key: Key) throws -> URL {
     let address = try decode(URL.self, forKey: key)
+    try requireWebAddress(address, forKey: key)
+    return address
+  }
+
+  /// Decodes the address of something on the web, or none where there is none.
+  func decodeWebAddressIfPresent(forKey key: Key) throws -> URL? {
+    guard let address = try decodeIfPresent(URL.self, forKey: key) else { return nil }
     try requireWebAddress(address, forKey: key)
     return address
   }

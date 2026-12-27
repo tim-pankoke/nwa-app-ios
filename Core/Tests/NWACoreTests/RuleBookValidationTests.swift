@@ -80,6 +80,29 @@ struct RuleBookValidationTests {
       try faults(in: waters) == ["2027: 505 Mustersee: links to \(page), not to its own page"])
   }
 
+  @Test(
+    "a Depth map that does not lie on the club's website is a fault",
+    arguments: [
+      ("https://www.nwaev.de/00/script_bild.php?schub=42&bild=muster.jpg", true),
+      ("https://nwaev.de/muster.jpg", true), ("https://WWW.NWAEV.DE/muster.jpg", true),
+      ("https://www.example.com/muster.jpg", false),
+      ("https://nwaev.de.example.com/muster.jpg", false),
+      ("https://examplenwaev.de/muster.jpg", false), ("https://login.nwaev.de/muster.jpg", false),
+      ("https://www.nwaev.de@example.com/muster.jpg", false),
+      ("https://raw.githubusercontent.com/muster.jpg", false),
+    ])
+  func aDepthMapElsewhereIsAFault(address: String, isTheClubs: Bool) throws {
+    let faults = try faults(
+      in: InventedRuleBook.clubsWaters(replacing: InventedRuleBook.water(505, depthMap: address)))
+
+    #expect(
+      faults
+        == (isTheClubs
+          ? []
+          : ["2027: 505 Mustersee: has its Depth map at \(address), not on the club's website"])
+    )
+  }
+
   @Test func aRuleWithEverythingItNeedsIsNoFault() throws {
     let rules = [
       InventedRuleBook.rule("boats", periods: [("02-28", "03-01")], weekdays: ["monday"])

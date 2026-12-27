@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": 9,
+  "version": 10,
   "ruleBooks": [
     {
       "season": 2027,
@@ -1324,7 +1324,8 @@
             "latitude": 52.60825,
             "longitude": 7.99347
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=149&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=149&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=haseteich1.jpg"
         },
         {
           "number": 151,
@@ -2546,7 +2547,8 @@
             "latitude": 52.55582,
             "longitude": 7.8363
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=520&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=520&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=holsten.jpg"
         },
         {
           "number": 530,
@@ -2557,7 +2559,8 @@
             "latitude": 52.42935,
             "longitude": 8.03412
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=530&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=530&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=kiese.jpg"
         },
         {
           "number": 540,
@@ -2569,6 +2572,7 @@
             "longitude": 7.90284
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=540&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=lordsee.jpg",
           "fish": {
             "species": [
               {
@@ -2595,7 +2599,8 @@
             "latitude": 52.48611,
             "longitude": 8.06411
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=550&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=550&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=mammut.jpg"
         },
         {
           "number": 560,
@@ -2606,7 +2611,8 @@
             "latitude": 52.28649,
             "longitude": 7.98914
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=560&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=560&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=rubben.jpg"
         },
         {
           "number": 710,
@@ -2617,7 +2623,8 @@
             "latitude": 52.68755,
             "longitude": 8.16268
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=710&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=710&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=busch_mi.jpg"
         },
         {
           "number": 711,
@@ -2628,7 +2635,8 @@
             "latitude": 52.68766,
             "longitude": 8.16948
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=711&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=711&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=busch_oi.jpg"
         },
         {
           "number": 720,
@@ -2640,6 +2648,7 @@
             "longitude": 8.03425
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=720&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=heidesee.jpg",
           "stretches": [
             {
               "name": "Markierte Angelstrecken",
@@ -2758,6 +2767,7 @@
             "longitude": 8.0375
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=heideseengr.jpg",
           "stretches": [
             {
               "name": "Markierte Angelstrecken",
@@ -2878,7 +2888,8 @@
             "latitude": 52.31299,
             "longitude": 7.41647
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=725&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=725&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=hengemuehlen.jpg"
         },
         {
           "number": 727,
@@ -2889,7 +2900,8 @@
             "latitude": 52.20547,
             "longitude": 7.70831
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=727&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=727&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=horstmersch.jpg"
         },
         {
           "number": 728,
@@ -2900,7 +2912,8 @@
             "latitude": 52.1766,
             "longitude": 7.73983
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=728&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=728&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=knippen.jpg"
         },
         {
           "number": 730,
@@ -2911,7 +2924,8 @@
             "latitude": 52.50546,
             "longitude": 7.73115
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=730&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=730&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=kelling.jpg"
         },
         {
           "number": 731,
@@ -2922,7 +2936,8 @@
             "latitude": 52.48246,
             "longitude": 7.66105
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=731&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=731&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=holle.jpg"
         },
         {
           "number": 732,
@@ -3100,6 +3115,7 @@
             "longitude": 8.23676
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=740&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=kronen.jpg",
           "stretches": [
             {
               "name": "Badebucht",
@@ -3239,7 +3255,8 @@
             "latitude": 52.38759,
             "longitude": 7.90815
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=745&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=745&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=larberg.jpg"
         },
         {
           "number": 748,
@@ -3251,6 +3268,7 @@
             "longitude": 8.22853
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=748&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=linner.jpg",
           "stretches": [
             {
               "name": "Flachwasserzone",
@@ -3367,6 +3385,7 @@
             "longitude": 7.91325
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=755&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=niedring.jpg",
           "rules": [
             {
               "text": "Boote und Belly-Boote sind nur in dieser Zeit erlaubt, nur zum Angeln und ohne Motor. Vorher in der Geschäftsstelle der NWA anmelden und sich über die aktuellen Bootsregeln informieren.",
@@ -3437,6 +3456,7 @@
             "longitude": 7.70906
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=760&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=recker.jpg",
           "predatorRules": [
             {
               "text": "Kein Angeln auf Raubfische, keine Kunstköder (auch keine Fliegen) und keine toten Köderfische.",
@@ -3462,6 +3482,7 @@
             "longitude": 8.03558
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=765&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=schlep.jpg",
           "rules": [
             {
               "text": "Belly-Boote sind nur in dieser Zeit erlaubt, nur zum Angeln und ohne Motor. Vorher in der Geschäftsstelle der NWA anmelden und sich über die aktuellen Bootsregeln informieren.",
@@ -3497,6 +3518,7 @@
             "longitude": 8.1611
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=770&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=stockum.jpg",
           "stretches": [
             {
               "name": "Markierter Teil am Ost- und Südufer",
@@ -3560,6 +3582,7 @@
             "longitude": 8.4763
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=775&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=mehner.jpg",
           "fish": {
             "species": [
               {
@@ -3586,7 +3609,8 @@
             "latitude": 52.16076,
             "longitude": 7.88095
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=780&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=780&gewaess=still",
+          "depthMap": "https://www.nwaev.de/00/script_bild.php?schub=42&bild=nieder.jpg"
         }
       ]
     }

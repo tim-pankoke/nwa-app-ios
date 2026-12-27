@@ -385,7 +385,7 @@ The site's legal notice puts its content under German copyright: copying is allo
 
 ## The depth maps
 
-24 still waters have a depth map (149, 520, 530, 540, 550, 560, 710, 711, 720, 721, 725, 727, 728, 730, 731, 740, 745, 748, 755, 760, 765, 770, 775 and 780). Its page is `index.php?section=gew_tk&…`, and the picture itself `00/script_bild.php?schub=42&bild=<name>.jpg`, a JPEG of about 800 px in width, up to 236 KB, 2.6 MB in all. It loads without a login or a cookie. The pictures hold no coordinates. The page shows them as a background under an empty picture, which keeps a visitor from saving them with a right click.
+24 still waters have a depth map (149, 520, 530, 540, 550, 560, 710, 711, 720, 721, 725, 727, 728, 730, 731, 740, 745, 748, 755, 760, 765, 770, 775 and 780). Its page is `index.php?section=gew_tk&…`, and the picture itself `00/script_bild.php?schub=42&bild=<name>.jpg`, a JPEG of about 800 px in width, up to 236 KB, 2.6 MB in all. The page of a lake links to that of its depth map, and that link names the picture and its size in pixels in its last part, such as `masse=haseteich1~800~703~…` for `haseteich1.jpg` at 149. All 24 loaded as JPEGs on 27 December 2026, the tallest with 1812 px in height. It loads without a login or a cookie. The pictures hold no coordinates. The page shows them as a background under an empty picture, which keeps a visitor from saving them with a right click.
 
 ## GitHub as the source of the rules and as the watcher
 

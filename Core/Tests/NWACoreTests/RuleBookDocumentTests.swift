@@ -146,6 +146,26 @@ struct RuleBookDocumentTests {
     #expect(try rules(of: []) == [])
   }
 
+  @Test func aWaterSaysWhereItsDepthMapLiesWhereItHasOne() throws {
+    let address = "https://www.nwaev.de/00/script_bild.php?schub=42&bild=muster.jpg"
+
+    #expect(
+      try water(InventedRuleBook.water(depthMap: address)).depthMap?.absoluteString == address)
+    #expect(try water(InventedRuleBook.water(depthMap: nil)).depthMap == nil)
+  }
+
+  @Test(arguments: ["", "muster.jpg", "http://www.nwaev.de/muster.jpg", "https:///muster.jpg"])
+  func aDepthMapWithoutAnHTTPSAddressIsAnErrorWhichNamesTheWater(address: String) throws {
+    let water = InventedRuleBook.water(505, name: "Mustersee", depthMap: address)
+
+    #expect {
+      try InventedRuleBook.ruleBook(of: [water])
+    } throws: { error in
+      guard case .broken(let fault) = error as? RuleBookDocumentError else { return false }
+      return fault.contains("505 Mustersee") && fault.contains("depthMap")
+    }
+  }
+
   @Test("a Rule that is broken is an error, which names its Water", arguments: BrokenRule.allCases)
   func aRuleThatIsBrokenIsAnError(_ broken: BrokenRule) throws {
     let water = InventedRuleBook.water(505, name: "Mustersee", rules: [broken.rule])

@@ -1,8 +1,10 @@
 import Foundation
 
-/// The club's website, from which the app reads the News items.
+/// The club's website, from which the app reads the News items and the Depth maps.
 enum ClubsWebsite {
   static let address = URL(string: "https://www.nwaev.de/")!
+  /// The hosts at which it answers, in small letters.
+  static let hosts: Set = ["nwaev.de", "www.nwaev.de"]
 
   /// The address of a page of it, by the names and values of its query.
   static func page(_ query: KeyValuePairs<String, String>) -> URL {

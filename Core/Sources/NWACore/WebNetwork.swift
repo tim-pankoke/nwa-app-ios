@@ -7,7 +7,7 @@ public struct WebNetwork: Network {
   /// Where the connection fails or takes too long, there is a `URLError` instead.
   public struct RefusedAddress: Error {}
 
-  private static let hosts: Set = ["nwaev.de", "www.nwaev.de", "raw.githubusercontent.com"]
+  private static let hosts = ClubsWebsite.hosts.union(["raw.githubusercontent.com"])
 
   /// The most bytes an answer may have. The largest one the app asks for is the
   /// document of the Rule book, below 1 MB.
