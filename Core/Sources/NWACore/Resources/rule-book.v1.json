@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": 2,
+  "version": 3,
   "ruleBooks": [
     {
       "season": 2027,
@@ -411,7 +411,40 @@
             "latitude": 52.44867,
             "longitude": 7.9685
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=506&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=506&gewaess=still",
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "atNight": true,
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=506&gewaess=still"
+            },
+            {
+              "text": "Höchstens 2 Ruten.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=506&gewaess=still"
+            },
+            {
+              "text": "Keine Boilies, weder als Köder noch zum Anfüttern. Andere Köder schränkt dieses Gewässer nicht ein.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=506&gewaess=still"
+            },
+            {
+              "text": "Keine Angelzelte. Als Schutz vor dem Wetter ist nur ein Angelschirm erlaubt, auch mit Überwurf.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=506&gewaess=still"
+            },
+            {
+              "text": "Auf dem Betriebsweg des NLWKN am Zuleiter nur im Schritttempo fahren.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=506&gewaess=still"
+            },
+            {
+              "text": "Direkt am Teich, also innerhalb der Tore links und rechts davon, nicht fahren.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=506&gewaess=still"
+            }
+          ]
         },
         {
           "number": 520,
@@ -576,7 +609,30 @@
             "latitude": 52.49426,
             "longitude": 7.74108
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=732&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=732&gewaess=still",
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "atNight": true,
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=732&gewaess=still"
+            },
+            {
+              "text": "Höchstens 1 Rute.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=732&gewaess=still"
+            },
+            {
+              "text": "Keine Boilies, weder als Köder noch zum Anfüttern. Andere Köder schränkt dieses Gewässer nicht ein.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=732&gewaess=still"
+            },
+            {
+              "text": "Keine Angelzelte. Als Schutz vor dem Wetter ist nur ein Angelschirm erlaubt, auch mit Überwurf.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=732&gewaess=still"
+            }
+          ]
         },
         {
           "number": 734,
@@ -587,7 +643,40 @@
             "latitude": 52.56047,
             "longitude": 7.73167
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=734&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=734&gewaess=still",
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "atNight": true,
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=734&gewaess=still"
+            },
+            {
+              "text": "Höchstens 2 Ruten. Den Köder schränkt dieses Gewässer nicht ein.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=734&gewaess=still"
+            },
+            {
+              "text": "Nicht im großen und im mittleren Teich zugleich angeln.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=734&gewaess=still"
+            },
+            {
+              "text": "Keine Angelzelte. Als Schutz vor dem Wetter ist nur ein Angelschirm erlaubt, auch mit Überwurf.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=734&gewaess=still"
+            },
+            {
+              "text": "Am kleinen Teich (Nr. 736) und am Biotop neben den Teichen ist das Angeln verboten.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=734&gewaess=still"
+            },
+            {
+              "text": "Für den Zugang wird ein Schlüssel gebraucht. Es gibt ihn in der Geschäftsstelle der NWA.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            }
+          ]
         },
         {
           "number": 735,
@@ -598,7 +687,40 @@
             "latitude": 52.55964,
             "longitude": 7.73224
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=735&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=735&gewaess=still",
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "atNight": true,
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=735&gewaess=still"
+            },
+            {
+              "text": "Höchstens 2 Ruten. Den Köder schränkt dieses Gewässer nicht ein.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=735&gewaess=still"
+            },
+            {
+              "text": "Nicht im großen und im mittleren Teich zugleich angeln.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=735&gewaess=still"
+            },
+            {
+              "text": "Keine Angelzelte. Als Schutz vor dem Wetter ist nur ein Angelschirm erlaubt, auch mit Überwurf.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=735&gewaess=still"
+            },
+            {
+              "text": "Am kleinen Teich (Nr. 736) und am Biotop neben den Teichen ist das Angeln verboten.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=735&gewaess=still"
+            },
+            {
+              "text": "Für den Zugang wird ein Schlüssel gebraucht. Es gibt ihn in der Geschäftsstelle der NWA.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            }
+          ]
         },
         {
           "number": 736,

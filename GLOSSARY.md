@@ -40,11 +40,11 @@ The club's yearly document that entitles a member to fish in its **Waters**, and
 _Avoid_: License, ticket, card
 
 **Rule** (Regel):
-One statement of what is allowed or forbidden at a **Water**, a **Stretch** or a **Bank**, in the app's own words, with the times at which it holds and the source it comes from.
+One statement of what is allowed, forbidden or needed at a **Water**, a **Stretch** or a **Bank**, in the app's own words, with the times at which it holds and the source it comes from.
 _Avoid_: Restriction, regulation
 
 **Rule kind**:
-What a **Rule** is about: a ban (Verbot), which forbids fishing; rods and bait, which limits them or forbids some, such as a bait; boats; access, which is driving, parking and walking to the **Water**; or other. Only a ban, and a Rule on rods and bait, can change a **Status**.
+What a **Rule** is about: a ban (Verbot), which forbids fishing; rods and bait, which limits them or forbids some, such as a bait; boats; access, which is driving, parking and walking to the **Water**, and the key that some need; or other. Only a ban, and a Rule on rods and bait, can change a **Status**.
 _Avoid_: Kind alone, which is a Water's; type, category
 
 **General Rule**:
@@ -80,7 +80,11 @@ The **Status** where no ban holds, and no **Rule** of the **Water** on rods or b
 The **Status** where the app has no valid **Rules**: nobody has entered those of the **Water** yet, or the day's year has no **Rule book**. A Water that is entered as having no Rules of its own is **Open**.
 
 **Next change**:
-The first later moment of the **Season** at which the **Status** is another one, with its cause: a date or a weekday.
+The first later moment of the **Season** at which the **Status** is another one, with its cause: a date, a weekday, sunrise or sunset.
+
+**Night** (Nacht):
+The time from sunset to the next sunrise at the **Place** of a **Water**, to the minute, as the app works it out. A **Rule** may hold at night only. Where its period, its weekday or the **Season** ends, it ends at midnight, in the middle of the night.
+_Avoid_: Evening, darkness
 
 **Season** (Saison):
 The calendar year that a **Permit**, and with it the app's **Rules**, holds for.

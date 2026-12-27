@@ -1,10 +1,10 @@
 import Foundation
 
-/// One statement of what is allowed or forbidden at a Water, in the app's own
-/// words.
+/// One statement of what is allowed, forbidden or needed at a Water, in the
+/// app's own words.
 public struct Rule: Decodable, Equatable, Sendable {
-  /// What it says, in German. When it holds is in its periods and weekdays, and
-  /// never worked out from the text.
+  /// What it says, in German. When it holds is in its periods, its weekdays and
+  /// the night, and never worked out from the text.
   public let text: String
   public let kind: RuleKind
   /// The parts of the year in which it holds, or none where it holds all year.
@@ -12,14 +12,17 @@ public struct Rule: Decodable, Equatable, Sendable {
   /// The weekdays on which it holds within its periods, or none where it holds
   /// on each.
   public let weekdays: Set<Weekday>
+  /// Whether it holds from sunset to sunrise only, within its periods and on its
+  /// weekdays, whose days end at midnight as ever.
+  public let isAtNight: Bool
   /// Whether it is an On-site Rule: a sign or a person at the Water decides.
   public let isOnSite: Bool
   /// Where the Rule comes from, over HTTPS.
   public let source: URL
   /// Where the sources disagree: how, and which one the Rule follows.
   public let note: String?
-  /// Whether it holds on every day of the year, also where its periods or its
-  /// weekdays spell that out.
+  /// Whether it holds on every day of the year, or in every night, also where its
+  /// periods or its weekdays spell that out.
   let holdsAllYear: Bool
 
   public init(from decoder: any Decoder) throws {
@@ -28,6 +31,7 @@ public struct Rule: Decodable, Equatable, Sendable {
     kind = try content.decode(RuleKind.self, forKey: .kind)
     periods = try content.decodeIfPresent([Period].self, forKey: .periods) ?? []
     weekdays = try content.decodeIfPresent(Set<Weekday>.self, forKey: .weekdays) ?? []
+    isAtNight = try content.decodeIfPresent(Bool.self, forKey: .atNight) ?? false
     isOnSite = try content.decodeIfPresent(Bool.self, forKey: .onSite) ?? false
     source = try content.decodeWebAddress(forKey: .source)
     note = try content.decodeIfPresent(String.self, forKey: .note)
@@ -40,17 +44,28 @@ public struct Rule: Decodable, Equatable, Sendable {
   }
 
   private enum CodingKeys: CodingKey {
-    case text, kind, periods, weekdays, onSite, source, note
+    case text, kind, periods, weekdays, atNight, onSite, source, note
   }
 }
 
 extension Rule {
-  /// Whether its times say that it holds on the day. An On-site Rule never does,
-  /// since no date decides whether it holds.
+  /// Whether its times say that it holds on the day, or in the night of it. An
+  /// On-site Rule never does, since no date decides whether it holds.
   func holds(on day: Day) -> Bool {
     !isOnSite
       && (periods.isEmpty || periods.contains { $0.contains(day.dayOfYear) })
       && (weekdays.isEmpty || weekdays.contains(day.weekday))
+  }
+
+  /// Whether its times say that it holds in the part of a day.
+  func holds(in part: DayPart) -> Bool { holds(on: part.day) && (!isAtNight || part.isNight) }
+
+  /// The first part of a day in which it no longer holds, counted from one in
+  /// which it holds, or the one that begins after the Season.
+  func end(from part: DayPart) -> DayPart {
+    var next = part.next
+    while next.day.year == part.day.year, holds(in: next) { next = next.next }
+    return next
   }
 }
 
@@ -61,7 +76,8 @@ public enum RuleKind: String, Decodable, Sendable {
   /// It limits the rods or the bait, or forbids some of them.
   case rodsAndBait = "rods-and-bait"
   case boats
-  /// The way to the Water: driving, parking and walking there.
+  /// The way to the Water: driving, parking and walking there, and the key for
+  /// it.
   case access
   case other
 }

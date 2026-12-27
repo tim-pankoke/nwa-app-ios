@@ -30,6 +30,8 @@ What holds at a water on a day is put together from up to four places:
 
 The tables of closed seasons, sizes and catch limits are scanned pictures in the PDFs, without text.
 
+The PDF of the still waters also marks some waters with symbols, which a text export of it leaves out. A key stands for one that the club's office hands out, says the PDF "Gewässerordnung". The three Dalumer Teiche (734, 735, 736) have it, and their pages do not mention it.
+
 ## The kinds of rule on the water pages
 
 | Kind | Example |
@@ -37,7 +39,7 @@ The tables of closed seasons, sizes and catch limits are scanned pictures in the
 | Closed for part of the year | Düte and Nette (172): 15 October to 15 March |
 | Other bait and rods for part of the year | Düte: 16 March to 15 May one rod, artificial lures only |
 | A weekday | Hase 145 and 148: no fishing on Tuesdays in November and December |
-| Night, from sunset to sunrise | Riesenfoot (506), Lordsee (540): never at night; Alfsee: depends on section and month |
+| Night, from sunset to sunrise | Riesenfoot (506), Lordsee (540), Schlichthorster Teich (732), the larger two Dalumer Teiche (734, 735): never at night; Alfsee: depends on section and month; Hunte 152: a part of the west bank in May and June |
 | One bank of the river | Hunte 152: the east bank from 1 July to 31 October, the west bank in three sections with three periods; Nette 171: the left bank between two points closed from 15 October to 1 June; Hase 142: one bank closed from October to December |
 | A closed section | Hunte: around the weir "An der Oelmühle"; Hase 143: along the railway; Recker Aa 112: several, which only its sketch and the signs show, with fishing from the north bank alone at one place |
 | Numbered sections | Alfsee: sections 1 to 6 |

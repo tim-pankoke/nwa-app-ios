@@ -25,6 +25,27 @@ struct WaterSheetTests {
     #expect(sheet.answer.link == nil)
   }
 
+  /// By day it says when the ban at night begins.
+  @Test(arguments: [
+    (
+      "2027-06-15T12:00:00+02:00", WaterPin.Look.status(.open), "Frei",
+      "Gesperrt ab Sonnenuntergang um 21:52 Uhr."
+    ),
+    (
+      "2027-06-15T23:00:00+02:00", .status(.closed), "Gesperrt",
+      "Frei ab Sonnenaufgang um 5:05 Uhr."
+    ),
+  ])
+  func whereTheNightIsBannedItSaysWhenThatChanges(
+    moment: String, look: WaterPin.Look, title: String, nextChange: String
+  ) throws {
+    let sheet = try sheet(withRules: [InventedRuleBook.rule("ban", atNight: true)], at: moment)
+
+    #expect(sheet.look == look)
+    #expect(sheet.answer.title == title)
+    #expect(sheet.answer.nextChange == nextChange)
+  }
+
   @Test(arguments: [
     ("ban", "Gesperrt"), ("rods-and-bait", "Eingeschränkt"), ("boats", "Frei"),
   ])
@@ -107,6 +128,7 @@ struct WaterSheetTests {
         "Immer.", "Im Sommer.", "Im Winter.", "Nach Schild.", "Mittwochs.",
       ])
     #expect(list.rules.map(\.today) == ["Gilt heute", "Gilt heute", nil, nil, nil])
+    #expect(list.rules.allSatisfy { $0.tonight == nil })
   }
 
   @Test(
@@ -131,6 +153,53 @@ struct WaterSheetTests {
     let sheet = try sheet(withRules: [rule], at: "2027-06-15T12:00:00+02:00")
 
     #expect(sheet.rules?.rules.map(\.times) == [times])
+  }
+
+  @Test(
+    "a Rule that holds at night only is listed with the times of the night",
+    arguments: [
+      // The coming night by day, and else the one it is.
+      (
+        "2027-06-15T12:00:00+02:00",
+        "Von Sonnenuntergang um 21:52 Uhr bis Sonnenaufgang um 5:05 Uhr"
+      ),
+      (
+        "2027-06-15T23:00:00+02:00",
+        "Von Sonnenuntergang um 21:52 Uhr bis Sonnenaufgang um 5:05 Uhr"
+      ),
+      (
+        "2027-06-16T02:00:00+02:00",
+        "Von Sonnenuntergang um 21:52 Uhr bis Sonnenaufgang um 5:05 Uhr"
+      ),
+      ("2027-06-30T12:00:00+02:00", "Von Sonnenuntergang um 21:54 Uhr bis Mitternacht"),
+      ("2027-07-01T02:00:00+02:00", nil),
+    ])
+  func aRuleAtNightIsListedWithTheTimesOfTheNight(moment: String, tonight: String?) throws {
+    let rules = [
+      InventedRuleBook.rule("ban", periods: [("05-01", "06-30")], atNight: true),
+      InventedRuleBook.rule("ban", periods: [("12-01", "12-31")], atNight: true),
+      InventedRuleBook.rule("ban", atNight: true, onSite: true),
+      InventedRuleBook.rule("boats", weekdays: ["monday"], atNight: true),
+    ]
+
+    let list = try #require(try sheet(withRules: rules, at: moment).rules)
+
+    #expect(
+      list.rules.map(\.times) == [
+        "Nachts, 1. Mai bis 30. Juni", "Nachts, 1. Dezember bis 31. Dezember", "Nachts",
+        "Montags nachts",
+      ])
+    #expect(list.rules.map(\.tonight) == [tonight, nil, nil, nil])
+    #expect(list.rules.map(\.today) == [tonight == nil ? nil : "Gilt heute Nacht", nil, nil, nil])
+  }
+
+  /// The app has no Rules for the morning after it.
+  @Test func onTheLastDayOfTheSeasonTheListedNightEndsAtMidnight() throws {
+    let rules = [InventedRuleBook.rule("ban", atNight: true)]
+
+    let list = try #require(try sheet(withRules: rules, at: "2027-12-31T12:00:00+01:00").rules)
+
+    #expect(list.rules.map(\.tonight) == ["Von Sonnenuntergang um 16:24 Uhr bis Mitternacht"])
   }
 
   /// No date decides whether one holds, so the sheet does not say that it does.
