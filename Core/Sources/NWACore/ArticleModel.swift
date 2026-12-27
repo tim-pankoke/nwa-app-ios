@@ -29,11 +29,11 @@ public final class ArticleModel {
   /// without an article.
   @ObservationIgnored private var hasAnswer = false
 
-  init(of item: NewsItem, pictures: NewsPictures) {
+  init(of item: NewsItem, network: any Network, kept: KeptNews, pictures: NewsPictures) {
     self.item = item
+    self.network = network
+    self.kept = kept
     self.pictures = pictures
-    network = pictures.network
-    kept = pictures.kept
   }
 
   /// Shows the article: the kept one at once, until the website's is there. It

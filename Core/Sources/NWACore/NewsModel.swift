@@ -61,7 +61,7 @@ public final class NewsModel {
 
   /// The article of the News item, to open it.
   public func article(of item: NewsItem) -> ArticleModel {
-    ArticleModel(of: item, pictures: pictures)
+    ArticleModel(of: item, network: seams.network, kept: kept, pictures: pictures)
   }
 
   /// The picture of the News item, small as in the list. It is none where the item
