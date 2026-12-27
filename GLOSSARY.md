@@ -104,12 +104,16 @@ _Avoid_: **Check** alone, which is the User's
 ### News
 
 **News item** (Nachricht):
-One article of the club's news on its website, by the club or one of its local groups. Its short notices ("Ticker") and **Board orders** are not News items.
+One entry of the club's news on its website, by the club or one of its local groups. Its short notices ("Ticker") and **Board orders** are not News items.
 
 **News page**:
 The page of the club's website that lists its latest **News items**, newest first, with the title, the day, the **Excerpt** and mostly a picture of each. The app reads its list from there.
 _Avoid_: **Club page**, which is one that the **Rules** rest on
 
+**Article**:
+What a **News item** says in full, with its text and pictures. It has a page of its own on the club's website, the original (Original), which the app reads and shows in a layout for the phone.
+_Avoid_: Post, story
+
 **Excerpt**:
-The first words of a **News item**'s article, as the **News page** has them.
+The first words of a **News item**'s **Article**, as the **News page** has them.
 _Avoid_: Summary, teaser

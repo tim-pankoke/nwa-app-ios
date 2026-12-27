@@ -13,6 +13,14 @@ struct HTMLTokens: Sequence, IteratorProtocol {
     /// in lower case.
     case opening(String, attributes: [String: String])
     case closing(String)
+
+    /// Whether it is the opening or the closing tag of that name.
+    func isTag(_ name: String) -> Bool {
+      switch self {
+      case .opening(name, _), .closing(name): true
+      default: false
+      }
+    }
   }
 
   private let page: [UInt8]

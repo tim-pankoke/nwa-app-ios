@@ -50,7 +50,7 @@ private struct Row {
       isInArticleLink = true
     case .closing("a"): isInArticleLink = false
     case .opening("img", let attributes):
-      picture = picture ?? Self.picture(at: attributes["src"])
+      picture = picture ?? attributes["src"].flatMap(ClubsWebsite.picture(at:))
     case .opening("b", _) where part == .beforeTitle: part = .title
     case .closing("b") where part == .title: part = title.isBlank ? .beforeTitle : .text
     case .opening(let name, _), .closing(let name):
@@ -73,7 +73,7 @@ private struct Row {
     var excerpt = text.withSingleSpaces
     var day: Date?
     if let date = excerpt.prefixMatch(of: /\[ ?(\d{1,2})\.(\d{1,2})\.(\d{4}) ?\] ?/) {
-      day = Self.day(date.1, date.2, date.3)
+      day = .berlin(day: date.1, month: date.2, year: date.3)
       excerpt.removeSubrange(date.range)
     }
     // The brackets that stood around "mehr".
@@ -82,44 +82,11 @@ private struct Row {
       id: id, title: title.withSingleSpaces, day: day, excerpt: excerpt, picture: picture)
   }
 
-  private static func day(_ day: Substring, _ month: Substring, _ year: Substring) -> Date? {
-    let date = DateComponents(
-      calendar: .berlin, year: Int(year), month: Int(month), day: Int(day))
-    return date.isValidDate ? date.date : nil
-  }
-
   private static func article(at link: String?) -> Int? {
     guard let address = link.flatMap(ClubsWebsite.address(of:)),
       let query = URLComponents(url: address, resolvingAgainstBaseURL: false)?.queryItems,
       query.contains(URLQueryItem(name: "section", value: "artikel"))
     else { return nil }
     return query.first { $0.name == "id" }?.value.flatMap(Int.init)
-  }
-
-  /// The address of a picture of the news. The page's others are its layout's.
-  private static func picture(at source: String?) -> URL? {
-    guard let address = source.flatMap(ClubsWebsite.address(of:)),
-      address.lastPathComponent == "script_bild.php"
-    else { return nil }
-    return address
-  }
-}
-
-extension HTMLTokens.Token {
-  /// Whether it is the opening or the closing tag of that name.
-  fileprivate func isTag(_ name: String) -> Bool {
-    switch self {
-    case .opening(name, _), .closing(name): true
-    default: false
-    }
-  }
-}
-
-extension String {
-  fileprivate var isBlank: Bool { allSatisfy(\.isWhitespace) }
-
-  /// With one space for each run of spaces and line breaks, and none at the ends.
-  fileprivate var withSingleSpaces: String {
-    split(whereSeparator: \.isWhitespace).joined(separator: " ")
   }
 }

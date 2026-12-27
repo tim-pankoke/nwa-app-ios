@@ -26,17 +26,19 @@ public final class NewsModel {
 
   @ObservationIgnored private let seams: Seams
   @ObservationIgnored private let kept: KeptNews
+  @ObservationIgnored private let pictures: NewsPictures
   @ObservationIgnored private var list: NewsList?
   /// When the club's website last answered, be it without a list. A load without an
   /// answer does not count, so that the tab tries again as soon as it opens the
   /// next time.
   @ObservationIgnored private var lastAnswer: Date?
-  @ObservationIgnored private var load: Task<Void, Never>?
+  @ObservationIgnored private let load = SingleLoad()
 
   /// Starts with the list that is kept.
   public init(launch: Launch) {
     seams = launch.seams
     kept = KeptNews(in: launch.seams.storage)
+    pictures = NewsPictures(network: launch.seams.network, kept: kept)
     list = kept.listAtLaunch
     lastAnswer = list?.loadedAt
     if let list { content = .items(list) }
@@ -52,30 +54,21 @@ public final class NewsModel {
     await refresh()
   }
 
-  /// Loads the list at once, as a pull does, or waits for the load under way. It
-  /// goes on where the task that asked for it is cancelled.
+  /// Loads the list at once, as a pull does, or waits for the load under way.
   public func refresh() async {
-    if load == nil {
-      load = Task {
-        await loadList()
-        load = nil
-      }
-    }
-    await load?.value
+    await load.run { await self.loadList() }
   }
 
-  /// The picture of the News item, from the ones that are kept or else from the
-  /// club's website. It is none where the item has none or it does not load.
+  /// The article of the News item, to open it.
+  public func article(of item: NewsItem) -> ArticleModel {
+    ArticleModel(of: item, pictures: pictures)
+  }
+
+  /// The picture of the News item, small as in the list. It is none where the item
+  /// has none or it does not load.
   public func picture(of item: NewsItem) async -> CGImage? {
     guard let address = item.picture else { return nil }
-    if let data = await kept.picture(at: address), let picture = await Self.picture(from: data) {
-      return picture
-    }
-    guard let data = try? await seams.network.data(from: address),
-      let picture = await Self.picture(from: data)
-    else { return nil }
-    await kept.keep(data, from: address)
-    return picture
+    return await pictures.picture(at: address, longestSide: 600)
   }
 
   private func loadList() async {
@@ -97,10 +90,6 @@ public final class NewsModel {
 
   @concurrent private static func items(in page: Data) async throws -> [NewsItem] {
     try NewsPage.items(in: page)
-  }
-
-  @concurrent private static func picture(from data: Data) async -> CGImage? {
-    PictureReader.picture(from: data, longestSide: 600)
   }
 
   private static let failure = "Neue Nachrichten lassen sich gerade nicht laden."

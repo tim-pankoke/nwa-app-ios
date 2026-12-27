@@ -1,7 +1,7 @@
 import Foundation
 
-/// One article of the club's news, as the club's list of them has it.
-public struct NewsItem: Codable, Equatable, Identifiable, Sendable {
+/// One entry of the club's news, as the club's list of them has it.
+public struct NewsItem: Codable, Hashable, Identifiable, Sendable {
   /// The number of its article on the club's website.
   public let id: Int
   public let title: String

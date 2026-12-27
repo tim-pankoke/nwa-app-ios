@@ -1,6 +1,14 @@
 import Foundation
 
 extension Date {
+  /// The moment that a day begins in Berlin, by its numbers as in "24.12.2026", or
+  /// none where there is no such day.
+  static func berlin(day: Substring, month: Substring, year: Substring) -> Date? {
+    let date = DateComponents(
+      calendar: .berlin, year: Int(year), month: Int(month), day: Int(day))
+    return date.isValidDate ? date.date : nil
+  }
+
   /// The day in Berlin, such as "24. Dezember 2026".
   var germanDay: String { formatted(.german(time: .omitted)) }
 
