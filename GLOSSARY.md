@@ -19,11 +19,11 @@ The one point on the map that stands for a **Water**: its pin is there, and dire
 _Avoid_: Location, which is where the User is; position
 
 **Stretch** (Strecke):
-A part of a Water with **Rules** of its own, between two points of a river, or a marked part of a lake's shore. Where a Water has one, the rest of it is a Stretch too, or several, so that they make up the whole Water. A river that runs through a lake with a number of its own has a Stretch above the lake and one below it, also without such Rules. Any other Water without such parts is one Stretch, which the **Rule book** holds only where its **Banks** differ or an end of it is approximate. An end of a Stretch that the sources leave open is approximate, and the signs at the Water count there.
+A part of a Water with **Rules** of its own, between two points of a river, or a marked part of a lake's shore. Where a Water has one, the rest of it is a Stretch too, or several, so that they make up the whole Water. A river that runs through a lake with a number of its own has a Stretch above the lake and one below it, also without such Rules. A part of a river that the **Permit** doesn't cover is in no Stretch, and where it covers one **Bank** alone, the Stretch has only that one. Any other Water without such parts is one Stretch, which the **Rule book** holds only where its **Banks** differ or an end of it is approximate. An end of a Stretch that the sources leave open is approximate, and the signs at the Water count there.
 _Avoid_: Track, section, segment
 
 **Line** (Linie):
-The course of a river as the **Document** holds it: points taken from OpenStreetMap, in the order downstream, so that left and right follow from them. A **Water** may have several, such as one more for a pond beside the river, which is drawn by hand through the pond's outline there and has no left or right. Each of its **Stretches** lies on one of them, between two points. The map draws it zoomed in, one line for each **Part**, in the colour of the Part's **Status**.
+The course of a river as the **Document** holds it: points taken from OpenStreetMap, in the order downstream, so that left and right follow from them. A **Water** may have several, such as one more for a side arm, or for a pond beside the river, which has no left or right. A pond, and a side arm without a course there, has one drawn by hand through its outline. Each of its **Stretches** lies on one of them, between two points. The map draws it zoomed in, one line for each **Part**, in the colour of the Part's **Status**.
 _Avoid_: Track, path, route, which is the way that directions lead to a Water
 
 **Bank** (Ufer):

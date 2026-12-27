@@ -61,8 +61,9 @@ struct ShippedRuleBookTests {
   }
 
   /// Directions lead to the Place. These are the Waters with a Line that have a
-  /// Stretch closed all year; in July, no other closure holds at them by day.
-  @Test(arguments: [125, 151, 152])
+  /// Stretch closed all year; in July, no other closure holds at them by day. At the
+  /// Düte 115 it lies where the left Bank alone is closed.
+  @Test(arguments: [115, 118, 125, 143, 148, 151, 152, 171, 172])
   func aPlaceDoesNotLieAtAStretchClosedAllYear(number: Int) throws {
     let river = FlatLine(try #require(try lines(of: number).first).points)
     let place = river.position(of: FlatLine.point(try water(number).place))
@@ -74,7 +75,9 @@ struct ShippedRuleBookTests {
     }
 
     #expect(!there.isEmpty)
-    #expect(there.allSatisfy { $0.report.status == .open })
+    for stretch in Dictionary(grouping: there, by: \.stretch.name) {
+      #expect(stretch.value.contains { $0.report.status != .closed }, "\(stretch.key)")
+    }
   }
 
   // MARK: The Rules of single Waters
@@ -260,9 +263,9 @@ struct ShippedRuleBookTests {
     return try #require(document.ruleBooks.first { $0.season == 2027 })
   }
 
-  private func waters() throws -> [Water] { try ruleBook().waters }
+  func waters() throws -> [Water] { try ruleBook().waters }
 
-  private func report(on number: Int, at moment: String) throws -> StatusReport {
+  func report(on number: Int, at moment: String) throws -> StatusReport {
     try #require(try water(number, at: moment).statusReport)
   }
 
@@ -274,8 +277,35 @@ struct ShippedRuleBookTests {
     try #require(waters().first { $0.number == number })
   }
 
+  /// The names of the Parts that are closed at the moment, each with its Bank where
+  /// it is one.
+  func closedParts(of number: Int, at moment: String) throws -> [String] {
+    try water(number, at: moment).partReports.filter { $0.report.status == .closed }
+      .map { part in part.stretch.name + (part.bank.map { ", \($0)" } ?? "") }
+  }
+
+  /// The Rules of a Water on rods and bait that hold for a part of the year, and at
+  /// the moment, as its sheet says.
+  func limitsOfAPeriod(at number: Int, holdingAt moment: String) throws -> [String] {
+    let ofAPeriod = try #require(try water(number).rules)
+      .filter { $0.kind == .rodsAndBait && !$0.periods.isEmpty }.map(\.text)
+    let rules = try #require(WaterSheet(try water(number, at: moment)).rules?.rules)
+    return rules.filter { $0.holding != nil && ofAPeriod.contains($0.text) }.map(\.text)
+  }
+
+  /// Those of a Water, in the order of the document.
   func lines(of number: Int) throws -> [Line] {
     try RuleBookDocument(data: RuleBookDocument.shippedData()).lines
       .filter { $0.water == number }
+  }
+
+  /// How long a Stretch is along its Line, in metres.
+  func length(of stretch: Stretch, of number: Int) throws -> Double {
+    let ends = try #require(stretch.ends)
+    let line = try #require(
+      try lines(of: number).first { $0.points.contains(ends.from) && $0.points.contains(ends.to) })
+    let from = try #require(line.points.firstIndex(of: ends.from))
+    let to = try #require(line.points.lastIndex(of: ends.to))
+    return FlatLine(Array(line.points[from...to])).length
   }
 }
