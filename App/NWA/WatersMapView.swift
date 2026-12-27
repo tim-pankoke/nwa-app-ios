@@ -2,7 +2,8 @@ import MapKit
 import NWACore
 import SwiftUI
 
-/// The map with a pin for each Water. A tap on one opens the Water's sheet.
+/// The map with a pin for each Water and, zoomed in, the lines of the rivers. A
+/// tap on one opens the Water's sheet.
 struct WatersMapView: View {
   let model: MapModel
 
@@ -12,22 +13,20 @@ struct WatersMapView: View {
   @Environment(\.scenePhase) private var scenePhase
 
   var body: some View {
-    Map(initialPosition: .region(MKCoordinateRegion(model.start)), selection: openNumber) {
-      ForEach(model.pins) { pin in
-        Annotation(pin.name, coordinate: CLLocationCoordinate2D(pin.place), anchor: .center) {
-          // Larger pins would only cover one another; the sheet has the text.
-          WaterPinView(look: pin.look, hasOnSiteRule: pin.hasOnSiteRule)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .accessibilityElement()
-            .accessibilityLabel(pin.accessibilityLabel)
-            .accessibilityAddTraits(.isButton)
-            // Opens this very Water, also where another pin covers it.
-            .accessibilityAction { model.open(pin.number) }
+    MapReader { proxy in
+      map
+        .onMapCameraChange(frequency: .continuous) {
+          if let scale = proxy.metresPerPoint { model.zoom(toMetresPerPoint: scale) }
         }
-        .tag(pin.number)
-      }
+        // The map has no selection of its own: it would know the pins alone, and
+        // close the Water again that a tap on a line has opened.
+        .onTapGesture { point in
+          if let place = proxy.place(at: point) { model.tap(at: place) }
+        }
     }
-    .mapStyle(.standard(emphasis: .muted, pointsOfInterest: .excludingAll))
+    .overlay(alignment: .bottomTrailing) {
+      if let credit = model.creditOfLines { MapCreditView(credit: credit) }
+    }
     .safeAreaInset(edge: .top) {
       if let notice = model.notice {
         MapNoticeView(notice: notice, page: $page)
@@ -52,12 +51,23 @@ struct WatersMapView: View {
     }
   }
 
-  private var openNumber: Binding<Int?> {
-    Binding {
-      model.openSheet?.number
-    } set: { number in
-      if let number { model.open(number) } else { model.close() }
+  private var map: some View {
+    Map(initialPosition: .region(MKCoordinateRegion(model.start))) {
+      ForEach(model.lines) { RiverLineContent(line: $0) }
+      ForEach(model.pins) { pin in
+        Annotation(pin.name, coordinate: CLLocationCoordinate2D(pin.place), anchor: .center) {
+          // Larger pins would only cover one another; the sheet has the text.
+          WaterPinView(look: pin.look, hasOnSiteRule: pin.hasOnSiteRule)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .accessibilityElement()
+            .accessibilityLabel(pin.accessibilityLabel)
+            .accessibilityAddTraits(.isButton)
+            // Opens this very Water, also where another pin covers it.
+            .accessibilityAction { model.open(pin.number) }
+        }
+      }
     }
+    .mapStyle(.standard(emphasis: .muted, pointsOfInterest: .excludingAll))
   }
 
   private var isOpen: Binding<Bool> {
@@ -66,6 +76,22 @@ struct WatersMapView: View {
     } set: { isOpen in
       if !isOpen { model.close() }
     }
+  }
+}
+
+extension MapProxy {
+  /// How many metres of the map a point of the screen shows, measured over 200
+  /// points in its upper half, which no sheet or bar covers.
+  fileprivate var metresPerPoint: Double? {
+    let (left, right) = (CGPoint(x: 100, y: 300), CGPoint(x: 300, y: 300))
+    guard let west = convert(left, from: .local), let east = convert(right, from: .local)
+    else { return nil }
+    return MKMapPoint(west).distance(to: MKMapPoint(east)) / (right.x - left.x)
+  }
+
+  fileprivate func place(at point: CGPoint) -> Place? {
+    convert(point, from: .local)
+      .flatMap { Place(latitude: $0.latitude, longitude: $0.longitude) }
   }
 }
 
