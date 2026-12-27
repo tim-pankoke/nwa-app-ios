@@ -16,6 +16,9 @@ SCREENSHOTS ?= artifacts/e2e
 # ONLY=<target>/<class>[/<method>] runs only those UI tests; several are
 # separated by spaces.
 ONLY ?=
+# PAGES='<page> ...' renews the fingerprints of only those pages of the club,
+# such as still/505 or normen (club-pages.sh).
+PAGES ?=
 # How many simulators make e2e runs the UI tests on at once: xcodebuild clones
 # $(DEVICE) that many times and gives each clone a share of the test classes.
 # WORKERS=1, and every run with ONLY, tests on $(DEVICE) itself.
@@ -32,7 +35,7 @@ PARALLEL := $(if $(CLONES),-parallel-testing-enabled YES -parallel-testing-worke
 
 XCODEBUILD := xcodebuild -quiet -project $(PROJECT) -scheme $(SCHEME) -derivedDataPath $(DERIVED_DATA)
 
-.PHONY: build check check-app check-core check-format check-scripts check-xcode deps e2e fmt run
+.PHONY: build check check-app check-core check-format check-scripts check-xcode deps e2e fingerprints fmt run
 
 ## check: the format lint, the package's unit tests, the app's build with warnings as errors, and the *_test.sh in .github/scripts/
 check: check-format check-core check-app check-scripts
@@ -107,3 +110,7 @@ e2e: deps check-xcode
 ## fmt: format every Swift file
 fmt: deps
 	swift format format --in-place --recursive --parallel App Core
+
+## fingerprints: record the club's pages as they are now, all or those in PAGES
+fingerprints: deps
+	bash .github/scripts/club-pages.sh renew $(PAGES)

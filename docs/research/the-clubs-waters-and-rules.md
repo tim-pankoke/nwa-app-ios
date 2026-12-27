@@ -10,6 +10,14 @@ Read on 2026-12-27 from nwaev.de: the three lists of waters, all 60 water pages,
 - About a third of the pages list no restriction. The general rules hold there all the same.
 - The 7 canal pages are empty. The permit for the canals comes from the Anglerverband Niedersachsen (AVN), with its own rules at av-nds.de.
 - Water 736 (the small Dalumer Teich) is listed, and closed all year.
+- There is a 61st water, 785 (Hafenbecken Osnabrück), with restrictions of its own on its page: closed parts, a limit of 15 anglers in the harbour area, and parking. None of the three lists links to it; only the menu beside the pages of the other still waters does. An order of the board of 14 June 2026 is about it too. The weekly check of the club's pages watches it, though spec 0001 counts 60 Waters without it.
+
+## How the pages answer
+
+- Each page has its own part between the comments `<!--Anfang LinkeSpalte-->` and `<!--Ende LinkeSpalte-->`, and a part beside it between the same marks for `RechteSpalte`: a menu of the waters beside a water, and the list of all orders beside the newest one. The ticker, the news and the events are on the home page.
+- The lists of the still waters and the rivers are maps. The names of the waters are only in the titles of the map's links.
+- The site answers with status 200 for pages it doesn't have: with an empty page, without number and name in its heading, for an unknown water, and with the home page for an unknown section.
+- All 66 pages, one after another with a second between them, load in about 85 seconds.
 
 ## Where a rule comes from
 

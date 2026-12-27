@@ -1,0 +1,40 @@
+name: The club's pages
+
+# Once a week, compares the club's pages on which the Rules rest with their last
+# known fingerprints (.github/club-pages.tsv), and names those that differ in an
+# issue. It changes no Rule. A site that can't be read is a failed run.
+on:
+  schedule:
+    # Mondays, in UTC. Not on the full hour, when GitHub is at its busiest and
+    # may drop a run.
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+# Two runs at once would each open an issue.
+concurrency:
+  group: club-pages
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  compare:
+    name: Compare the club's pages
+    runs-on: ubuntu-latest
+    # A run takes about a minute and a half.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github
+          persist-credentials: false
+
+      - name: Compare the pages with their fingerprints
+        run: bash .github/scripts/club-pages.sh compare >"$RUNNER_TEMP/differences.tsv"
+
+      - name: Open an issue, or update the open one
+        run: bash .github/scripts/report-club-pages.sh "$RUNNER_TEMP/differences.tsv"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}

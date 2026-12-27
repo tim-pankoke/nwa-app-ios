@@ -31,7 +31,14 @@ Due whenever the User runs the app on their iPhone. Agents never run the app on 
 
 3. **The build**: open `App/NWA.xcodeproj` in Xcode, signed in with the team's Apple ID. Choose the iPhone as the run destination, and run (⌘R).
 
-## 4. Releasing: not set up yet
+## 4. The weekly check of the club's pages
+
+Every Monday, the workflow `.github/workflows/club-pages.yml` compares the club's pages with their last known fingerprints, and opens an issue labelled `needs-triage` where one differs. It needs no setup. Two cases need the User:
+
+- **It no longer runs.** GitHub switches a scheduled workflow off in a public repo after 60 days without activity in it. To switch it on again, open Actions → The club's pages on GitHub and choose "Enable workflow", or run `gh workflow enable club-pages.yml`. Then run it once by hand, with "Run workflow" on the same page or `gh workflow run club-pages.yml`, for the weeks it missed.
+- **A run failed.** The club's site could not be reached, or answered with something else than its pages. The run's log names the page. Nothing was compared, so run it again by hand once the site is back. If it is back in a new form, the scripts need a change.
+
+## 5. Releasing: not set up yet
 
 A release will be a tag on `main` that the User pushes (ADR 0001). Everything behind it is open and gets a grilling session of its own, once there is an app to ship:
 
