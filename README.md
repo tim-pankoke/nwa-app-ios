@@ -2,7 +2,7 @@
 
 An unofficial iPhone app, in German, for members of the angling club [NWA](https://www.nwaev.de): the club's 60 waters on a map.
 
-A tap on a water opens its number and name, directions in Apple Maps, and the club's own page. For the canals, where the regional association AVN makes the rules, the app says so and links to them. It is at its start: what is allowed at each water, and the club's news, come next, as [its first spec](docs/specs/0001-waters-map-and-news.md) describes. Until then, and wherever the app differs from it, the club's permit counts.
+Each water has a pin in the colour of what is allowed there right now: closed, limited or open. A tap on it says why and until when, and lists the rules of the year, with directions in Apple Maps and the club's own page. For the canals, where the regional association AVN makes the rules, the app says so and links to them. It is at its start: only the first waters have their rules, and the pins of the others are grey. Theirs and the club's news come next, as [its first spec](docs/specs/0001-waters-map-and-news.md) describes. Until then, and wherever the app differs from it, the club's permit counts.
 
 ## Development
 
@@ -15,7 +15,7 @@ You need Xcode in the version `.xcode-version` names, and `jq`.
 | `make run`   | builds the app and launches it on the simulator                                            |
 | `make fmt`   | formats the Swift code                                                                     |
 
-The app's logic is the Swift package in `Core/`; `App/` holds the Xcode project with the SwiftUI app and its UI tests. The waters are in one document, `Core/Sources/NWACore/Resources/rule-book.v1.json`, which `make check` validates. Open `App/NWA.xcodeproj` in Xcode. `docs/setup.md` has the steps to run the app on an iPhone.
+The app's logic is the Swift package in `Core/`; `App/` holds the Xcode project with the SwiftUI app and its UI tests. The waters and their rules are in one document, `Core/Sources/NWACore/Resources/rule-book.v1.json`, which `make check` validates. Open `App/NWA.xcodeproj` in Xcode. `docs/setup.md` has the steps to run the app on an iPhone.
 
 ## How the repo is worked on
 

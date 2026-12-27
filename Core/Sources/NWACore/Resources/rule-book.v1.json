@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": 1,
+  "version": 2,
   "ruleBooks": [
     {
       "season": 2027,
@@ -69,7 +69,36 @@
             "latitude": 52.36781,
             "longitude": 7.69397
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=112&gewaess=fliess"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=112&gewaess=fliess",
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "periods": [
+                {
+                  "from": "02-15",
+                  "to": "03-15"
+                }
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=112&gewaess=fliess"
+            },
+            {
+              "text": "Einzelne Strecken sind gesperrt, und stellenweise ist das Angeln nur an einem Ufer erlaubt.",
+              "kind": "ban",
+              "onSite": true,
+              "source": "https://www.nwaev.de/06gewaesser/112/112_skizze.pdf"
+            },
+            {
+              "text": "Zum Parkplatz Alkemeier nur über die Maiwiese fahren.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=112&gewaess=fliess"
+            },
+            {
+              "text": "Die Felder am Fluss nicht betreten. Am Ufer selbst darf man gehen.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/06gewaesser/112/112_skizze.pdf"
+            }
+          ]
         },
         {
           "number": 115,
@@ -179,7 +208,23 @@
             "latitude": 52.44474,
             "longitude": 8.01489
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=145&gewaess=fliess"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=145&gewaess=fliess",
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "periods": [
+                {
+                  "from": "11-01",
+                  "to": "12-31"
+                }
+              ],
+              "weekdays": [
+                "tuesday"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=145&gewaess=fliess"
+            }
+          ]
         },
         {
           "number": 148,
@@ -564,7 +609,19 @@
             "latitude": 52.55903,
             "longitude": 7.73233
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=736&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=736&gewaess=still",
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=736&gewaess=still"
+            },
+            {
+              "text": "Auch am Biotop neben den Teichen ist das Angeln verboten.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=736&gewaess=still"
+            }
+          ]
         },
         {
           "number": 740,

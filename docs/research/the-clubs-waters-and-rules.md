@@ -39,7 +39,7 @@ The tables of closed seasons, sizes and catch limits are scanned pictures in the
 | A weekday | Hase 145 and 148: no fishing on Tuesdays in November and December |
 | Night, from sunset to sunrise | Riesenfoot (506), Lordsee (540): never at night; Alfsee: depends on section and month |
 | One bank of the river | Hunte 152: the east bank from 1 July to 31 October, the west bank in three sections with three periods; Nette 171: the left bank between two points closed from 15 October to 1 June; Hase 142: one bank closed from October to December |
-| A closed section | Hunte: around the weir "An der Oelmühle"; Hase 143: along the railway |
+| A closed section | Hunte: around the weir "An der Oelmühle"; Hase 143: along the railway; Recker Aa 112: several, which only its sketch and the signs show, with fishing from the north bank alone at one place |
 | Numbered sections | Alfsee: sections 1 to 6 |
 | A part of a lake for part of the year | Kronensee: the bathing bay from 15 May to 15 September; Linner See: boats in its right-hand part |
 | Gear, bait, tents, boats, parking | many still waters |
