@@ -230,7 +230,7 @@ struct ShippedRuleBookTests {
     }
   }
 
-  private func ruleBook() throws -> RuleBook {
+  func ruleBook() throws -> RuleBook {
     let document = try RuleBookDocument(data: RuleBookDocument.shippedData())
     return try #require(document.ruleBooks.first { $0.season == 2027 })
   }
@@ -241,11 +241,11 @@ struct ShippedRuleBookTests {
     try #require(try water(number, at: moment).statusReport)
   }
 
-  private func water(_ number: Int, at moment: String) throws -> WaterAtMoment {
+  func water(_ number: Int, at moment: String) throws -> WaterAtMoment {
     try #require(try ruleBook().water(number, at: Date(moment, strategy: .iso8601)))
   }
 
-  private func water(_ number: Int) throws -> Water {
+  func water(_ number: Int) throws -> Water {
     try #require(waters().first { $0.number == number })
   }
 }

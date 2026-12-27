@@ -53,16 +53,36 @@ The last kind cannot be computed from a date. The exact ends of closed sections 
 
 - News of 14 December 2026: the board decided extensive changes for 2027, to be explained by the end of the year, the Hunte first.
 - The page of the Hunte 152 already shows the new rules. The permit PDF of December 2025 still has the old ones, such as closed until 15 May and no treble hooks until 30 June. So the club's own sources contradict each other today.
-- They also differ in detail: the text of 151 closes the river up to the weir, the sketch up to 150 m below it.
+- They also differ in detail: the text of 151 closes the river up to the weir, the sketch up to 150 m below it. So does the PDF of December 2025. The page of 152 closes the weir without a length.
+- The new order of 152 names no closure between the weir and the Hunteteich. The PDF of December 2025 closes the whole of 152 from 1 January to 15 May, that part too.
+- The page of 152 allows driving on the accesses C1 and C2 only from 1 July to 31 October. The [board's order of 13 May 2023](https://www.nwaev.de/index.php?section=weisu&id=78) allows fishing, and walking or driving on the accesses, in the Boringhauser Wiesen from 1 July only.
 
 ## The geography
 
 - OpenStreetMap has every river, brook and canal of the list as a line, checked by name through the Overpass API. Its data may be used under the ODbL, with the credit "© OpenStreetMap contributors".
 - It has no left and right bank of these rivers as lines of their own. A line beside the river can be drawn from the river's line and its direction.
 - Where a stretch begins and ends is in the club's text and sketches, by bridges, streets and distances. It has to be placed by hand, once per stretch.
+- How the Hunte's stretches were placed is below.
 - The old app has a point for each water, and lines only for 6 canal stretches.
 - Compared with OpenStreetMap on 2026-12-27, all but 4 of these points lie on their water. 149 lies in the Hase beside the pond, 180 below the end of its 650 m, 303 and 304 beside the canal. The club's page of 560 links to the point of 506.
 - Two waters cross the state border: 144 begins in North Rhine-Westphalia and ends in Lower Saxony, where its point is, and 301, whose point is in North Rhine-Westphalia, continues into Lower Saxony.
+
+### The ends of the stretches
+
+Placed by hand on the river's line from OpenStreetMap (Overpass API, 2026-12-27: the ways `waterway=river` with the name Hunte), by the text and the sketch of each water's page. The distances are measured along that line.
+
+| Water | End | Place | From |
+| --- | --- | --- | --- |
+| 151 | Bridge of the Osnabrücker Straße, Bohmte | 52.35780, 8.30188 | text |
+| 151 | 220 m above the Hauptstraße, Hunteburg | 52.43657, 8.28301 | text, measured from its bridge |
+| 151, 152 | Bridge "An der Oelmühle", Hunteburg | 52.43946, 8.28296 | text |
+| 152 | 150 m below "An der Oelmühle" | 52.44079, 8.28322 | sketch of 151 and PDF |
+| 152 | Beside the Hunteteich, 210 m above the mouth of the Bornbach | 52.46194, 8.29497 | sketch, where the lines of the banks begin |
+| 152 | 540 m below the Rüschendorfer Straße, which is the bridge at the Schäferhof | 52.47693, 8.30574 | text; the sketch has it about 65 m earlier |
+| 152 | 120 m above the Randkanal | 52.49055, 8.30631 | text and sketch |
+| 152 | The mouth in the Dümmer, 350 m below the Randkanal | 52.49350, 8.31102 | sketch; OpenStreetMap's river goes on for about 550 m |
+
+The Hunteteich is the pond west of the river, OpenStreetMap's way 129448986. Its line is drawn by hand through the pond, from its western to its north-eastern corner. The page gives the ends at the Rüschendorfer Straße and the Randkanal as "about", so they are approximate in the Rule book, as is the mouth.
 
 ## The news
 
