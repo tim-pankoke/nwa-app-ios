@@ -1,7 +1,8 @@
 import Foundation
 
-/// The numbers of the club's 60 Waters, as its website lists them: 30 still
-/// waters, 23 rivers and 7 Canal Waters.
+/// The numbers of the club's 60 Waters, as the three lists on its website have
+/// them: 30 still waters, 23 rivers and 7 Canal Waters. 785, which has a page
+/// there, is on none of them (docs/research/the-clubs-waters-and-rules.md).
 public enum ClubsList {
   /// Each number with the kind of its Water.
   public static let numbers: [Int: WaterKind] = Dictionary(

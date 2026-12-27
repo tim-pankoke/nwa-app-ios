@@ -5,6 +5,7 @@ Read on 2026-12-27 from nwaev.de: the three lists of waters, all 60 water pages,
 ## The waters
 
 - 60 waters, each with a number: 30 still waters, 23 river stretches, 7 canal stretches. The old Expo app (`tim-pankoke/nwa-app`, `data/waters.json`, last changed in August 2023) lists the same 60 numbers.
+- The site has a page for a 61st water that none of the three lists has: 785, "Hafenbecken Osnabrück", under the still waters (`section=gew_einz&nr=785&gewaess=still`), with where it lies, its permitted stretches and its restrictions. The menu beside the pages of the still waters links to it, and the old app does not have it. The app follows the lists and leaves it out, until the User decides whether it belongs to the Rule book.
 - A river is split into several numbered waters: the Hase is 142, 143, 144, 145 and 148, the Hunte 151 and 152, the Düte 115 (Lower Saxony) and 118 (North Rhine-Westphalia).
 - A water page has: number and name, where it lies, whether guest cards cover it, the club group that looks after it, an address for navigation, a link to Google Maps (on all but the canals), the restrictions as free text, and mostly a map sketch, a depth map or a portrait as a picture or PDF.
 - About a third of the pages list no restriction. The general rules hold there all the same.
