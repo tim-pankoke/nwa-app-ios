@@ -6,16 +6,13 @@ import Testing
 
 extension ShippedRuleBookTests {
   @Test func theRulesOfEveryStillWaterAreEntered() throws {
-    let stillWaters = try ruleBook().waters.filter { $0.kind == .still }
-
-    #expect(stillWaters.count == 30)
-    #expect(stillWaters.filter { $0.rules == nil }.map(\.number) == [])
+    #expect(try stillWaters().filter { $0.rules == nil }.map(\.number) == [])
   }
 
   /// Neither the page of these nor the Permit names a Rule. The Permit marks 149, whose
   /// page names none either, with the sign of a key.
   @Test func sixStillWatersHaveNoRulesOfTheirOwn() throws {
-    let withoutRules = try ruleBook().waters.filter { $0.kind == .still && $0.rules == [] }
+    let withoutRules = try stillWaters().filter { $0.rules == [] }
 
     #expect(withoutRules.map(\.number) == [520, 530, 730, 731, 745, 780])
     for water in withoutRules {
@@ -259,13 +256,10 @@ extension ShippedRuleBookTests {
     arguments: [
       (505, "Keine Köder- und Futterboote."), (720, "Keine Köder- und Futterboote."),
       (725, "Keine Köder- und Futterboote, auch keine anderen Modellboote."),
-      (550, "Köder- und Futterboote sind erlaubt."), (560, "Köder- und Futterboote sind erlaubt."),
-      (710, "Köder- und Futterboote sind erlaubt."), (711, "Köder- und Futterboote sind erlaubt."),
-      (727, "Köder- und Futterboote sind erlaubt."),
-      (721, "Köder- und Futterboote sind erlaubt."), (740, "Köder- und Futterboote sind erlaubt."),
-      (748, "Köder- und Futterboote sind erlaubt."), (755, "Köder- und Futterboote sind erlaubt."),
-      (765, "Köder- und Futterboote sind erlaubt."), (770, "Köder- und Futterboote sind erlaubt."),
-    ])
+    ]
+      + [550, 560, 710, 711, 721, 727, 740, 748, 755, 765, 770].map {
+        ($0, baitBoatsAreAllowed.start)
+      })
   func baitBoats(number: Int, text: String) throws {
     let rules = try #require(try water(number).rules).filter { $0.text.contains(text) }
 
@@ -412,7 +406,7 @@ extension ShippedRuleBookTests {
   private static let needsAKey: (RuleKind, String) = (
     .access, "Für den Zugang wird ein Schlüssel gebraucht."
   )
-  private static let baitBoatsAreAllowed: (RuleKind, String) = (
+  private static let baitBoatsAreAllowed: (kind: RuleKind, start: String) = (
     .boats, "Köder- und Futterboote sind erlaubt."
   )
   private static let parkOnTheLakesGrounds: (RuleKind, String) = (
@@ -444,13 +438,13 @@ extension ShippedRuleBookTests {
   // MARK: Where the sources disagree
 
   @Test(
-      (560, "Angeln verboten.", ["2008", "100 m", "Landspitze", "neueren Skizze", "strengeren"]),
     "a Rule on which the sources disagree says which one it follows",
     arguments: [
       (
         540, "Angeln verboten.",
         ["Sonnenuntergang als Anfang und als Ende", "Erlaubnisschein vom Dezember 2025"]
       ),
+      (560, "Angeln verboten.", ["2008", "100 m", "Landspitze", "neueren Skizze", "strengeren"]),
       (720, "Keine Köder- und Futterboote.", ["Erlaubnisschein vom Dezember 2025", "strengeren"]),
       (720, "Zufahrt nur", ["Skizze", "Eckholtweg", "strengeren"]),
       (721, "Zufahrt nur", ["Skizze", "Eckholtweg", "strengeren", "2. Dezember 2026"]),
@@ -484,6 +478,12 @@ extension ShippedRuleBookTests {
     ])
   func aLakeSaysWhichOfItsSourcesItFollows(
     number: Int, start: String, words: [String]
+  ) throws {
+    let note = try #require(try water(number).rules?.first { $0.text.hasPrefix(start) }?.note)
+
+    for word in words { #expect(note.contains(word), "\(word)") }
+  }
+
   /// The sources disagree on lures only while the Predator Rule holds, which has the note.
   @Test func atTheReckerTeichTheRuleOnLuresLeavesTheirDatesToThePredatorRule() throws {
     let rules = try #require(try water(760).rules).filter { $0.text.contains("Kunstköder") }
@@ -491,12 +491,6 @@ extension ShippedRuleBookTests {
     #expect(rules.count == 1)
     #expect(rules.first?.text.contains("schonzeit") == false)
     #expect(rules.first?.note == nil)
-  }
-
-  ) throws {
-    let note = try #require(try water(number).rules?.first { $0.text.hasPrefix(start) }?.note)
-
-    for word in words { #expect(note.contains(word), "\(word)") }
   }
 
   private static let olderLeaflet = [
@@ -508,10 +502,10 @@ extension ShippedRuleBookTests {
   @MainActor @Test func thePinsOfTheLakesWhereSignsDecideTooCarryASign() throws {
     let noon = try Date("2027-06-15T12:00:00+02:00", strategy: .iso8601)
     let map = MapModel(launch: .invented(with: try RuleBookDocument.shippedData(), now: { noon }))
-    let stillWaters = try ruleBook().waters.filter { $0.kind == .still }.map(\.number)
-    let pins = map.pins.filter { stillWaters.contains($0.number) }
+    let numbers = try stillWaters().map(\.number)
+    let pins = map.pins.filter { numbers.contains($0.number) }
 
-    #expect(pins.count == 30)
+    #expect(pins.count == numbers.count)
     #expect(
       pins.filter(\.hasOnSiteRule).map(\.number) == [505, 560, 720, 721, 727, 740, 760, 770])
     #expect(

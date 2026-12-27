@@ -22,7 +22,7 @@ struct ShippedRuleBookTests {
     let waters = try waters()
 
     #expect(waters.count == 60)
-    #expect(waters.count { $0.kind == .still } == 30)
+    #expect(try stillWaters().count == 30)
     #expect(waters.count { $0.kind == .river } == 23)
     #expect(
       waters.filter { $0.kind == .canal }.map(\.number) == [300, 301, 302, 303, 304, 400, 401])
@@ -290,6 +290,8 @@ struct ShippedRuleBookTests {
   }
 
   private func waters() throws -> [Water] { try ruleBook().waters }
+
+  func stillWaters() throws -> [Water] { try waters().filter { $0.kind == .still } }
 
   private func report(on number: Int, at moment: String) throws -> StatusReport {
     try #require(try water(number, at: moment).statusReport)
