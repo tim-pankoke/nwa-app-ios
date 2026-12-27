@@ -34,13 +34,13 @@ public struct WaterPin: Equatable, Identifiable, Sendable {
 
   public var id: Int { number }
 
-  init(_ now: WaterAtMoment) {
-    let (water, status) = (now.water, now.status)
+  init(_ shown: WaterAtMoment) {
+    let (water, status) = (shown.water, shown.status)
     number = water.number
     name = water.name
     place = water.place
     look = Look(status)
-    hasOnSiteRule = now.hasOnSiteRule
+    hasOnSiteRule = shown.hasOnSiteRule
     accessibilityLabel = [
       "\(water.number) \(water.name)", water.kind.name, status?.name,
       hasOnSiteRule ? "Schilder beachten" : nil,

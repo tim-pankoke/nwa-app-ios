@@ -10,6 +10,7 @@ struct WatersMapView: View {
   /// The sheet that was open last, which still shows while it closes.
   @State private var lastOpenSheet: WaterSheet?
   @State private var page: WebPage?
+  @State private var isPickingDay = false
   @Environment(\.scenePhase) private var scenePhase
 
   var body: some View {
@@ -28,8 +29,16 @@ struct WatersMapView: View {
       if let credit = model.creditOfLines { MapCreditView(credit: credit) }
     }
     .safeAreaInset(edge: .top) {
-      if let notice = model.notice {
-        MapNoticeView(notice: notice, page: $page)
+      VStack(spacing: 8) {
+        if let day = model.shownDay {
+          ShownDayView(
+            day: day, pickDay: { isPickingDay = true }, returnToToday: model.returnToToday
+          )
+          .dayPicker(isPresented: isPickingDay(overTheSheet: false), for: model)
+        }
+        if let notice = model.notice {
+          MapNoticeView(notice: notice, page: $page)
+        }
       }
     }
     .webPage($page)
@@ -42,7 +51,10 @@ struct WatersMapView: View {
     // One sheet for whichever Water is open. With `sheet(item:)`, a tap on
     // another pin would bring a second one, which opens at full height.
     .sheet(isPresented: isOpen) {
-      if let sheet = model.openSheet ?? lastOpenSheet { WaterSheetView(sheet: sheet) }
+      if let sheet = model.openSheet ?? lastOpenSheet {
+        WaterSheetView(sheet: sheet, returnToToday: model.returnToToday)
+          .dayPicker(isPresented: isPickingDay(overTheSheet: true), for: model)
+      }
     }
     .onChange(of: model.openSheet) { before, now in lastOpenSheet = now ?? before }
     // Coming to the front starts it anew, and leaving it ends it.
@@ -68,6 +80,16 @@ struct WatersMapView: View {
       }
     }
     .mapStyle(.standard(emphasis: .muted, pointsOfInterest: .excludingAll))
+  }
+
+  /// Whether the User is picking a day, over the sheet of a Water or over the map
+  /// alone. While the sheet is open, the map can present nothing else.
+  private func isPickingDay(overTheSheet: Bool) -> Binding<Bool> {
+    Binding {
+      isPickingDay && (model.openSheet != nil) == overTheSheet
+    } set: {
+      isPickingDay = $0
+    }
   }
 
   private var isOpen: Binding<Bool> {

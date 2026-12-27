@@ -31,8 +31,9 @@ struct ListedStretchView: View {
   }
 }
 
-/// A Bank, or a Stretch as one: its Status with the reason and the next change,
-/// and the Rules that hold for this Bank alone.
+/// A Bank, or a Stretch as one: its Status with the reason, the bans in the nights
+/// beside a Picked day and the next change, and the Rules that hold for this Bank
+/// alone.
 private struct ListedPartView: View {
   let part: WaterSheet.ListedPart
 
@@ -51,6 +52,7 @@ private struct ListedPartView: View {
       if let bank = part.bank { Text(bank).bold() }
       Text(part.answer.title).bold()
       Text(part.answer.text)
+      NightBansView(nightBans: part.answer.nightBans)
       if let nextChange = part.answer.nextChange { Text(nextChange) }
     }
     .font(.subheadline)

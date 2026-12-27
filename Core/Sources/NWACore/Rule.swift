@@ -59,9 +59,10 @@ extension Rule {
     stretches.isEmpty || stretches.contains(stretch.name)
   }
 
-  /// Whether it holds at the Stretch, on that Bank of it where one is given.
+  /// Whether it holds at the Stretch on that Bank, or at all of it where none is
+  /// given.
   func holds(at stretch: Stretch, on bank: Bank?) -> Bool {
-    holds(at: stretch) && (banks.isEmpty || bank.map(banks.contains) ?? true)
+    holds(at: stretch) && (banks.isEmpty || bank.map(banks.contains) ?? false)
   }
 
   /// Whether its times say that it holds on the day, or in the night of it. An

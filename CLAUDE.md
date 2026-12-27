@@ -1,6 +1,6 @@
 # nwa-app-ios
 
-"NWA", an unofficial iPhone app, in German, for members of the angling club NWA (nwaev.de). It has two tabs: "Karte", a map with the club's 60 Waters, each in the colour of its Status, where a tap on one opens its sheet, with the Status and the Rules of the year, by Stretch and Bank where they differ, the fish that may be kept, directions and the club's page; and "News", the list of the club's News items, where a tap on one opens its Article. The first Waters have their Rules. Those of the others follow with the tickets of its first spec, `docs/specs/0001-waters-map-and-news.md`. An earlier Expo app, `tim-pankoke/nwa-app`, is a reference, not a specification.
+"NWA", an unofficial iPhone app, in German, for members of the angling club NWA (nwaev.de). It has two tabs. "Karte" is a map with the club's 60 Waters, each in the colour of its Status. A tap on one opens its sheet, with the Status and the Rules of the year, by Stretch and Bank where they differ, the fish that may be kept, directions and the club's page. The User can pick another day of a Season, which the map and an open Water then show until one tap returns to today. "News" is the list of the club's News items, where a tap on one opens its Article. The first Waters have their Rules. Those of the others follow with the tickets of its first spec, `docs/specs/0001-waters-map-and-news.md`. An earlier Expo app, `tim-pankoke/nwa-app`, is a reference, not a specification.
 
 The repo is public. Write code, docs, issues, PRs and commit messages for the public.
 
