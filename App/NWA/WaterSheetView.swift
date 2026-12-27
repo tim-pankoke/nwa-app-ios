@@ -4,6 +4,7 @@ import SwiftUI
 /// The sheet of a Water, over the map: first at half height.
 struct WaterSheetView: View {
   let sheet: WaterSheet
+  let returnToToday: () -> Void
 
   @State private var page: WebPage?
   @ScaledMetric private var iconWidth = 24
@@ -30,7 +31,11 @@ struct WaterSheetView: View {
       .labelReservedIconWidth(iconWidth)
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding()
-      .padding(.top)
+      // The Picked day above it has room of its own.
+      .padding(.top, sheet.pickedDay == nil ? nil : 0)
+    }
+    .safeAreaInset(edge: .top) {
+      if let day = sheet.pickedDay { PickedDayView(day: day, returnToToday: returnToToday) }
     }
     .id(sheet.number)
     .presentationDetents([.medium, .large])
@@ -58,18 +63,10 @@ struct WaterSheetView: View {
     }
   }
 
-  /// The Picked day where it is not for now, the Status with its reason, the bans in
-  /// the nights beside that day and the next change, and the notice on lures.
+  /// The Status with its reason, the bans in the nights beside a Picked day and the next
+  /// change, and the notice on lures.
   private var answer: some View {
     VStack(alignment: .leading, spacing: 8) {
-      if let pickedDay = sheet.pickedDay {
-        Label(pickedDay, systemImage: "calendar")
-          .font(.subheadline.bold())
-          .foregroundStyle(.white)
-          .padding(.horizontal, 12)
-          .padding(.vertical, 6)
-          .background(Color.pickedDay, in: .rect(cornerRadius: 16))
-      }
       HStack {
         WaterPinView(look: sheet.look).accessibilityHidden(true)
         Text(sheet.answer.title)

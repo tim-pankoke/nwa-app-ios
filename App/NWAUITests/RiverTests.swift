@@ -48,12 +48,16 @@ final class RiverTests: XCTestCase {
     try app.performAccessibilityAudit(for: .dynamicType)
     screenshot("20-another-day")
 
-    app.buttons["Zurück zu heute"].tap()
+    // At full height the sheet covers the map with its buttons, and has the return itself.
+    app.swipeUp()
+    XCTAssertFalse(app.buttons["Gewählter Tag: Dienstag, 12. Oktober 2027"].isHittable)
+    XCTAssertTrue(app.staticTexts["Dienstag, 12. Oktober 2027"].isHittable)
+    screenshot("21-another-day-at-full-height")
+    let returns = app.buttons.matching(NSPredicate(format: "label == 'Zurück zu heute'"))
+    try XCTUnwrap(returns.allElementsBoundByIndex.first(where: \.isHittable)).tap()
     XCTAssertTrue(whereItIsOpen.waitForExistence(timeout: 10))
-    XCTAssertTrue(app.buttons["Heute"].isHittable)
     XCTAssertFalse(app.staticTexts["Dienstag, 12. Oktober 2027"].exists)
 
-    app.swipeUp()
     let banks = [
       "Linkes Ufer (flussabwärts gesehen), Gesperrt", "Rechtes Ufer (flussabwärts gesehen), Frei",
     ]

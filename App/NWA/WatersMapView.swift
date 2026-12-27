@@ -53,7 +53,7 @@ struct WatersMapView: View {
     // another pin would bring a second one, which opens at full height.
     .sheet(isPresented: isOpen) {
       if let sheet = model.openSheet ?? lastOpenSheet {
-        WaterSheetView(sheet: sheet)
+        WaterSheetView(sheet: sheet, returnToToday: model.returnToToday)
           .dayPicker(isPresented: isPickingDay(overTheSheet: true), for: model)
       }
     }
