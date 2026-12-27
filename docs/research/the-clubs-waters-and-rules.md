@@ -84,7 +84,11 @@ The last kind cannot be computed from a date. The exact ends of closed sections 
 
 ### The ends of the stretches
 
-Those of the Hunte, placed by hand on the river's line from OpenStreetMap (Overpass API, 2026-12-27: the ways `waterway=river` with the name Hunte), by the text and the sketch of each water's page. The distances are measured along that line.
+In the column "From", text is the page of the water, PDF its entry in the [PDF of the rivers](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512fliessgewaesser.pdf) of December 2025, and sketch the one that its page links to.
+
+#### The Hunte
+
+Placed by hand on the river's line from OpenStreetMap (Overpass API, 2026-12-27: the ways `waterway=river` with the name Hunte), by the text and the sketch of each water's page. The distances are measured along that line.
 
 | Water | End | Place | From |
 | --- | --- | --- | --- |
@@ -99,33 +103,47 @@ Those of the Hunte, placed by hand on the river's line from OpenStreetMap (Overp
 
 The Hunteteich is the pond west of the river, OpenStreetMap's way 129448986. Its line is drawn by hand through that outline, from its western to its north-eastern corner. The page gives the ends at the Rüschendorfer Straße and the Randkanal as "about", so they are approximate in the Rule book, as are the one beside the Hunteteich and the mouth, which only the sketch shows.
 
-### The ends of the 11 streams
+#### The 11 streams
 
-Placed in the same way on 2026-12-27, by the page of each water, its entry in the PDF of the rivers of December 2025, its sketch and its portrait in the club's magazine, where it has them. The places are where OpenStreetMap's course crosses the bridge, street or boundary. Most of these waters have no rules of their own.
+Placed in the same way on 2026-12-27. The places are where OpenStreetMap's course crosses the bridge, street or boundary. Most of these waters have no rules of their own.
 
-| Water | Start | Place | End | Place |
-| --- | --- | --- | --- | --- |
-| 101 Deeper Aa | The boundary between Andervenne and Fürstenau, at Settrup | 52.51299, 7.61262 | The bridge of the Schapener Straße (K 316) in Freren, 100 m below the mouth of the Schaler Aa | 52.47206, 7.55807 |
-| 102 Große Aa | The same bridge | 52.47206, 7.55807 | The bridge at the streets Langer Wall and Kuhlort | 52.46007, 7.54491 |
-| 103 Schaler Aa | The boundary between Hopsten-Schale and Freren | 52.46436, 7.59159 | The mouth in the Deeper Aa | 52.47258, 7.55927 |
-| 104 Ahe | The boundary between Fürstenau-Settrup and Freren | 52.47583, 7.61042 | The mouth in the Deeper Aa at Gut Hange | 52.47911, 7.56661 |
-| 110 Bühner Bach | Approximate: the boundary of Ueffeln | 52.43526, 7.86596 | The mouth in the Hase | 52.39491, 7.96043 |
-| 112 Recker Aa | Approximate: the boundary between Mettingen and Recke, in the Wöstewiesen, 360 m above the Kowallstraße | 52.35584, 7.76033 | The boundary between Recke and Hopsten, south of the Hammermühle | 52.36221, 7.65180 |
-| 120 Elze | The bridge of the Dammer Straße (L 80) in Hunteburg | 52.44036, 8.27175 | The mouth in the Hunte | 52.45584, 8.28838 |
-| 125 Flöte | Approximate: the boundary between the districts of Osnabrück and Vechta | 52.44555, 8.10218 | The mouth in the Vördener Aue | 52.49943, 8.05646 |
-| 130 Großer Dieckfluss | The boundary between Preußisch Oldendorf and Stemwede, at the street Am Schierfeld by the L 557 | 52.35341, 8.49904 | Approximate: 430 m above the Varler Straße (L 769) | 52.43511, 8.52107 |
-| 131 Twiehauser Bach | The corner of the Lübbecker, the Gestringer and the Erfmeyer Straße, near the Rethlage | 52.35754, 8.52234 | The mouth in the Großer Dieckfluss | 52.43111, 8.51023 |
-| 180 Nonnenbach | 10 m below the bridge of the Wittenfelder Allee (K 147) | 52.44470, 8.03325 | Approximate: 650 m farther down | 52.45033, 8.03584 |
+A portrait is an article from the club's magazine that the page links to. There is one of [the three Aa and the Ahe](https://www.nwaev.de/06gewaesser/102/102_profil.pdf) (101 to 104, issue 3/2009; the page of 101 links to the sketch in its place), of the [Bühner Bach](https://www.nwaev.de/06gewaesser/110/110_profil.pdf), the [Recker Aa](https://www.nwaev.de/06gewaesser/112/112_profil.pdf) (4/2013), the [Flöte](https://www.nwaev.de/06gewaesser/125/125_profil.pdf), the [Großer Dieckfluss with the Twiehauser Bach](https://www.nwaev.de/06gewaesser/130/130_profil.pdf) and the [Nonnenbach](https://www.nwaev.de/06gewaesser/180/180_profil.pdf). Those without an issue do not name theirs, and their files are of 2007 and 2008. The Elze has none.
+
+| Water | End | Place | From |
+| --- | --- | --- | --- |
+| 101 Deeper Aa | Start: the boundary between Andervenne and Fürstenau, at Settrup | 52.51299, 7.61262 | text, PDF, sketch and portrait |
+| 101, 102 Große Aa | The bridge of the Schapener Straße (K 316) in Freren, 100 m below the mouth of the Schaler Aa | 52.47206, 7.55807 | text, PDF, sketch and portrait |
+| 102 | End: the bridge at the streets Langer Wall and Kuhlort | 52.46007, 7.54491 | text, PDF, sketch and portrait |
+| 103 Schaler Aa | Start: the boundary between Hopsten-Schale and Freren | 52.46436, 7.59159 | text, PDF and sketch |
+| 103 | End: the mouth in the Deeper Aa | 52.47258, 7.55927 | text, PDF and sketch |
+| 104 Ahe | Start: the boundary between Fürstenau-Settrup and Freren | 52.47583, 7.61042 | text and sketch; the PDF names none |
+| 104 | End: the mouth in the Deeper Aa at Gut Hange | 52.47911, 7.56661 | text and sketch; the PDF names Gut Hange alone |
+| 110 Bühner Bach | Start, approximate: the boundary of Ueffeln | 52.43526, 7.86596 | portrait |
+| 110 | End: the mouth in the Hase | 52.39491, 7.96043 | text, PDF and portrait |
+| 112 Recker Aa | Start, approximate: the boundary between Mettingen and Recke, in the Wöstewiesen, 360 m above the Kowallstraße | 52.35584, 7.76033 | sketch; text and PDF name the Wöstewiesen alone |
+| 112 | End: the boundary between Recke and Hopsten, south of the Hammermühle | 52.36221, 7.65180 | text, PDF and sketch |
+| 120 Elze | Start: the bridge of the Dammer Straße (L 80) in Hunteburg | 52.44036, 8.27175 | text, PDF and sketch |
+| 120 | End: the mouth in the Hunte | 52.45584, 8.28838 | text, PDF and sketch |
+| 125 Flöte | Start, approximate: the boundary between the districts of Osnabrück and Vechta | 52.44555, 8.10218 | text and sketch; the PDF has another |
+| 125 | The mouth in the Mammutsee | 52.48617, 8.06607 | sketch, which leaves out the lake |
+| 125 | Where it leaves the Mammutsee | 52.48729, 8.06560 | sketch |
+| 125 | End: the mouth in the Vördener Aue | 52.49943, 8.05646 | text, PDF, sketch and portrait |
+| 130 Großer Dieckfluss | Start: the boundary between Preußisch Oldendorf and Stemwede, at the street Am Schierfeld by the L 557 | 52.35341, 8.49904 | text, PDF and sketch |
+| 130 | End, approximate: 430 m above the Varler Straße (L 769) | 52.43511, 8.52107 | text; the sketch has another, and the PDF names the boundary with Rahden alone |
+| 131 Twiehauser Bach | Start: the corner of the Lübbecker, the Gestringer and the Erfmeyer Straße, near the Rethlage | 52.35754, 8.52234 | PDF and sketch; the text names none |
+| 131 | End: the mouth in the Großer Dieckfluss | 52.43111, 8.51023 | text, PDF and sketch |
+| 180 Nonnenbach | Start: 10 m below the bridge of the Wittenfelder Allee (K 147) | 52.44470, 8.03325 | text and PDF |
+| 180 | End, approximate: 650 m farther down | 52.45033, 8.03584 | text and PDF; the sketch has another |
 
 What the sources leave open, or say differently:
 
-- **110**: the page only names the places it passes, and the PDF refers to the club's printed map for the start. The portrait has it on the edge of Ueffeln, about 5 km above the road from Neuenkirchen to Bramsche. The boundary of Ueffeln is 5.4 km above it. The club's overview map of all rivers starts the line some 2 km farther down, but is off by more than 1 km at other waters too.
+- **110**: the page only names the places it passes, and the PDF refers to the club's printed map for the start. The portrait has it on the edge of Ueffeln, about 5 km above the road from Neuenkirchen to Bramsche. The boundary of Ueffeln is 5.4 km above it. The club's [overview map of all rivers](https://www.nwaev.de/06gewaesser/karte_fliess.jpg) starts the line some 2 km farther down, but is off by more than 1 km at other waters too.
 - **112**: the text names the Wöstewiesen east of the Kowallstraße, and only the sketch shows that the water begins at the boundary. The sketch also shows three protected parts and a biotope in which fishing is forbidden, and a short part just below the Hammermühle where only the north bank is allowed. The page refers to signs for the closed parts, so the app has all of this as one rule on site, and its line does not tell them apart.
 - **125, the start**: the page and its sketch have it at the boundary of the districts, 5.7 km above the Mammutsee. The PDF names the municipal boundary between Vörden and Hörsten. Both are parts of Neuenkirchen-Vörden today, and by OpenStreetMap and the [state's cadastre](https://opendata.lgln.niedersachsen.de/doorman/noauth/verwaltungsgrenzen_wfs?SERVICE=WFS&REQUEST=GetCapabilities) (LGLN 2026, CC BY 4.0) their boundary crosses the Flöte at one point alone (52.48068, 8.07124), 5 km farther down and 750 m above the lake. The portrait names the same boundary, but puts it 4 to 5 km above the lake, and describes the Schützenstraße and the Osnabrücker Straße as below the start, which are 2.3 and 1.9 km above the lake. So the PDF's name for the start hardly means the point on the map.
   - The app follows the page, as the newer one: it had this start before the PDF, and still has it after a change of its own. In the Web Archive's [copy of 17 June 2026](https://web.archive.org/web/20260617071753/https://www.nwaev.de/index.php?section=gew_einz&Param=&nr=125&gewaess=fliess) its link to the map was another. Today's leads to the bridge of the Osnabrücker Straße, 1.1 km above the PDF's boundary.
   - The start is approximate, and a rule with a note says what the PDF has, until the User or the Permit of 2027 settles it.
-- **125, the lake**: the Flöte runs through the Mammutsee, which is the water 550. The sketch leaves the lake out, and so does the app: one stretch ends where the Flöte enters it (52.48617, 8.06607), and the other begins where it leaves it (52.48729, 8.06560).
-- **130**: the page has the end about 430 m before the Varler Straße, at the boundary with Rahden. In OpenStreetMap that boundary reaches the right bank 440 m above the street and crosses the river 260 m above it, which is where the sketch ends. An older portrait goes on to the street. The app follows the page, and signs on both banks mark the end.
+- **125, the lake**: the Flöte runs through the Mammutsee, which is the water 550. The sketch leaves the lake out, and so does the app: one stretch ends where the Flöte enters it, and the other begins where it leaves it.
+- **130**: the text has the end about 430 m before the Varler Straße, at the boundary with Rahden. In OpenStreetMap that boundary reaches the right bank 440 m above the street and crosses the river 260 m above it, which is where the sketch ends. An older portrait goes on to the street. The app follows the text, and signs on both banks mark the end.
 - **180**: the PDF allows the right bank alone, which the page does not say. The portrait has the anglers on the eastern bank, which is the right one. The page and the PDF give 650 m, while the sketch and the portrait show about 800 m; the app follows the texts, which are the stricter ones. OpenStreetMap calls it Nonnebach.
 
 ## The news
