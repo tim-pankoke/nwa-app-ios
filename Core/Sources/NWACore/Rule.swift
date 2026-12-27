@@ -70,13 +70,15 @@ extension Rule {
   }
 
   /// Whether its times say that it holds in the part of a day.
-  func holds(in part: DayPart) -> Bool { holds(on: part.day) && (!isAtNight || part.isNight) }
+  func holds(in dayPart: DayPart) -> Bool {
+    holds(on: dayPart.day) && (!isAtNight || dayPart.isNight)
+  }
 
   /// The first part of a day in which it no longer holds, counted from one in
   /// which it holds, or the one that begins after the Season.
-  func end(from part: DayPart) -> DayPart {
-    var next = part.next
-    while next.day.year == part.day.year, holds(in: next) { next = next.next }
+  func end(from dayPart: DayPart) -> DayPart {
+    var next = dayPart.next
+    while next.day.year == dayPart.day.year, holds(in: next) { next = next.next }
     return next
   }
 }

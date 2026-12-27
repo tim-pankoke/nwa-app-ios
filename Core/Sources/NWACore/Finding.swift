@@ -1,7 +1,7 @@
 import Foundation
 
-/// A part of a Water, which has a Status of its own: a Stretch, or one Bank of
-/// it. A Water without Stretches has the whole of it as its only part.
+/// A Part of a Water, which has a Status of its own: a Stretch, or one Bank of
+/// it. A Water without Stretches is a single one.
 struct WaterPart {
   let stretch: Stretch?
   let bank: Bank?
@@ -25,7 +25,8 @@ struct WaterPart {
 }
 
 extension Water {
-  /// Its Stretches, each by its Banks where it has any, or the whole Water.
+  /// Its Parts: its Stretches, each by its Banks where it has any, or the whole
+  /// Water.
   func parts(with rules: [Rule]) -> [WaterPart] {
     if stretches.isEmpty { return [WaterPart(rules: rules)] }
     return stretches.flatMap { stretch in
@@ -36,9 +37,9 @@ extension Water {
   }
 }
 
-/// What the Rules make of a Water, or of a single part of it, in a part of a day.
+/// What the Rules make of a Water, or of a single Part of it, in a part of a day.
 struct Finding {
-  /// What they make of one part of the Water.
+  /// What they make of one Part of the Water.
   struct Part {
     let waterPart: WaterPart
     let status: Status
@@ -46,12 +47,12 @@ struct Finding {
     let deciding: [Rule]
   }
 
-  /// The parts that make the Status.
+  /// The Parts that make the Status.
   let parts: [Part]
   /// Those closed all year, which make none beside others.
   let closedAllYear: [WaterPart]
   let dayPart: DayPart
-  /// The one that the parts share, or limited where they differ.
+  /// The one that the Parts share, or limited where they differ.
   let status: Status
 
   init(of waterParts: [WaterPart], in dayPart: DayPart) {
@@ -95,16 +96,16 @@ extension Finding.Part {
 extension Finding {
   fileprivate var reason: String {
     let reason = parts.allSatisfy { $0.status == status } ? sharedReason : whereFishingIsAllowed
-    // Where a part that counts is closed, the reason already says that fishing is
+    // Where a Part that counts is closed, the reason already says that fishing is
     // allowed nowhere, or only where it names.
     if isClosedSomewhere || closedAllYear.isEmpty { return reason + "." }
     return "\(reason); das ganze Jahr gesperrt: \(names(of: closedAllYear.map { ($0, nil) }))."
   }
 
-  /// Whether a part that counts is closed.
+  /// Whether a Part that counts is closed.
   private var isClosedSomewhere: Bool { parts.contains { $0.status == .closed } }
 
-  /// Where the parts share a Status.
+  /// Where the Parts share a Status.
   private var sharedReason: String {
     switch status {
     case .closed: longestRuleOfAll?.reason(in: dayPart) ?? "Angeln ist zurzeit überall verboten"
@@ -117,7 +118,7 @@ extension Finding {
     }
   }
 
-  /// Of the Rules whose times decide the Status at each part, the one that
+  /// Of the Rules whose times decide the Status at each Part, the one that
   /// holds the longest from the part of the day on.
   private var longestRuleOfAll: Rule? {
     parts[0].deciding
@@ -130,7 +131,7 @@ extension Finding {
       .max { $0.end(from: dayPart).start < $1.end(from: dayPart).start }
   }
 
-  /// Where the parts differ: those that are open, and those that are limited
+  /// Where the Parts differ: those that are open, and those that are limited
   /// beside closed ones.
   private var whereFishingIsAllowed: String {
     let allowed = parts.filter {
@@ -150,7 +151,7 @@ extension Finding {
       ? ", es sei denn, ein Schild am Gewässer sagt etwas anderes" : ""
   }
 
-  /// The parts by the names of their Stretches, each with its mark, such as
+  /// The Parts by the names of their Stretches, each with its mark, such as
   /// "Obere Strecke (linkes Ufer, eingeschränkt) und Bucht". It names a Bank
   /// unless the other one is there too, with the same mark.
   private func names(of waterParts: [(WaterPart, mark: String?)]) -> String {

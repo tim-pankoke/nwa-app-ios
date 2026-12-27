@@ -72,7 +72,7 @@ public struct WaterAtMoment: Sendable {
   /// The Season of the Rule book.
   let season: Int
   /// The part of the day at the Water's place that the moment lies in.
-  let part: DayPart
+  let dayPart: DayPart
   /// The Water's own Rules that count at the moment. They are none where the app
   /// has none: nobody has entered them, the day is outside the Season, or it is a
   /// Canal Water.
@@ -83,10 +83,10 @@ public struct WaterAtMoment: Sendable {
   fileprivate init(_ water: Water, season: Int, at moment: Date) {
     self.water = water
     self.season = season
-    let part = DayPart(of: moment, at: water.place)
-    self.part = part
-    rules = water.kind.canHaveRules && part.day.year == season ? water.rules : nil
-    finding = rules.map { Finding(of: water.parts(with: $0), in: part) }
+    let dayPart = DayPart(of: moment, at: water.place)
+    self.dayPart = dayPart
+    rules = water.kind.canHaveRules && dayPart.day.year == season ? water.rules : nil
+    finding = rules.map { Finding(of: water.parts(with: $0), in: dayPart) }
   }
 
   var hasOnSiteRule: Bool { rules?.contains(where: \.isOnSite) ?? false }
@@ -99,7 +99,7 @@ public struct WaterAtMoment: Sendable {
   public var statusReport: StatusReport? {
     guard let status else { return nil }
     guard let finding else {
-      let year = part.day.year
+      let year = dayPart.day.year
       let reason =
         year == season
         ? """
@@ -118,7 +118,7 @@ public struct WaterAtMoment: Sendable {
     return water.parts(with: rules).compactMap { waterPart in
       waterPart.stretch.map {
         PartReport(
-          stretch: $0, bank: waterPart.bank, report: Finding(of: [waterPart], in: part).report)
+          stretch: $0, bank: waterPart.bank, report: Finding(of: [waterPart], in: dayPart).report)
       }
     }
   }
@@ -180,7 +180,7 @@ extension NextChange {
   /// weekdays or the night that explain it.
   private static func atMidnight(from before: Finding, to after: Finding) -> (Cause, String) {
     // The Rules of the stricter Status make the change: they begin or end. They do
-    // so at each part that changes, since a Water where one part turns stricter
+    // so at each Part that changes, since a Water where one Part turns stricter
     // while another turns milder stays limited.
     let begins = after.status == .closed || before.status == .open
     let changed = zip(before.parts, after.parts).filter { $0.status != $1.status }

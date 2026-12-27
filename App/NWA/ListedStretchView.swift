@@ -20,7 +20,7 @@ struct ListedStretchView: View {
             .font(.subheadline)
         }
       }
-      // A Bank is there once, and a Stretch as one is its only part.
+      // A Bank is there once, and a Stretch as one is its only Part.
       ForEach(stretch.parts, id: \.bank) { ListedPartView(part: $0) }
       ListedRulesView(rules: stretch.rules)
     }

@@ -21,7 +21,7 @@ public struct WaterSheet: Equatable, Sendable {
     public let stretches: [ListedStretch]
   }
 
-  /// A Stretch as a part of the list.
+  /// A Stretch as an entry of the list.
   public struct ListedStretch: Equatable, Sendable {
     public let name: String
     /// From where to where it goes.
@@ -163,7 +163,7 @@ extension WaterSheet.ListedStretch {
     let ofEachBank = rules.filter { rule in
       stretch.banks.allSatisfy { rule.holds(at: stretch, on: $0) }
     }
-    self.rules = ofEachBank.listed(in: now.part)
+    self.rules = ofEachBank.listed(in: now.dayPart)
     parts = reports.map { part in
       let ofThisBank = rules.filter {
         !ofEachBank.contains($0) && $0.holds(at: stretch, on: part.bank)
@@ -171,7 +171,7 @@ extension WaterSheet.ListedStretch {
       return WaterSheet.ListedPart(
         bank: part.bank.map(\.title), look: WaterPin.Look(part.report.status),
         answer: WaterSheet.Answer(part.report, season: now.season),
-        rules: ofThisBank.listed(in: now.part))
+        rules: ofThisBank.listed(in: now.dayPart))
     }
   }
 }
@@ -194,7 +194,7 @@ extension WaterSheet.RuleList {
     let ofTheWholeWater = hasStretches ? rules.filter { !$0.isOfAPart } : rules
     if ofTheWholeWater.isEmpty, !rules.isEmpty { return nil }
     title = "Regeln \(now.season)\(hasStretches ? " am ganzen Gewässer" : "")"
-    self.rules = ofTheWholeWater.listed(in: now.part)
+    self.rules = ofTheWholeWater.listed(in: now.dayPart)
     hint =
       rules.isEmpty
       ? "Dieses Gewässer hat keine eigenen Regeln. Es gelten die allgemeinen des Erlaubnisscheins."
@@ -209,20 +209,21 @@ extension Rule {
 
 extension [Rule] {
   /// As lines of a list, those that hold on the day first.
-  fileprivate func listed(in part: DayPart) -> [WaterSheet.ListedRule] {
-    let (holding, others) = (filter { $0.holds(on: part.day) }, filter { !$0.holds(on: part.day) })
-    return (holding + others).map { WaterSheet.ListedRule($0, in: part) }
+  fileprivate func listed(in dayPart: DayPart) -> [WaterSheet.ListedRule] {
+    let holding = filter { $0.holds(on: dayPart.day) }
+    let others = filter { !$0.holds(on: dayPart.day) }
+    return (holding + others).map { WaterSheet.ListedRule($0, in: dayPart) }
   }
 }
 
 extension WaterSheet.ListedRule {
-  fileprivate init(_ rule: Rule, in part: DayPart) {
-    let holds = rule.holds(on: part.day)
+  fileprivate init(_ rule: Rule, in dayPart: DayPart) {
+    let holds = rule.holds(on: dayPart.day)
     text = rule.text
     times = rule.times ?? (rule.isOnSite ? nil : "Ganzjährig")
     today = holds ? (rule.isAtNight ? "Gilt heute Nacht" : "Gilt heute") : nil
     tonight =
-      holds && rule.isAtNight ? rule.timesTonight(in: part).capitalizedAtItsStart : nil
+      holds && rule.isAtNight ? rule.timesTonight(in: dayPart).capitalizedAtItsStart : nil
     signs = rule.isOnSite ? "Regel vor Ort: Bitte die Schilder am Gewässer beachten." : nil
     note = rule.note
   }

@@ -27,7 +27,7 @@ One side of a river. A **Rule** may hold for one Bank of a **Stretch** alone. It
 _Avoid_: Side, shore
 
 **Part** (Teil):
-What has a **Status** of its own at a **Water** made up of **Stretches**: a Stretch or, where it is split into its **Banks**, one Bank of it.
+What has a **Status** of its own at a **Water**, whose Status follows from those of its Parts: a **Stretch** or, where it is split into its **Banks**, one Bank of it. A Water without Stretches is a single Part.
 _Avoid_: **Place**, which is the Water's point on the map
 
 **Canal Water** (Kanalstrecke):
