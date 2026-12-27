@@ -2,11 +2,11 @@ import CoreGraphics
 import Foundation
 import Observation
 
-/// What the article of a News item shows while it is open.
+/// What the Article of a News item shows while it is open.
 @MainActor @Observable
 public final class ArticleModel {
   public enum Content: Equatable {
-    /// The article is on its way, and none is kept.
+    /// The Article is on its way, and none is kept.
     case loading
     case article(Article)
     /// None is kept, and the website answered without one that the app can read:
@@ -17,16 +17,16 @@ public final class ArticleModel {
   }
 
   public private(set) var content = Content.loading
-  /// The address of the article on the club's website.
-  public var original: URL { item.article }
+  /// The address of the original, the page of the Article on the club's website.
+  public var original: URL { item.original }
 
   @ObservationIgnored private let item: NewsItem
   @ObservationIgnored private let network: any Network
   @ObservationIgnored private let kept: KeptNews
   @ObservationIgnored private let pictures: NewsPictures
   @ObservationIgnored private let load = SingleLoad()
-  /// Whether the club's website has answered since the article was opened, be it
-  /// without an article.
+  /// Whether the club's website has answered since the Article was opened, be it
+  /// without an Article.
   @ObservationIgnored private var hasAnswer = false
 
   init(of item: NewsItem, network: any Network, kept: KeptNews, pictures: NewsPictures) {
@@ -36,14 +36,14 @@ public final class ArticleModel {
     self.pictures = pictures
   }
 
-  /// Shows the article: the kept one at once, until the website's is there. It
+  /// Shows the Article: the kept one at once, until the website's is there. It
   /// asks the website until it has answered once, so a further try is one more
   /// call.
   public func open() async {
     if !hasAnswer { await load.run { await self.loadArticle() } }
   }
 
-  /// The picture of the article at that address, or none where it does not load.
+  /// The picture of the Article at that address, or none where it does not load.
   public func picture(at address: URL) async -> CGImage? {
     await pictures.picture(at: address, longestSide: 1200)
   }

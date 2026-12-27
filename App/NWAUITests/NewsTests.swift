@@ -58,7 +58,7 @@ final class NewsTests: XCTestCase {
 
     app.navigationBars.buttons["News"].tap()
     XCTAssertTrue(items[1].waitForExistence(timeout: 10))
-    // This one's article has no text: the original opens, and leads back to the list.
+    // This one's Article has no text: the original opens, and leads back to the list.
     items[1].tap()
     closeSafarisView(on: "nwaev.de", in: app)
     XCTAssertTrue(items[1].waitForExistence(timeout: 10))
@@ -76,7 +76,7 @@ final class NewsTests: XCTestCase {
 
   private typealias Item = (title: String, date: String, excerpt: String, picture: UIColor?)
 
-  /// What the page of the first item's article has below its title, in the
+  /// What the page of the first item's Article has below its title, in the
   /// structure of the club's. The second one's has nothing, and the others have no
   /// page.
   private static let article = """
@@ -113,7 +113,7 @@ final class NewsTests: XCTestCase {
   ]
 
   /// The answers of the club's website: the page with the items, in the
-  /// structure of the club's, their pictures, and the articles of the first two.
+  /// structure of the club's, their pictures, and the Articles of the first two.
   private func answers() throws -> String {
     var answers: [String: Data] = [:]
     var rows = ""

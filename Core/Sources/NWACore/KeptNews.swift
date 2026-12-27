@@ -8,7 +8,7 @@ struct NewsList: Codable, Equatable, Sendable {
 }
 
 /// What the app keeps of the news for use without a network: the last list, the
-/// pages of the articles of its items that were opened, and the pictures of both
+/// pages of the Articles of its items that were opened, and the pictures of both
 /// that were loaded.
 actor KeptNews {
   private static let listName = "list.json"
@@ -46,22 +46,22 @@ actor KeptNews {
     try? files.write(picture, as: name)
   }
 
-  /// The article of the News item, or none where it is not kept.
+  /// The Article of the News item, or none where it is not kept.
   func article(of item: NewsItem) -> Article? {
-    files.read(Self.name(for: item.article))
+    files.read(Self.name(for: item.original))
       .flatMap { try? ArticlePage.article(in: $0, of: item) }
   }
 
-  /// Keeps the article with its page, unless its item has left the list since.
+  /// Keeps the Article with its page, unless its item has left the list since.
   func keep(_ article: Article, page: Data, of item: NewsItem) {
-    let name = Self.name(for: item.article)
+    let name = Self.name(for: item.original)
     guard names.contains(name), (try? files.write(page, as: name)) != nil else { return }
     names.formUnion(article.pictures.map(Self.name))
   }
 
   private func names(for list: NewsList?) -> Set<String> {
     let addresses = (list?.items ?? []).flatMap { item in
-      [item.article] + [item.picture].compactMap(\.self) + (article(of: item)?.pictures ?? [])
+      [item.original] + [item.picture].compactMap(\.self) + (article(of: item)?.pictures ?? [])
     }
     return Set(addresses.map(Self.name))
   }

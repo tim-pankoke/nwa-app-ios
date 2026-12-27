@@ -1,13 +1,13 @@
 import Foundation
 
-/// The page of an article in the structure of the club's website, with invented
+/// The page of an Article in the structure of the club's website, with invented
 /// news.
 enum InventedArticlePage {
   static func address(ofItem id: Int) -> URL {
     URL(string: "https://www.nwaev.de/index.php?section=artikel&id=\(id)")!
   }
 
-  /// The page, with its menus around the article. A part that is nil is not
+  /// The page, with its menus around the Article. A part that is nil is not
   /// there.
   static func page(
     title: String = "Neuer Steg am Mustersee", subtitle: String? = nil, byline: String? = nil,
@@ -33,7 +33,7 @@ enum InventedArticlePage {
         """)
   }
 
-  /// The page with that content in the place of the article's.
+  /// The page with that content in the place of the Article's.
   static func page(cell: String) -> Data {
     Data(
       """

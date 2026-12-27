@@ -1,11 +1,11 @@
 import Foundation
 
-/// The page of the club's website that holds the article of one News item.
+/// The page of the club's website that holds the Article of one News item.
 public enum ArticlePage {
-  /// The page has no article with a text, or is another one.
+  /// The page has no Article with a text, or is another one.
   public struct Unreadable: Error {}
 
-  /// Reads the article out of the page: what stands in the first cell of the
+  /// Reads the Article out of the page: what stands in the first cell of the
   /// table "anfang". The site's own navigation is around that cell. What the app
   /// does not know in it, it skips.
   public static func article(in page: Data, of item: NewsItem) throws(Unreadable) -> Article {
@@ -27,10 +27,10 @@ public enum ArticlePage {
   }
 }
 
-/// What the cell of the article has, as far as it is read.
+/// What the cell of the Article has, as far as it is read.
 private struct Cell {
   /// What the text of a `div` is, by its class. The one of any other is the
-  /// article's own.
+  /// Article's own.
   private enum Role: String {
     case title = "txt12"
     case byline = "txt9"

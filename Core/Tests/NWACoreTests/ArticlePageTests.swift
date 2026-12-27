@@ -2,7 +2,7 @@ import Foundation
 import NWACore
 import Testing
 
-@Suite("The page of an article")
+@Suite("The page of an Article")
 struct ArticlePageTests {
   @Test func anArticleHasItsTitleDatePictureAndText() throws {
     let article = try article(
@@ -197,7 +197,7 @@ struct ArticlePageTests {
     #expect(try article(page).title == "Zwei Zeilen & mehr")
   }
 
-  /// The site answers with an article without title and text where it has none with
+  /// The site answers with an Article without title and text where it has none with
   /// that number. A text of pictures alone is one that only the web page can show.
   @Test func aPageWithoutATitleOrATextIsAnError() {
     let picture = InventedNewsPage.picture("steg")
@@ -242,7 +242,7 @@ struct ArticlePageTests {
     #expect(try article(InventedArticlePage.page(text: "Anfang<br>" + text)).title.isEmpty == false)
   }
 
-  /// The text of an article with that source, as its paragraphs.
+  /// The text of an Article with that source, as its paragraphs.
   private func paragraphs(_ source: String) throws -> [AttributedString] {
     try article(InventedArticlePage.page(text: source)).parts.map { part in
       guard case .paragraph(let text) = part else { throw NoParagraph() }

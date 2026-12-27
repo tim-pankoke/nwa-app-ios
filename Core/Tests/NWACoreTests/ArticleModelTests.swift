@@ -4,7 +4,7 @@ import NWACore
 import Synchronization
 import Testing
 
-@MainActor @Suite("The article that is open")
+@MainActor @Suite("The Article that is open")
 struct ArticleModelTests {
   private let network = InventedNetwork()
   private let storage = InventedStorage.folder()
@@ -59,7 +59,7 @@ struct ArticleModelTests {
   }
 
   /// Without the network, with an answer that is none, and with one that has no
-  /// article.
+  /// Article.
   @Test(
     arguments: [
       nil, .failure(.status(503)), .failure(.size), .success(Data("Wartungsarbeiten".utf8)),
@@ -160,7 +160,7 @@ struct ArticleModelTests {
     #expect(!InventedStorage.files(in: storage).contains(page))
   }
 
-  /// The picture of an article is mostly that of its News item in the list, and
+  /// The picture of an Article is mostly that of its News item in the list, and
   /// then loads only once.
   @Test(arguments: ["steg", "ein-anderes"])
   func itsPictureLoadedBeforeIsThereWithoutTheNetwork(name: String) async throws {
@@ -262,7 +262,7 @@ struct ArticleModelTests {
     return article
   }
 
-  /// The texts of the article, opened anew.
+  /// The texts of the Article, opened anew.
   private func openedTexts(of id: Int, in news: NewsModel) async throws -> [String]? {
     let article = try news.article(of: item(id))
     await article.open()

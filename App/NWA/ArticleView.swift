@@ -1,7 +1,7 @@
 import NWACore
 import SwiftUI
 
-/// The article of a News item, in a layout for the phone.
+/// The Article of a News item, in a layout for the phone.
 struct ArticleView: View {
   @State private var model: ArticleModel
   @State private var page: WebPage?
@@ -17,7 +17,7 @@ struct ArticleView: View {
         if model.content == .webPage { open(model.original) }
       }
       .webPage($page) {
-        // Behind it is no article to go back to.
+        // Behind it is no Article to go back to.
         if model.content == .webPage { dismiss() }
       }
   }

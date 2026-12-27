@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-/// The pictures of the News items and of their articles.
+/// The pictures of the News items and of their Articles.
 struct NewsPictures: Sendable {
   private let network: any Network
   private let kept: KeptNews

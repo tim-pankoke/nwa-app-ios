@@ -9,7 +9,7 @@ public enum NewsPage {
   static let address = ClubsWebsite.page(["section": "nachr"])
 
   /// Reads the News items out of the page, in its order. Each is a row of a
-  /// table. A row without a title or without the link to its one article is no
+  /// table. A row without a title or without the link to its one Article is no
   /// News item and is skipped, and so is what else the page has.
   public static func items(in page: Data) throws(Unreadable) -> [NewsItem] {
     var items: [NewsItem] = []
@@ -60,7 +60,7 @@ private struct Row {
     }
   }
 
-  /// The words of the link to the article, "mehr", are not the News item's.
+  /// The words of the link to the Article, "mehr", are not the News item's.
   private mutating func add(_ words: String) {
     switch part {
     case .beforeTitle: break

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The article of a News item, as the app shows it.
+/// The Article of a News item, as the app shows it.
 public struct Article: Equatable, Sendable {
   /// What stands below the title and the date, each on lines of its own.
   public enum Part: Equatable, Sendable {

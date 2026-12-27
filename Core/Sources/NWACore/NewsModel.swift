@@ -59,7 +59,7 @@ public final class NewsModel {
     await load.run { await self.loadList() }
   }
 
-  /// The article of the News item, to open it.
+  /// The Article of the News item, to open it.
   public func article(of item: NewsItem) -> ArticleModel {
     ArticleModel(of: item, network: seams.network, kept: kept, pictures: pictures)
   }
