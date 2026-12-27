@@ -86,7 +86,7 @@ struct WaterSheetView: View {
   }
 }
 
-/// A Rule in the sheet's list, with its dates and marks.
+/// A Rule in the sheet's list, with its times and marks.
 private struct ListedRuleView: View {
   let rule: WaterSheet.ListedRule
 
@@ -102,6 +102,9 @@ private struct ListedRuleView: View {
       Text(rule.text)
       if let times = rule.times {
         Label(times, systemImage: "calendar").foregroundStyle(.secondary)
+      }
+      if let tonight = rule.tonight {
+        Label(tonight, systemImage: "moon").foregroundStyle(.secondary)
       }
       if let signs = rule.signs {
         Label(signs, systemImage: "signpost.right")

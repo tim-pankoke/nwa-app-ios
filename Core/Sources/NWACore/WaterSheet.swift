@@ -29,8 +29,11 @@ public struct WaterSheet: Equatable, Sendable {
     public let text: String
     /// When it holds, or nothing where the signs alone say it.
     public let times: String?
-    /// Says that it holds on the day.
+    /// Says that it holds on the day, or in its night.
     public let today: String?
+    /// From when to when a Rule that holds at night only does so in this night, or
+    /// by day in the coming one, where it holds on the day.
+    public let tonight: String?
     /// The mark of an On-site Rule, with the request to heed the signs.
     public let signs: String?
     /// Where the sources disagree.
@@ -57,7 +60,7 @@ public struct WaterSheet: Equatable, Sendable {
     numberAndKind = "Nr. \(water.number) · \(water.kind.name)"
     look = WaterPin.Look(report?.status)
     answer = report.map { Answer($0, season: now.season) } ?? .avn
-    rules = now.rules.map { RuleList($0, season: now.season, on: now.day) }
+    rules = now.rules.map { RuleList($0, season: now.season, in: now.part) }
     directions = Self.directions(to: water.place)
     clubsPage = WebLink(title: "Seite der NWA zu diesem Gewässer", address: water.page)
   }
@@ -96,12 +99,12 @@ extension WaterSheet.Answer {
 }
 
 extension WaterSheet.RuleList {
-  fileprivate init(_ rules: [Rule], season: Int, on day: Day) {
+  fileprivate init(_ rules: [Rule], season: Int, in part: DayPart) {
     title = "Regeln \(season)"
     let (holding, others) = (
-      rules.filter { $0.holds(on: day) }, rules.filter { !$0.holds(on: day) }
+      rules.filter { $0.holds(on: part.day) }, rules.filter { !$0.holds(on: part.day) }
     )
-    self.rules = (holding + others).map { WaterSheet.ListedRule($0, on: day) }
+    self.rules = (holding + others).map { WaterSheet.ListedRule($0, in: part) }
     hint =
       rules.isEmpty
       ? "Dieses Gewässer hat keine eigenen Regeln. Es gelten die allgemeinen des Erlaubnisscheins."
@@ -110,10 +113,13 @@ extension WaterSheet.RuleList {
 }
 
 extension WaterSheet.ListedRule {
-  fileprivate init(_ rule: Rule, on day: Day) {
+  fileprivate init(_ rule: Rule, in part: DayPart) {
+    let holds = rule.holds(on: part.day)
     text = rule.text
     times = rule.times ?? (rule.isOnSite ? nil : "Ganzjährig")
-    today = rule.holds(on: day) ? "Gilt heute" : nil
+    today = holds ? (rule.isAtNight ? "Gilt heute Nacht" : "Gilt heute") : nil
+    tonight =
+      holds && rule.isAtNight ? rule.timesTonight(in: part).capitalizedAtItsStart : nil
     signs = rule.isOnSite ? "Regel vor Ort: Bitte die Schilder am Gewässer beachten." : nil
     note = rule.note
   }

@@ -24,16 +24,17 @@ enum InventedRuleBook {
   }
 
   /// One Rule of a Water, with its periods as pairs of days such as "02-15".
-  /// Its defaults describe a ban that holds all year.
+  /// Its defaults describe a ban that holds all year, by day and at night.
   static func rule(
     _ kind: String = "ban", text: String = "Kein Angeln.", periods: [(String, String)]? = nil,
-    weekdays: [String]? = nil, onSite: Bool? = nil,
+    weekdays: [String]? = nil, atNight: Bool? = nil, onSite: Bool? = nil,
     source: String? = "https://www.example.com/regeln",
     note: String? = nil
   ) -> [String: Any] {
     var rule: [String: Any] = ["text": text, "kind": kind]
     rule["periods"] = periods?.map { ["from": $0.0, "to": $0.1] }
     rule["weekdays"] = weekdays
+    rule["atNight"] = atNight
     rule["onSite"] = onSite
     rule["source"] = source
     rule["note"] = note

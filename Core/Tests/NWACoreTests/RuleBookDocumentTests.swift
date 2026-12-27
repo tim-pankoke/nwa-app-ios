@@ -36,7 +36,8 @@ struct RuleBookDocumentTests {
         InventedRuleBook.rule(
           "rods-and-bait", text: "Nur eine Rute.",
           periods: [("03-16", "05-15"), ("10-01", "01-31")], weekdays: ["saturday", "sunday"],
-          onSite: true, source: "https://www.example.com/regeln.pdf", note: "Zwei Quellen.")
+          atNight: true, onSite: true, source: "https://www.example.com/regeln.pdf",
+          note: "Zwei Quellen.")
       ])?.first)
 
     #expect(rule.text == "Nur eine Rute.")
@@ -44,6 +45,7 @@ struct RuleBookDocumentTests {
     #expect(rule.periods.map(\.from.description) == ["03-16", "10-01"])
     #expect(rule.periods.map(\.to.description) == ["05-15", "01-31"])
     #expect(rule.weekdays == [.saturday, .sunday])
+    #expect(rule.isAtNight)
     #expect(rule.isOnSite)
     #expect(rule.source.absoluteString == "https://www.example.com/regeln.pdf")
     #expect(rule.note == "Zwei Quellen.")
@@ -54,6 +56,7 @@ struct RuleBookDocumentTests {
 
     #expect(rule.periods.isEmpty)
     #expect(rule.weekdays.isEmpty)
+    #expect(!rule.isAtNight)
     #expect(!rule.isOnSite)
     #expect(rule.note == nil)
   }

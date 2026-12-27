@@ -237,11 +237,49 @@ struct MapModelTests {
     try await stayCurrentUntilItIsOpen(map)
   }
 
-  /// Runs what keeps the map right until its one pin is open, and then ends it,
-  /// as when the app leaves the front.
+  /// The clock runs from a tenth of a second before the sunrise or the sunset of
+  /// the second Water. At the first one, further west, both come later. The third
+  /// one is closed by day too, and the last one never.
+  @Test(
+    .timeLimit(.minutes(1)),
+    arguments: [
+      ("2027-06-15T03:05:00Z", Status.closed, Status.open),
+      ("2027-06-15T19:52:00Z", .open, .closed),
+    ])
+  func whileTheAppIsOpenAPinTurnsAtSunriseAndSunset(
+    turn: String, before: Status, after: Status
+  ) async throws {
+    let atNight = InventedRuleBook.rule("ban", atNight: true)
+    let document = try InventedRuleBook.document(seasons: [
+      2027: [
+        InventedRuleBook.water(1, longitude: 7.4, rules: [atNight]),
+        InventedRuleBook.water(2, longitude: 8.0, rules: [atNight]),
+        InventedRuleBook.water(3, rules: [atNight, InventedRuleBook.rule("ban")]),
+        InventedRuleBook.water(4, rules: []),
+      ]
+    ])
+    let start = try date(turn) - 0.1
+    let launched = Date.now
+    let map = MapModel(
+      launch: launch(with: document, now: { start + Date.now.timeIntervalSince(launched) }))
+    #expect(
+      map.pins.map(\.look) == [
+        .status(before), .status(before), .status(.closed), .status(.open),
+      ])
+
+    try await stayCurrent(
+      map, until: [.status(before), .status(after), .status(.closed), .status(.open)])
+  }
+
   private func stayCurrentUntilItIsOpen(_ map: MapModel) async throws {
+    try await stayCurrent(map, until: [.status(.open)])
+  }
+
+  /// Runs what keeps the map right until its pins have these looks, and then ends
+  /// it, as when the app leaves the front.
+  private func stayCurrent(_ map: MapModel, until looks: [WaterPin.Look]) async throws {
     let inFront = Task { await map.stayCurrent() }
-    while map.pins.map(\.look) != [.status(.open)] {
+    while map.pins.map(\.look) != looks {
       try await Task.sleep(for: .milliseconds(10))
     }
     inFront.cancel()

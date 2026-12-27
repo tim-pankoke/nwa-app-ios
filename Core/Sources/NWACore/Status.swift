@@ -41,6 +41,8 @@ public struct NextChange: Equatable, Sendable {
     case date
     /// A Rule holds on some weekdays only.
     case weekday
+    /// A Rule holds at night only.
+    case sunset, sunrise
   }
 
   /// The first moment with the new Status.
@@ -48,28 +50,30 @@ public struct NextChange: Equatable, Sendable {
   /// The new Status.
   public let status: Status
   public let cause: Cause
-  /// The new Status with the day it begins on, in one German sentence, which
-  /// names a weekday as the cause.
+  /// The new Status with the day or the time it begins at, in one German
+  /// sentence, which names a weekday, the night, sunset or sunrise as the cause.
   public let text: String
 }
 
-/// One of a Rule book's Waters at a moment, with what its Rules make of the day.
+/// One of a Rule book's Waters at a moment, with what its Rules make of it.
 /// Its pin and its sheet are made of it alone, so that both say the same.
 public struct WaterAtMoment: Sendable {
   let water: Water
   /// The Season of the Rule book.
   let season: Int
-  let day: Day
+  /// The part of the day at the Water's place that the moment lies in.
+  let part: DayPart
   /// None where the app has no Rules for the Water at the moment: nobody has
   /// entered them, the day is outside the Season, or it is a Canal Water.
   private let finding: Finding?
 
-  fileprivate init(_ water: Water, season: Int, on day: Day) {
+  fileprivate init(_ water: Water, season: Int, at moment: Date) {
     self.water = water
     self.season = season
-    self.day = day
-    let rules = water.kind.canHaveRules && day.year == season ? water.rules : nil
-    finding = rules.map { Finding(of: $0, on: day) }
+    let part = DayPart(of: moment, at: water.place)
+    self.part = part
+    let rules = water.kind.canHaveRules && part.day.year == season ? water.rules : nil
+    finding = rules.map { Finding(of: $0, in: part) }
   }
 
   /// The Water's own Rules that count at the moment, or none where the app has
@@ -78,20 +82,21 @@ public struct WaterAtMoment: Sendable {
 
   var hasOnSiteRule: Bool { finding?.hasOnSiteRule ?? false }
 
-  /// The Status, or none for a Canal Water. It looks at no other day, unlike the
-  /// report.
+  /// The Status, or none for a Canal Water. It looks at no later moment, unlike
+  /// the report.
   var status: Status? { water.kind.canHaveRules ? finding?.status ?? .unknown : nil }
 
   /// The Status with its reason and its next change, or none for a Canal Water.
   public var statusReport: StatusReport? {
     guard let status else { return nil }
     guard let finding else {
+      let year = part.day.year
       let reason =
-        day.year == season
+        year == season
         ? """
         Die Regeln dieses Gewässers sind in der App noch nicht eingetragen, \
         es gilt der Erlaubnisschein.
-        """ : RuleBook.noRules(for: day.year)
+        """ : RuleBook.noRules(for: year)
       return StatusReport(status: status, reason: reason, nextChange: nil)
     }
     return StatusReport(
@@ -104,13 +109,21 @@ extension RuleBook {
   /// Water.
   public func water(_ number: Int, at moment: Date) -> WaterAtMoment? {
     waters.first { $0.number == number }
-      .map { WaterAtMoment($0, season: season, on: Day(of: moment)) }
+      .map { WaterAtMoment($0, season: season, at: moment) }
   }
 
   /// All its Waters at the moment, in the document's order.
   func waters(at moment: Date) -> [WaterAtMoment] {
-    let day = Day(of: moment)
-    return waters.map { WaterAtMoment($0, season: season, on: day) }
+    waters.map { WaterAtMoment($0, season: season, at: moment) }
+  }
+
+  /// The first later moment at which a Water may have another Status or another
+  /// sheet: the next midnight in Berlin or, at a Water with a Rule that holds at
+  /// night only, the next sunrise or sunset.
+  func nextTurn(after moment: Date) -> Date {
+    waters.filter { $0.rules?.contains(where: \.isAtNight) ?? false }
+      .map { DayPart(of: moment, at: $0.place).next.start }
+      .reduce(Day(of: moment).next.start, min)
   }
 
   /// What the app says on a day of a year without a Rule book.
@@ -120,53 +133,74 @@ extension RuleBook {
 }
 
 extension NextChange {
-  /// Looks through the days of the Season after the one of the finding, or is
-  /// none where the Status stays the same on all of them.
+  /// Looks through the parts of the days of the Season after the one of the
+  /// finding, or is none where the Status stays the same in all of them.
   fileprivate init?(after finding: Finding) {
     var (before, after) = (finding, finding)
+    var steps = 0
     repeat {
       before = after
-      after = Finding(of: finding.rules, on: before.day.next)
-      guard after.day.year == finding.day.year else { return nil }
+      after = Finding(of: finding.rules, in: before.part.next)
+      steps += 1
+      guard after.part.day.year == finding.part.day.year else { return nil }
     } while after.status == before.status
 
+    let (cause, beginning): (Cause, String) =
+      switch after.part.turn {
+      // A day has three parts, so the first three hold the next sunrise and the
+      // next sunset. A later one names its day.
+      case .sunrise: (.sunrise, after.part.beginning(withDay: steps > 3))
+      case .sunset: (.sunset, after.part.beginning(withDay: steps > 3))
+      case .midnight: Self.atMidnight(from: before, to: after)
+      }
+    self.init(
+      moment: after.part.start, status: after.status, cause: cause,
+      text: "\(after.status.name) ab \(beginning).")
+  }
+
+  /// The cause of a change at midnight, and the day that begins there, with the
+  /// weekdays or the night that explain it.
+  private static func atMidnight(from before: Finding, to after: Finding) -> (Cause, String) {
     // The Rules of the stricter Status make the change: they begin or end.
     let begins = after.status == .closed || before.status == .open
     let stricter = begins ? after : before
+    let (dayBefore, day) = (before.part.day, after.part.day)
     let isByWeekday = stricter.deciding.allSatisfy { rule in
-      rule.weekdays.contains(before.day.weekday) != rule.weekdays.contains(after.day.weekday)
+      rule.weekdays.contains(dayBefore.weekday) != rule.weekdays.contains(day.weekday)
     }
-    var day = after.day.dayOfYear.text
-    if isByWeekday {
-      let weekdays = Set(stricter.deciding.flatMap(\.weekdays)).adverb
-      let because =
-        switch (begins, stricter.status) {
-        case (true, .closed): "\(weekdays) gilt ein Verbot"
-        case (true, _): "\(weekdays) gilt eine Einschränkung"
-        case (false, .closed): "das Verbot gilt \(weekdays)"
-        case (false, _): "die Einschränkung gilt \(weekdays)"
-        }
-      day = "\(after.day.weekday.name), \(day), denn \(because)"
+    let isAtNight = stricter.deciding.allSatisfy(\.isAtNight)
+    let weekdays = isByWeekday ? Set(stricter.deciding.flatMap(\.weekdays)) : []
+    let cause: Cause = isByWeekday ? .weekday : .date
+    var text = day.dayOfYear.text
+    if isByWeekday { text = "\(day.weekday.name), \(text)" }
+    // Where a Rule at night ends with its period, the day says it all.
+    guard isByWeekday || begins, let times = weekdays.adverb(atNight: isAtNight) else {
+      return (cause, text)
     }
-    self.init(
-      moment: after.day.start, status: after.status, cause: isByWeekday ? .weekday : .date,
-      text: "\(after.status.name) ab \(day).")
+    let because =
+      switch (begins, stricter.status) {
+      case (true, .closed): "\(times) gilt ein Verbot"
+      case (true, _): "\(times) gilt eine Einschränkung"
+      case (false, .closed): "das Verbot gilt \(times)"
+      case (false, _): "die Einschränkung gilt \(times)"
+      }
+    return (cause, "\(text), denn \(because)")
   }
 }
 
-/// What the Rules of a Water make of a day.
+/// What the Rules of a Water make of a part of a day.
 private struct Finding {
   /// All of the Water's own Rules.
   let rules: [Rule]
-  let day: Day
+  let part: DayPart
   let status: Status
   /// The Rules that decide the Status: none where it is open.
   let deciding: [Rule]
 
-  init(of rules: [Rule], on day: Day) {
+  init(of rules: [Rule], in part: DayPart) {
     self.rules = rules
-    self.day = day
-    let holding = rules.filter { $0.holds(on: day) }
+    self.part = part
+    let holding = rules.filter { $0.holds(in: part) }
     let bans = holding.filter { $0.kind == .ban }
     let limits = holding.filter { $0.kind == .rodsAndBait && !$0.holdsAllYear }
     (status, deciding) =
@@ -176,25 +210,27 @@ private struct Finding {
   var hasOnSiteRule: Bool { rules.contains { $0.isOnSite } }
 
   /// Why the Status is what it is. Of several Rules it names the one that holds
-  /// the longest from the day on.
+  /// the longest from the part on, and of one at night the times of that night.
   var reason: String {
-    let longest = deciding.max { $0.lastDay(from: day).start < $1.lastDay(from: day).start }
-    guard let times = longest?.times(on: day) else {
+    guard let rule = deciding.max(by: { $0.end(from: part) < $1.end(from: part) }) else {
       let open = "Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt"
       return open
         + (hasOnSiteRule ? ", es sei denn, ein Schild am Gewässer sagt etwas anderes." : ".")
     }
+    let times = rule.times(on: part.day)
+    let tonight = rule.isAtNight ? ", heute Nacht \(rule.timesTonight(in: part))" : ""
     return status == .closed
-      ? "Angeln ist \(times) verboten." : "Ruten und Köder sind \(times) eingeschränkt."
+      ? "Angeln ist \(times) verboten\(tonight)."
+      : "Ruten und Köder sind \(times) eingeschränkt\(tonight)."
   }
 }
 
 extension Rule {
-  /// The last day of the Season up to which it holds without a break, from a
-  /// day on which it holds.
-  fileprivate func lastDay(from day: Day) -> Day {
-    var last = day
-    while last.next.year == day.year, holds(on: last.next) { last = last.next }
-    return last
+  /// The moment up to which it holds without a break from a part of a day in
+  /// which it holds, or the end of the Season.
+  fileprivate func end(from part: DayPart) -> Date {
+    var next = part.next
+    while next.day.year == part.day.year, holds(in: next) { next = next.next }
+    return next.start
   }
 }

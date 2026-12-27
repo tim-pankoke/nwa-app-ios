@@ -48,15 +48,17 @@ public final class MapModel {
   }
 
   /// Keeps what the map shows right while the app is in front: works it out anew
-  /// now and at each midnight in Berlin, until its task ends. Every change by
-  /// date or weekday falls on a midnight, as does the turn of the year.
+  /// now, at each midnight in Berlin, and at sunrise and sunset where a Rule holds
+  /// at night only, until its task ends. Every change by date or weekday falls on
+  /// a midnight, as does the turn of the year.
   public func stayCurrent() async {
     while !Task.isCancelled {
       let moment = now()
       update(at: moment)
-      // From the moment it worked with, so that no midnight slips by unseen.
-      let untilMidnight = Day(of: moment).next.start.timeIntervalSince(now())
-      try? await Task.sleep(for: .seconds(untilMidnight))
+      // From the moment it worked with, so that no turn slips by unseen.
+      let turn =
+        document?.ruleBook(on: moment)?.nextTurn(after: moment) ?? Day(of: moment).next.start
+      try? await Task.sleep(for: .seconds(turn.timeIntervalSince(now())))
     }
   }
 

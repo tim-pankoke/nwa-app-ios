@@ -80,7 +80,11 @@ The **Status** where no ban holds, and no **Rule** of the **Water** on rods or b
 The **Status** where the app has no valid **Rules**: nobody has entered those of the **Water** yet, or the day's year has no **Rule book**. A Water that is entered as having no Rules of its own is **Open**.
 
 **Next change**:
-The first later moment of the **Season** at which the **Status** is another one, with its cause: a date or a weekday.
+The first later moment of the **Season** at which the **Status** is another one, with its cause: a date, a weekday, sunrise or sunset.
+
+**Night** (Nacht):
+The time from sunset to the next sunrise at the **Place** of a **Water**, to the minute, as the app works it out. A **Rule** may hold at night only. Where its period or its weekday ends, it ends at midnight, in the middle of the night.
+_Avoid_: Evening, darkness
 
 **Season** (Saison):
 The calendar year that a **Permit**, and with it the app's **Rules**, holds for.

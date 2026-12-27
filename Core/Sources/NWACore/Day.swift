@@ -20,4 +20,7 @@ struct Day {
 
   /// The day after it.
   var next: Day { Day(of: Calendar.berlin.date(byAdding: .day, value: 1, to: start)!) }
+
+  /// The day before it.
+  var previous: Day { Day(of: Calendar.berlin.date(byAdding: .day, value: -1, to: start)!) }
 }

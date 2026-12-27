@@ -404,8 +404,12 @@ struct StatusTests {
     #expect(try report(for: [rule], at: moment).nextChange?.text == text)
   }
 
-  private func report(for rules: [[String: Any]]?, at moment: String) throws -> StatusReport {
-    let ruleBook = try InventedRuleBook.ruleBook(of: [InventedRuleBook.water(rules: rules)])
+  func report(
+    for rules: [[String: Any]]?, at moment: String, latitude: Double = 52.4,
+    longitude: Double = 8.0
+  ) throws -> StatusReport {
+    let water = InventedRuleBook.water(latitude: latitude, longitude: longitude, rules: rules)
+    let ruleBook = try InventedRuleBook.ruleBook(of: [water])
     let moment = try Date(moment, strategy: .iso8601)
     return try #require(ruleBook.water(505, at: moment)?.statusReport)
   }
