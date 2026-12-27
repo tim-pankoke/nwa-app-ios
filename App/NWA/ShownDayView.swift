@@ -66,30 +66,8 @@ private struct ReturnToTodayButton: View {
   var body: some View {
     // Short, so that it mostly fits in a line with the day, and the map stays in place.
     Button("Heute", systemImage: "arrow.uturn.backward", action: returnToToday)
-      .buttonStyle(MapButtonStyle(isMarked: false))
+      .buttonStyle(MapButtonStyle())
       .accessibilityLabel("Zurück zu heute")
-  }
-}
-
-/// A button on the map or in a sheet, high enough for the finger. It is opaque, so that
-/// the pins behind it leave the text readable in the sun.
-private struct MapButtonStyle: ButtonStyle {
-  /// Whether it has the look of a Picked day.
-  let isMarked: Bool
-
-  func makeBody(configuration: Configuration) -> some View {
-    configuration.label
-      .font(.subheadline.bold())
-      .foregroundStyle(isMarked ? Color.white : .primary)
-      .padding(.horizontal, 14)
-      .padding(.vertical, 6)
-      .frame(minHeight: 44)
-      .background(
-        (isMarked ? Color.pickedDay : Color(.systemBackground)).shadow(.drop(radius: 2)),
-        // Round at the height of one line, and with room for the symbol at that of more.
-        in: .rect(cornerRadius: 22)
-      )
-      .opacity(configuration.isPressed ? 0.7 : 1)
   }
 }
 
