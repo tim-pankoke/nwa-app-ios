@@ -105,7 +105,7 @@ The Hunteteich is the pond west of the river, OpenStreetMap's way 129448986. Its
 
 #### The 11 streams
 
-Placed in the same way on 2026-12-27. The places are where OpenStreetMap's course crosses the bridge, street or boundary. Most of these waters have no rules of their own.
+Placed in the same way on 2026-12-27. The places are where OpenStreetMap's course crosses the bridge, street or boundary. Their rules are in the second table.
 
 A portrait is an article from the club's magazine that the page links to. There is one of [the three Aa and the Ahe](https://www.nwaev.de/06gewaesser/102/102_profil.pdf) (101 to 104, issue 3/2009; the page of 101 links to the sketch in its place), of the [Bühner Bach](https://www.nwaev.de/06gewaesser/110/110_profil.pdf), the [Recker Aa](https://www.nwaev.de/06gewaesser/112/112_profil.pdf) (4/2013), the [Flöte](https://www.nwaev.de/06gewaesser/125/125_profil.pdf), the [Großer Dieckfluss with the Twiehauser Bach](https://www.nwaev.de/06gewaesser/130/130_profil.pdf) and the [Nonnenbach](https://www.nwaev.de/06gewaesser/180/180_profil.pdf). Those without an issue do not name theirs, and their files are of 2007 and 2008. The Elze has none.
 
@@ -135,6 +135,25 @@ A portrait is an article from the club's magazine that the page links to. There 
 | 131 | End: the mouth in the Großer Dieckfluss | 52.43111, 8.51023 | text, PDF and sketch |
 | 180 Nonnenbach | Start: 10 m below the bridge of the Wittenfelder Allee (K 147) | 52.44470, 8.03325 | text and PDF |
 | 180 | End, approximate: 650 m farther down | 52.45033, 8.03584 | text and PDF; the sketch has another |
+
+Their rules, as version 7 of the Rule book has them. "None of its own" means that neither the page nor the PDF names one; the general rules of the permit hold there all the same. All were compared with the pages and the PDF on 2026-12-27.
+
+| Water | Rules | From |
+| --- | --- | --- |
+| 101 Deeper Aa | None of its own | text and PDF |
+| 102 Große Aa | None of its own | text and PDF |
+| 103 Schaler Aa | None of its own | text and PDF |
+| 104 Ahe | None of its own | text and PDF |
+| 110 Bühner Bach | None of its own | text and PDF |
+| 112 Recker Aa | Closed from 15 February to 15 March | text and PDF |
+| 112 | On site: parts of it are closed, and just below the Hammermühle only the north bank is allowed | sketch; text and PDF refer to the signs and closed parts alone |
+| 112 | Access: drive to the car park Alkemeier over the Maiwiese only | text and PDF |
+| 112 | Access: keep off the fields along the river; walking on the bank itself is allowed | sketch |
+| 120 Elze | None of its own | text and PDF |
+| 125 Flöte | Closed all year from the boundary of the districts down to the one between Vörden and Hörsten; none on the rest | PDF, which begins there; the text names no rule, and has the water begin at the boundary of the districts |
+| 130 Großer Dieckfluss | On site: signs on both banks mark the end, and beyond them fishing is not allowed | text and PDF |
+| 131 Twiehauser Bach | None of its own | text and PDF |
+| 180 Nonnenbach | The left bank is closed all year, so that the right one alone is allowed | PDF; the text names no bank |
 
 What the sources leave open, or say differently:
 
