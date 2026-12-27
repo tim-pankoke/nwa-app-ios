@@ -58,7 +58,7 @@ extension Rule {
 public enum RuleKind: String, Decodable, Sendable {
   /// It forbids fishing.
   case ban
-  /// It limits the rods or the bait.
+  /// It limits the rods or the bait, or forbids some of them.
   case rodsAndBait = "rods-and-bait"
   case boats
   /// The way to the Water: driving, parking and walking there.

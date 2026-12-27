@@ -102,6 +102,11 @@ struct ShippedRuleBookTests {
     #expect(report.nextChange == nil)
   }
 
+  /// As is the biotope beside the ponds, by a ban of its own.
+  @Test func eachRuleOfTheSmallDalumerTeichIsABan() throws {
+    #expect(try water(736).rules?.map(\.kind) == [.ban, .ban])
+  }
+
   /// The three ponds at Dalum are the closest to one another. A map zoomed in as
   /// far as it goes shows their pins well apart.
   @Test func noTwoWatersHaveTheirPlacesWithin50Metres() throws {

@@ -44,7 +44,7 @@ One statement of what is allowed or forbidden at a **Water**, a **Stretch** or a
 _Avoid_: Restriction, regulation
 
 **Rule kind**:
-What a **Rule** is about: a ban (Verbot), which forbids fishing; rods and bait; boats; access, which is driving, parking and walking to the **Water**; or other. Only a ban, and a Rule on rods and bait, can change a **Status**.
+What a **Rule** is about: a ban (Verbot), which forbids fishing; rods and bait, which limits them or forbids some, such as a bait; boats; access, which is driving, parking and walking to the **Water**; or other. Only a ban, and a Rule on rods and bait, can change a **Status**.
 _Avoid_: Kind alone, which is a Water's; type, category
 
 **General Rule**:
@@ -55,7 +55,7 @@ A **Rule** that depends on what a sign or a person at the **Water** says, such a
 
 **Closed season** (Schonzeit):
 The part of the year in which a species may not be caught.
-_Avoid_: Ban, which is a **Rule** that forbids fishing or a bait as such
+_Avoid_: Ban, which is a **Rule** that forbids fishing as such
 
 **Size window** (Entnahmefenster):
 The minimum and maximum size between which a fish may be kept, at the **Waters** that have one. Elsewhere there is only a minimum size.
