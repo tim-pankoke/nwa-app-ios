@@ -169,6 +169,9 @@ public struct DayOfYear: Decodable, Comparable, Sendable, CustomStringConvertibl
 /// A day of the week, in the order in which `Calendar` counts them.
 public enum Weekday: String, Decodable, CaseIterable, Sendable {
   case sunday, monday, tuesday, wednesday, thursday, friday, saturday
+
+  /// In the order of a German week.
+  static let fromMondayOn = allCases.dropFirst() + [.sunday]
 }
 
 extension Set<Weekday> {

@@ -320,9 +320,13 @@ struct ShippedRuleBookTests {
     }
   }
 
+  /// Read once, since the tests ask for it hundreds of times.
+  private static let document = Result {
+    try RuleBookDocument(data: RuleBookDocument.shippedData())
+  }
+
   func ruleBook() throws -> RuleBook {
-    let document = try RuleBookDocument(data: RuleBookDocument.shippedData())
-    return try #require(document.ruleBooks.first { $0.season == 2027 })
+    try #require(try Self.document.get().ruleBooks.first { $0.season == 2027 })
   }
 
   func waters() throws -> [Water] { try ruleBook().waters }
@@ -357,8 +361,7 @@ struct ShippedRuleBookTests {
 
   /// Those of a Water, in the order of the document.
   func lines(of number: Int) throws -> [Line] {
-    try RuleBookDocument(data: RuleBookDocument.shippedData()).lines
-      .filter { $0.water == number }
+    try Self.document.get().lines.filter { $0.water == number }
   }
 
   /// How long a Stretch is along its Line, in metres.

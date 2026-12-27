@@ -31,6 +31,7 @@ struct WaterSheetView: View {
           }
           WebLinkButton(link: sheet.clubsPage, page: $page)
         }
+        if let check = sheet.check { NoteView(note: check) }
       }
       .labelReservedIconWidth(iconWidth)
       .frame(maxWidth: .infinity, alignment: .leading)

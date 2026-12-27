@@ -72,6 +72,9 @@ public struct WaterSheet: Equatable, Sendable {
     public let signs: String?
     /// Where the sources disagree.
     public let note: String?
+    /// Where the Rule comes from. The app does not show it, only the sheet for the
+    /// Check does.
+    let source: URL
   }
 
   /// The club's Depth map of a lake. A `DepthMapModel` loads the picture.
@@ -110,6 +113,10 @@ public struct WaterSheet: Equatable, Sendable {
   public let directions: URL
   /// The club's own page of the Water.
   public let clubsPage: WebLink
+  /// When the User last checked the Water's Rules, or that nobody has checked them as
+  /// they are now. None where the app has no Rule book for the day's year, and at a
+  /// Canal Water.
+  public let check: String?
 
   public init(_ shown: WaterAtMoment) {
     let (water, report) = (shown.water, shown.statusReport)
@@ -124,15 +131,9 @@ public struct WaterSheet: Equatable, Sendable {
     rules = RuleList(shown)
     fish = FishList(shown)
     depthMap = DepthMap(of: water)
-    directions = Self.directions(to: water.place)
+    directions = water.place.directions
     clubsPage = WebLink(title: "Seite der NWA zu diesem Gewässer", address: water.page)
-  }
-
-  private static func directions(to place: Place) -> URL {
-    URL(string: "https://maps.apple.com/directions")!.appending(queryItems: [
-      URLQueryItem(name: "destination", value: "\(place.latitude),\(place.longitude)"),
-      URLQueryItem(name: "mode", value: "driving"),
-    ])
+    check = shown.ruleBookCounts ? water.checkInWords : nil
   }
 }
 
@@ -206,7 +207,7 @@ extension WaterSheet.ListedStretch {
 
 extension Bank {
   /// Its name on its own, which says from where left and right are seen.
-  fileprivate var title: String {
+  var title: String {
     let name = name.capitalizedAtItsStart
     return switch self {
     case .left, .right: "\(name) (flussabwärts gesehen)"
@@ -242,7 +243,7 @@ extension WaterSheet.DepthMap {
 
 extension [Rule] {
   /// As lines of a list, those that hold on the day first.
-  fileprivate func listed(at shown: WaterAtMoment) -> [WaterSheet.ListedRule] {
+  func listed(at shown: WaterAtMoment) -> [WaterSheet.ListedRule] {
     let day = shown.dayPart.day
     let holding = filter { $0.holds(on: day) }
     let others = filter { !$0.holds(on: day) }
@@ -261,5 +262,6 @@ extension WaterSheet.ListedRule {
       holds && rule.isAtNight ? rule.nightTimes(in: dayPart).capitalizedAtItsStart : nil
     signs = rule.isOnSite ? "Regel vor Ort: Bitte die Schilder am Gewässer beachten." : nil
     note = rule.note
+    source = rule.source
   }
 }

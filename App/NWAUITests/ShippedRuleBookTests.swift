@@ -74,7 +74,12 @@ final class ShippedRuleBookTests: XCTestCase {
     XCTAssertTrue(app.staticTexts.matching(nightBan).firstMatch.isHittable)
     XCTAssertTrue(ponds[0].isHittable, "the sheet covers more than half of the map")
     screenshot("06-night-ban-dark")
-    scroll(to: app.buttons["Route in Apple Karten"], in: app)
+    // The end of the sheet: "Noch nicht geprüft", until the User enters a Check of this
+    // Water, which must not break the journey.
+    let check = NSPredicate(
+      format: "label == 'Noch nicht geprüft' OR label BEGINSWITH 'Regeln zuletzt geprüft am '")
+    scroll(to: app.staticTexts.matching(check).firstMatch, in: app)
+    XCTAssertTrue(app.buttons["Route in Apple Karten"].isHittable)
     screenshot("07-rules-to-the-end-dark")
 
     let page = app.buttons["Seite der NWA zu diesem Gewässer"]
