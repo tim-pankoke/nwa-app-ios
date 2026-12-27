@@ -74,9 +74,15 @@ struct ShippedRuleBookTests {
     #expect(try report(on: 112, at: moment).status == status)
   }
 
-  /// Its closed parts are marked by signs.
+  /// Signs mark its closed parts. The place where one Bank alone is allowed is in the
+  /// club's sketch.
   @Test func theReckerAaHasAnOnSiteRule() throws {
-    #expect(try #require(try water(112).rules).contains { $0.isOnSite && $0.kind == .ban })
+    let onSite = try #require(try water(112).rules).filter(\.isOnSite)
+
+    #expect(onSite.map(\.kind) == [.ban])
+    for word in ["gesperrt", "unterhalb der Hammermühle", "nur am Nordufer"] {
+      #expect(onSite.first?.text.contains(word) == true, "\(word)")
+    }
   }
 
   /// 26 October, 2 November and 28 December 2027 are Tuesdays, as is 5 January.

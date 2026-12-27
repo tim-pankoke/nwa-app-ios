@@ -332,7 +332,7 @@
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=112&gewaess=fliess"
             },
             {
-              "text": "Einzelne Strecken sind gesperrt, und stellenweise ist das Angeln nur an einem Ufer erlaubt.",
+              "text": "Einzelne Strecken sind gesperrt, und kurz unterhalb der Hammermühle ist das Angeln nur am Nordufer erlaubt.",
               "kind": "ban",
               "onSite": true,
               "source": "https://www.nwaev.de/06gewaesser/112/112_skizze.pdf"
@@ -399,6 +399,7 @@
             {
               "name": "Kreisgrenze bis Mammutsee",
               "description": "Von der Grenze der Landkreise Osnabrück und Vechta bis zur Mündung in den Mammutsee (Nr. 550).",
+              "approximateEnd": true,
               "from": {
                 "latitude": 52.44555,
                 "longitude": 8.10218
@@ -421,7 +422,17 @@
               }
             }
           ],
-          "rules": []
+          "rules": [
+            {
+              "text": "Die Strecke beginnt an der Grenze der Landkreise Osnabrück und Vechta. Oberhalb davon nicht angeln.",
+              "kind": "other",
+              "stretches": [
+                "Kreisgrenze bis Mammutsee"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=125&gewaess=fliess",
+              "note": "Im Erlaubnisschein vom Dezember 2025 beginnt die Strecke erst an der Gemeindegrenze Vörden-Hörsten, rund 5 km weiter flussabwärts und nur etwa 750 m vor dem Mammutsee. Die App folgt der Seite der NWA, die danach noch bearbeitet wurde, und ihrer Skizze. Im Zweifel zählt der Erlaubnisschein."
+            }
+          ]
         },
         {
           "number": 130,
