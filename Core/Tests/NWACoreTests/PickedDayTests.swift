@@ -63,6 +63,22 @@ struct PickedDayTests {
     #expect(map.notice == nil)
   }
 
+  /// The calendar has no gap between two Seasons, so the app says why a day there
+  /// cannot be picked. Today can be, wherever it is.
+  @Test(arguments: [
+    ("2026-12-31", 2026), ("2027-01-01", nil), ("2027-12-31", nil), ("2028-01-01", 2028),
+    ("2028-06-15", nil), ("2028-12-31", 2028), ("2029-01-01", nil), ("2030-01-01", 2030),
+  ])
+  func aDayWithoutARuleBookSaysWhyItCannotBePicked(picked: String, year: Int?) throws {
+    let map = try map(seasons: [2027, 2029], at: "2028-06-15T12:00:00+02:00")
+
+    let hint = map.hintAgainstPicking(try day(picked))
+
+    #expect(
+      hint
+        == year.map { "Die App hat für \($0) keine Regeln, es gilt der Erlaubnisschein." })
+  }
+
   /// A day of the Season after it, whose Rules are others.
   @Test func aPickedDayHasTheRulesOfItsOwnSeason() throws {
     let document = try InventedRuleBook.document(seasons: [

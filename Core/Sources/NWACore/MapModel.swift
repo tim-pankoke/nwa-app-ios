@@ -67,13 +67,25 @@ public final class MapModel {
     pickedDay.map(ShownMoment.init(pickedDay:)) ?? ShownMoment(now: now)
   }
 
-  /// Shows the day that the moment lies in, on the map and in an open Water. It has
-  /// to be today or a day of a Season that has a Rule book, or nothing changes.
+  /// Shows the day that the moment lies in, on the map and in an open Water. Nothing
+  /// changes where there is a hint against it.
   public func pick(_ moment: Date) {
     let (day, now) = (Day(of: moment), now())
-    guard let document, document.hasRuleBook(for: day.year) || day == Day(of: now) else { return }
+    guard hint(againstPicking: day, today: Day(of: now)) == nil else { return }
     pickedDay = day
     update(at: now)
+  }
+
+  /// Why the day that the moment lies in cannot be picked, or none where it can: it
+  /// has to be today, or a day of a Season that has a Rule book. The days to pick from
+  /// have others where a year between two Seasons has none.
+  public func hintAgainstPicking(_ moment: Date) -> String? {
+    hint(againstPicking: Day(of: moment), today: Day(of: now()))
+  }
+
+  private func hint(againstPicking day: Day, today: Day) -> String? {
+    guard let document, !document.hasRuleBook(for: day.year), day != today else { return nil }
+    return RuleBook.noRules(for: day.year)
   }
 
   /// Shows today again.

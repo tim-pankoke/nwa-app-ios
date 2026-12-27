@@ -61,7 +61,9 @@ extension View {
   /// Shows the choice of the day for the map, in a sheet over this view.
   func dayPicker(isPresented: Binding<Bool>, for model: MapModel) -> some View {
     sheet(isPresented: isPresented) {
-      if let choice = model.dayChoice { DayPickerView(choice: choice, pick: model.pick) }
+      if let choice = model.dayChoice {
+        DayPickerView(choice: choice, hintAgainst: model.hintAgainstPicking, pick: model.pick)
+      }
     }
   }
 }
@@ -70,13 +72,19 @@ extension View {
 /// confirms it, so that also the one marked at first can be picked.
 private struct DayPickerView: View {
   let choice: MapModel.DayChoice
+  /// Why a day of the calendar cannot be picked, or none where it can.
+  let hintAgainst: (Date) -> String?
   let pick: (Date) -> Void
 
   @State private var day: Date
   @Environment(\.dismiss) private var dismiss
 
-  init(choice: MapModel.DayChoice, pick: @escaping (Date) -> Void) {
+  init(
+    choice: MapModel.DayChoice, hintAgainst: @escaping (Date) -> String?,
+    pick: @escaping (Date) -> Void
+  ) {
     self.choice = choice
+    self.hintAgainst = hintAgainst
     self.pick = pick
     _day = State(initialValue: choice.initialDay)
   }
@@ -87,6 +95,15 @@ private struct DayPickerView: View {
         DatePicker("Tag", selection: $day, in: choice.days, displayedComponents: .date)
           .datePickerStyle(.graphical)
           .padding(.horizontal)
+      }
+      .safeAreaInset(edge: .bottom) {
+        if let hint = hintAgainst(day) {
+          Label(hint, systemImage: "info.circle")
+            .font(.subheadline)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .background(Color(.systemBackground))
+        }
       }
       .navigationTitle("Tag wählen")
       .navigationBarTitleDisplayMode(.inline)
@@ -99,6 +116,7 @@ private struct DayPickerView: View {
             pick(day)
             dismiss()
           }
+          .disabled(hintAgainst(day) != nil)
         }
       }
     }

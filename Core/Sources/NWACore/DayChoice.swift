@@ -29,7 +29,7 @@ extension MapModel {
     public let accessibilityLabel: String
     /// Whether it is a Picked day, and not today.
     public let isPickedDay: Bool
-    /// The days there are to pick: from the first moment of the first Season that
+    /// The days there are to pick from: from the first moment of the first Season that
     /// has a Rule book to the last second of the last one.
     public let days: ClosedRange<Date>
     /// 12:00 on the day that the choice begins with: the one the map shows or, where
