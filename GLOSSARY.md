@@ -86,7 +86,7 @@ _Avoid_: Quota, bag limit
 A binding notice of the club's board, which may change a **Rule** between two **Permits**.
 
 **Status**:
-What the app works out from the **Rules** for a **Water**, a **Stretch** or a **Bank** at a point in time: closed (red), limited (yellow), open (green), or unknown (grey). A **Canal Water** has none.
+What the app works out from the **Rules** for a **Water**, a **Stretch** or a **Bank** at a point in time: closed (red), limited (yellow), open (green), or unknown (grey). On a **Picked day** it is that at 12:00. A **Canal Water** has none.
 _Avoid_: State, which is Lower Saxony or North Rhine-Westphalia
 
 **Closed** (gesperrt):
@@ -107,6 +107,10 @@ The first later moment of the **Season** at which the **Status** is another one,
 **Night** (Nacht):
 The time from sunset to the next sunrise at the **Place** of a **Water**, to the minute, as the app works it out. A **Rule** may hold at night only. Where its period, its weekday or the **Season** ends, it ends at midnight, in the middle of the night.
 _Avoid_: Evening, darkness
+
+**Picked day** (Gewählter Tag):
+A day of a **Season** other than today that the User has picked on the map. The map and an open **Water** then show that day in place of today, with the **Status** at 12:00 and the bans in the **Nights** before and after it, until the User returns to today, the day itself comes, or the app starts anew. Today is never one.
+_Avoid_: Selected or chosen day, date
 
 **Season** (Saison):
 The calendar year that a **Permit**, and with it the app's **Rules**, holds for.

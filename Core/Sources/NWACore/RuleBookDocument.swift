@@ -46,6 +46,8 @@ public struct RuleBookDocument: Equatable, Sendable {
     return ruleBooks.first { $0.season == year } ?? ruleBooks.max { $0.season < $1.season }
   }
 
+  func hasRuleBook(for year: Int) -> Bool { ruleBooks.contains { $0.season == year } }
+
   /// The Lines of a Water, in the document's order.
   func lines(of water: Water) -> [Line] { lines.filter { $0.water == water.number } }
 

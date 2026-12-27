@@ -31,27 +31,29 @@ extension WaterSheet {
 }
 
 extension WaterSheet.FishList {
-  init?(_ now: WaterAtMoment) {
-    guard let species = now.species else { return nil }
+  init?(_ shown: WaterAtMoment) {
+    guard let species = shown.species else { return nil }
     title = "Fische"
-    note = now.water.fish?.note
+    note = shown.water.fish?.note
     let others: [WaterSheet.FishTable] = [
       .notToBeKept(of: species), .sizes(of: species), .dailyLimits(of: species),
       .toBeTakenOut(of: species),
     ]
     tables =
-      [.closedSeasons(of: species, on: now.dayPart.day)] + others.filter { !$0.lines.isEmpty }
+      [.closedSeasons(of: species, at: shown.moment)] + others.filter { !$0.lines.isEmpty }
   }
 }
 
 extension WaterSheet.FishTable {
-  fileprivate static func closedSeasons(of species: [Species], on day: Day) -> Self {
+  fileprivate static func closedSeasons(of species: [Species], at moment: ShownMoment) -> Self {
+    let day = moment.day.dayOfYear
     let lines = lines(of: species.filter { $0.keeping == .allowed }) { values in
-      values.closedSeason.flatMap { $0.contains(day.dayOfYear) ? $0.endInWords : nil }
+      values.closedSeason.flatMap { $0.contains(day) ? $0.endInWords : nil }
     }
+    let then = moment.adverb.capitalizedAtItsStart
     return Self(
       title: "In der Schonzeit", lines: lines,
-      hints: lines.isEmpty ? ["Zurzeit ist keine Art in der Schonzeit."] : [])
+      hints: lines.isEmpty ? ["\(then) ist keine Art in der Schonzeit."] : [])
   }
 
   fileprivate static func notToBeKept(of species: [Species]) -> Self {

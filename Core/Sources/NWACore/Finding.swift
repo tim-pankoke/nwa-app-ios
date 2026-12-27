@@ -5,35 +5,54 @@ import Foundation
 struct WaterPart {
   let stretch: Stretch?
   let bank: Bank?
-  /// The Water's own Rules that hold there.
+  /// The Water's own Rules that hold there in its Season.
   let rules: [Rule]
+  /// These, and those of the other Seasons that the app has Rules for. Another Season
+  /// may split the Water in other ways: only its Rules for all of this Part count.
+  private let rulesBySeason: [Int: [Rule]]
   /// Whether bans leave no moment of the year out, also where several of them make
   /// it up.
   let isClosedAllYear: Bool
 
-  init(stretch: Stretch? = nil, bank: Bank? = nil, rules: [Rule]) {
+  /// The Rules are all that the Water has of its own in each Season.
+  init(
+    stretch: Stretch? = nil, bank: Bank? = nil, in season: Int, with rulesBySeason: [Int: [Rule]]
+  ) {
     self.stretch = stretch
     self.bank = bank
-    self.rules =
-      stretch.map { stretch in rules.filter { $0.holds(at: stretch, on: bank) } } ?? rules
-    let bans = self.rules.filter {
+    self.rulesBySeason = rulesBySeason.mapValues { rules in
+      rules.filter { rule in
+        stretch.map { rule.holds(at: $0, on: bank) } ?? !rule.isOfAPart
+      }
+    }
+    rules = self.rulesBySeason[season] ?? []
+    let bans = rules.filter {
       $0.kind == .ban && !$0.isOnSite && !$0.isAtNight && $0.weekdays.areTheWholeWeek
     }
     isClosedAllYear =
       bans.contains { $0.periods.isEmpty } || bans.flatMap(\.periods).makeUpTheYear
   }
+
+  /// The Rules that hold there in the part of a day: none in a year for which the app
+  /// has no Rules.
+  func rules(in dayPart: DayPart) -> [Rule] {
+    (rulesBySeason[dayPart.day.year] ?? []).filter { $0.holds(in: dayPart) }
+  }
 }
 
 extension Water {
-  /// Its Parts: its Stretches, each by its Banks where it has any, or the whole
-  /// Water. Without Rules nothing tells the Banks of a Stretch apart.
-  func parts(with rules: [Rule]?) -> [WaterPart] {
-    guard !stretches.isEmpty else { return [WaterPart(rules: rules ?? [])] }
+  /// Its Parts in the Season: its Stretches, each by its Banks where it has any, or
+  /// the whole Water. The Rules are its own in each Season. Without any for this one
+  /// nothing tells the Banks of a Stretch apart.
+  func parts(in season: Int, with rulesBySeason: [Int: [Rule]]) -> [WaterPart] {
+    func part(_ stretch: Stretch?, _ bank: Bank?) -> WaterPart {
+      WaterPart(stretch: stretch, bank: bank, in: season, with: rulesBySeason)
+    }
+    if stretches.isEmpty { return [part(nil, nil)] }
+    let hasRules = rulesBySeason[season] != nil
     return stretches.flatMap { stretch in
-      guard let rules, !stretch.banks.isEmpty else {
-        return [WaterPart(stretch: stretch, rules: rules ?? [])]
-      }
-      return stretch.banks.map { WaterPart(stretch: stretch, bank: $0, rules: rules) }
+      hasRules && !stretch.banks.isEmpty
+        ? stretch.banks.map { part(stretch, $0) } : [part(stretch, nil)]
     }
   }
 }
@@ -53,18 +72,26 @@ struct Finding {
   /// Those closed all year, which make none beside others.
   let closedAllYear: [WaterPart]
   let dayPart: DayPart
+  /// The moment that the map and the sheets show. The part of a day may be a later
+  /// one, or an earlier one.
+  let moment: ShownMoment
   /// The one that the Parts share, or limited where they differ.
   let status: Status
 
-  init(of waterParts: [WaterPart], in dayPart: DayPart) {
+  init(of waterParts: [WaterPart], in dayPart: DayPart, at moment: ShownMoment) {
     let others = waterParts.filter { !$0.isClosedAllYear }
     self.init(
       of: others.isEmpty ? waterParts : others,
-      closedAllYear: others.isEmpty ? [] : waterParts.filter(\.isClosedAllYear), in: dayPart)
+      closedAllYear: others.isEmpty ? [] : waterParts.filter(\.isClosedAllYear), in: dayPart,
+      at: moment)
   }
 
-  private init(of waterParts: [WaterPart], closedAllYear: [WaterPart], in dayPart: DayPart) {
+  private init(
+    of waterParts: [WaterPart], closedAllYear: [WaterPart], in dayPart: DayPart,
+    at moment: ShownMoment
+  ) {
     self.dayPart = dayPart
+    self.moment = moment
     self.closedAllYear = closedAllYear
     parts = waterParts.map { Part($0, in: dayPart) }
     let first = parts[0].status
@@ -72,19 +99,25 @@ struct Finding {
   }
 
   /// What they make of it in the part of a day after it.
-  var next: Finding {
-    Finding(of: parts.map(\.waterPart), closedAllYear: closedAllYear, in: dayPart.next)
+  var next: Finding { finding(in: dayPart.next) }
+
+  /// What they make of it in another part of a day.
+  private func finding(in dayPart: DayPart) -> Finding {
+    Finding(
+      of: parts.map(\.waterPart), closedAllYear: closedAllYear, in: dayPart, at: moment)
   }
 
   var report: StatusReport {
-    StatusReport(status: status, reason: reason, nextChange: NextChange(after: self))
+    StatusReport(
+      status: status, reason: reason, nightBans: moment.isOfPickedDay ? nightBans : [],
+      nextChange: NextChange(after: self))
   }
 }
 
 extension Finding.Part {
   fileprivate init(_ waterPart: WaterPart, in dayPart: DayPart) {
     self.waterPart = waterPart
-    let holding = waterPart.rules.filter { $0.holds(in: dayPart) }
+    let holding = waterPart.rules(in: dayPart)
     let bans = holding.filter { $0.kind == .ban }
     let limits = holding.filter { $0.kind == .rodsAndBait && !$0.holdsAllYear }
     (status, deciding) =
@@ -92,11 +125,61 @@ extension Finding.Part {
   }
 }
 
+// The nights before and after a day, in German.
+
+extension Finding {
+  /// The bans in the nights before and after the day, each in a sentence. The
+  /// finding is that of the day from sunrise to sunset.
+  fileprivate var nightBans: [String] {
+    [dayPart.previous.previous, dayPart.next].compactMap(ban(inNightFrom:))
+  }
+
+  /// The ban in the night that begins with this sunset, such as "In der Nacht zum
+  /// 16. Juni ist das Angeln von Sonnenuntergang um 21:52 Uhr bis Mitternacht
+  /// verboten.", or none where fishing is allowed in all of it, or where only a ban
+  /// of the day itself goes on in it.
+  private func ban(inNightFrom sunset: DayPart) -> String? {
+    let halves = [sunset, sunset.next]
+    let banned = parts.filter { part in halves.contains(where: part.hasAnotherBan(in:)) }
+      .map(\.waterPart)
+    let bannedHalves = halves.filter { half in banned.contains { $0.isClosed(in: half) } }
+    guard let first = bannedHalves.first, let last = bannedHalves.last else { return nil }
+    // Where fishing is banned on the day before the night too, or on the one after
+    // it, the ban has no beginning, or no end, in the night.
+    func reaches(from half: DayPart, to neighbor: DayPart) -> Bool {
+      banned.filter { $0.isClosed(in: half) }.allSatisfy { $0.isClosed(in: neighbor) }
+    }
+    let times = DayPart.times(
+      from: reaches(from: first, to: first.previous) ? nil : first,
+      until: reaches(from: last, to: last.next) ? nil : last.next)
+    let isEverywhere = bannedHalves.allSatisfy { finding(in: $0).status == .closed }
+    let scope = isEverywhere ? "" : " an einem Teil des Gewässers"
+    let night = sunset.next.day.nightBefore.capitalizedAtItsStart
+    return "\(night) ist das Angeln\(scope) \(times) verboten."
+  }
+}
+
+extension Finding.Part {
+  /// Whether it is closed in another part of a day, and by none of the bans that
+  /// close it in this one.
+  fileprivate func hasAnotherBan(in other: DayPart) -> Bool {
+    let then = Finding.Part(waterPart, in: other)
+    return then.status == .closed && !then.deciding.contains(where: deciding.contains)
+  }
+}
+
+extension WaterPart {
+  fileprivate func isClosed(in dayPart: DayPart) -> Bool {
+    Finding.Part(self, in: dayPart).status == .closed
+  }
+}
+
 // Why the Status is what it is, in German.
 
 extension Finding {
   fileprivate var reason: String {
-    let reason = parts.allSatisfy { $0.status == status } ? sharedReason : whereFishingIsAllowed
+    let reason =
+      parts.allSatisfy { $0.status == status } ? sharedReason : whereFishingIsAllowed
     // Where a Part that counts is closed, the reason already says that fishing is
     // allowed nowhere, or only where it names.
     if isClosedSomewhere || closedAllYear.isEmpty { return reason + "." }
@@ -109,14 +192,28 @@ extension Finding {
   /// Where the Parts share a Status.
   private var sharedReason: String {
     switch status {
-    case .closed: longestRuleOfAll?.reason(in: dayPart) ?? "Angeln ist zurzeit überall verboten"
+    case .closed:
+      longestRuleOfAll.map(reason(for:)) ?? "Angeln ist \(moment.adverb) überall verboten"
     case .limited:
-      longestRuleOfAll?.reason(in: dayPart)
-        ?? "Ruten und Köder sind zurzeit überall eingeschränkt, wo Angeln erlaubt ist"
+      longestRuleOfAll.map(reason(for:))
+        ?? "Ruten und Köder sind \(moment.adverb) überall eingeschränkt, wo Angeln erlaubt ist"
     case .open, .unknown:
-      "Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt"
+      moment.adverbOfStatus.capitalizedAtItsStart
+        + " ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt"
         + unlessASignSaysOtherwise(at: parts)
     }
+  }
+
+  /// Why the Rule, which holds then, closes or limits the Water, and at night with the
+  /// times of that night.
+  private func reason(for rule: Rule) -> String {
+    let times = rule.times(on: dayPart.day)
+    let tonight =
+      rule.isAtNight
+      ? ", \(moment.dayInWords(atNight: true)) \(rule.nightTimes(in: dayPart))" : ""
+    return rule.kind == .ban
+      ? "Angeln ist \(times) verboten\(tonight)"
+      : "Ruten und Köder sind \(times) eingeschränkt\(tonight)"
   }
 
   /// Of the Rules whose times decide the Status at each Part, the one that
@@ -124,9 +221,9 @@ extension Finding {
   private var longestRuleOfAll: Rule? {
     parts[0].deciding
       .filter { rule in
-        let reason = rule.reason(in: dayPart)
+        let reason = reason(for: rule)
         return parts.dropFirst().allSatisfy { part in
-          part.deciding.contains { $0.reason(in: dayPart) == reason }
+          part.deciding.contains { self.reason(for: $0) == reason }
         }
       }
       .max { $0.end(from: dayPart).start < $1.end(from: dayPart).start }
@@ -168,17 +265,5 @@ extension Finding {
       if !names.contains(name) { names.append(name) }
     }
     return names.formatted(.list(type: .and).locale(.german))
-  }
-}
-
-extension Rule {
-  /// Why it closes or limits its Water in the part of a day, in which it holds,
-  /// and at night with the times of that night.
-  fileprivate func reason(in dayPart: DayPart) -> String {
-    let times = times(on: dayPart.day)
-    let tonight = isAtNight ? ", heute Nacht \(timesTonight(in: dayPart))" : ""
-    return kind == .ban
-      ? "Angeln ist \(times) verboten\(tonight)"
-      : "Ruten und Köder sind \(times) eingeschränkt\(tonight)"
   }
 }

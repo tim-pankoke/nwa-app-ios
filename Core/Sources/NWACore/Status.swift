@@ -31,6 +31,10 @@ public struct StatusReport: Equatable, Sendable {
   public let status: Status
   /// Why, in one German sentence.
   public let reason: String
+  /// On a Picked day the bans in the nights before and after it, each in one German
+  /// sentence with its times. A ban that closes the day too is not among them, since
+  /// the reason names it. Today has none, since its Status turns with the night.
+  public let nightBans: [String]
   /// The first later moment of the Season at which the Status is another one, or
   /// none where the Season has no such moment left.
   public let nextChange: NextChange?
@@ -73,10 +77,15 @@ public struct WaterAtMoment: Sendable {
   let season: Int
   /// The part of the day at the Water's place that the moment lies in.
   let dayPart: DayPart
+  /// The moment itself, with the words for its day.
+  let moment: ShownMoment
   /// The Water's own Rules that count at the moment. They are none where the app
   /// has none: nobody has entered them, the day is outside the Season, or it is a
   /// Canal Water.
   let rules: [Rule]?
+  /// The Parts that these Rules tell apart. Without them they are the Stretches, or
+  /// the whole Water.
+  private let parts: [WaterPart]
   /// What these Rules make of the Water, and none without them.
   private let finding: Finding?
   /// The species with what holds for them there, also where nobody has entered the
@@ -85,15 +94,26 @@ public struct WaterAtMoment: Sendable {
   /// Says that a Predator Rule holds there on the day, or none where none does.
   let lureNotice: LureNotice?
 
-  fileprivate init(_ water: Water, of ruleBook: RuleBook, at moment: Date) {
+  /// The Rule books are those there are, its own among them: the night at the turn of
+  /// the year has the bans of two.
+  fileprivate init(
+    _ water: Water, of ruleBook: RuleBook, among ruleBooks: [RuleBook], at moment: ShownMoment
+  ) {
     self.water = water
     season = ruleBook.season
-    let dayPart = DayPart(of: moment, at: water.place)
+    self.moment = moment
+    let dayPart = DayPart(of: moment.date, at: water.place)
     self.dayPart = dayPart
     // Whether the Rule book has a say there at the moment.
     let counts = water.kind.canHaveRules && dayPart.day.year == season
     rules = counts ? water.rules : nil
-    finding = rules.map { Finding(of: water.parts(with: $0), in: dayPart) }
+    let rulesBySeason = ruleBooks.compactMap { ruleBook in
+      ruleBook.water(water.number)?.rules.map { (ruleBook.season, $0) }
+    }
+    parts = water.parts(
+      in: season,
+      with: rules == nil ? [:] : Dictionary(rulesBySeason, uniquingKeysWith: { first, _ in first }))
+    finding = rules == nil ? nil : Finding(of: parts, in: dayPart, at: moment)
     species = counts ? ruleBook.fish?.species(in: water.state, replacedBy: water.fish) : nil
     let predatorRules = counts ? water.predatorRules ?? ruleBook.predatorRules : nil
     // It follows the reason for the Status, which speaks of the Water's own Rules.
@@ -106,7 +126,8 @@ public struct WaterAtMoment: Sendable {
   /// the report.
   var status: Status? { water.kind.canHaveRules ? finding?.status ?? .unknown : nil }
 
-  /// The Status with its reason and its next change, or none for a Canal Water.
+  /// The Status with its reason, on a Picked day the bans in the nights beside it, and
+  /// its next change, or none for a Canal Water.
   public var statusReport: StatusReport? {
     guard let status else { return nil }
     guard let finding else {
@@ -117,7 +138,7 @@ public struct WaterAtMoment: Sendable {
         Die Regeln dieses Gewässers sind in der App noch nicht eingetragen, \
         es gilt der Erlaubnisschein.
         """ : RuleBook.noRules(for: year)
-      return StatusReport(status: status, reason: reason, nextChange: nil)
+      return StatusReport(status: status, reason: reason, nightBans: [], nextChange: nil)
     }
     return finding.report
   }
@@ -125,7 +146,7 @@ public struct WaterAtMoment: Sendable {
   /// Each Part with what the Rules make of it alone, and with nothing where the
   /// app has none.
   private var partFindings: [(part: WaterPart, finding: Finding?)] {
-    water.parts(with: rules).map { ($0, rules == nil ? nil : Finding(of: [$0], in: dayPart)) }
+    parts.map { ($0, rules == nil ? nil : Finding(of: [$0], in: dayPart, at: moment)) }
   }
 
   /// Each Part with its Status, which looks at no later moment. A Canal Water has
@@ -145,17 +166,26 @@ public struct WaterAtMoment: Sendable {
 }
 
 extension RuleBook {
-  /// Its Water with that number at the moment, or none where it has no such
-  /// Water.
-  public func water(_ number: Int, at moment: Date) -> WaterAtMoment? {
-    waters.first { $0.number == number }
-      .map { WaterAtMoment($0, of: self, at: moment) }
+  /// Its Water with that number now, or none where it has no such Water.
+  public func water(_ number: Int, at now: Date) -> WaterAtMoment? {
+    water(number, at: ShownMoment(now: now), among: [self])
   }
 
-  /// All its Waters at the moment, in the document's order.
-  func waters(at moment: Date) -> [WaterAtMoment] {
-    waters.map { WaterAtMoment($0, of: self, at: moment) }
+  /// Its Water with that number at the moment, or none where it has no such
+  /// Water. The Rule books are all those of the document.
+  func water(
+    _ number: Int, at moment: ShownMoment, among ruleBooks: [RuleBook]
+  ) -> WaterAtMoment? {
+    water(number).map { WaterAtMoment($0, of: self, among: ruleBooks, at: moment) }
   }
+
+  /// All its Waters at the moment, in the document's order, for their pins and lines,
+  /// which name no nights.
+  func waters(at moment: ShownMoment) -> [WaterAtMoment] {
+    waters.map { WaterAtMoment($0, of: self, among: [self], at: moment) }
+  }
+
+  fileprivate func water(_ number: Int) -> Water? { waters.first { $0.number == number } }
 
   /// The first later moment at which a Water may have another Status or another
   /// sheet: the next midnight in Berlin or, at a Water with a Rule that holds at
@@ -183,8 +213,7 @@ extension NextChange {
       guard after.dayPart.day.year == finding.dayPart.day.year else { return nil }
     } while after.status == before.status
 
-    let needsDay = !after.dayPart.isFirstOfItsTurn(after: finding.dayPart)
-    let turnInWords = after.dayPart.beginning(withDay: needsDay)
+    let turnInWords = finding.moment.beginning(of: after.dayPart, after: finding.dayPart)
     let (cause, beginning): (Cause, String) =
       switch after.dayPart.turn {
       case .sunrise: (.sunrise, turnInWords)

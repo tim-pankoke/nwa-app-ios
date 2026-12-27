@@ -127,8 +127,8 @@ struct WaterSheetTests {
       list.rules.map(\.text) == [
         "Immer.", "Im Sommer.", "Im Winter.", "Nach Schild.", "Mittwochs.",
       ])
-    #expect(list.rules.map(\.today) == ["Gilt heute", "Gilt heute", nil, nil, nil])
-    #expect(list.rules.allSatisfy { $0.tonight == nil })
+    #expect(list.rules.map(\.holding) == ["Gilt heute", "Gilt heute", nil, nil, nil])
+    #expect(list.rules.allSatisfy { $0.nightTimes == nil })
   }
 
   @Test(
@@ -189,8 +189,9 @@ struct WaterSheetTests {
         "Nachts, 1. Mai bis 30. Juni", "Nachts, 1. Dezember bis 31. Dezember", "Nachts",
         "Montags nachts",
       ])
-    #expect(list.rules.map(\.tonight) == [tonight, nil, nil, nil])
-    #expect(list.rules.map(\.today) == [tonight == nil ? nil : "Gilt heute Nacht", nil, nil, nil])
+    #expect(list.rules.map(\.nightTimes) == [tonight, nil, nil, nil])
+    #expect(
+      list.rules.map(\.holding) == [tonight == nil ? nil : "Gilt heute Nacht", nil, nil, nil])
   }
 
   /// The app has no Rules for the morning after it.
@@ -199,7 +200,7 @@ struct WaterSheetTests {
 
     let list = try #require(try sheet(withRules: rules, at: "2027-12-31T12:00:00+01:00").rules)
 
-    #expect(list.rules.map(\.tonight) == ["Von Sonnenuntergang um 16:24 Uhr bis Mitternacht"])
+    #expect(list.rules.map(\.nightTimes) == ["Von Sonnenuntergang um 16:24 Uhr bis Mitternacht"])
   }
 
   /// No date decides whether one holds, so the sheet does not say that it does.
@@ -213,7 +214,7 @@ struct WaterSheetTests {
     let list = try #require(try sheet(withRules: rules, at: "2027-06-15T12:00:00+02:00").rules)
 
     #expect(list.rules.map(\.times) == ["Ganzjährig", nil, "1. Juni bis 30. Juni"])
-    #expect(list.rules.map(\.today) == ["Gilt heute", nil, nil])
+    #expect(list.rules.map(\.holding) == ["Gilt heute", nil, nil])
     let signs = "Regel vor Ort: Bitte die Schilder am Gewässer beachten."
     #expect(list.rules.map(\.signs) == [nil, signs, signs])
   }
@@ -301,7 +302,7 @@ struct WaterSheetTests {
     #expect(stretch.parts.map(\.look) == [.status(.closed), .status(.open)])
     #expect(
       stretch.parts.map { $0.rules.map(\.text) } == [["Links im Juni.", "Links im Mai."], []])
-    #expect(stretch.parts.first?.rules.map(\.today) == ["Gilt heute", nil])
+    #expect(stretch.parts.first?.rules.map(\.holding) == ["Gilt heute", nil])
     #expect(stretch.rules.map(\.text) == ["Beide.", "Die Strecke."])
     #expect(sheet.rules == nil)
   }

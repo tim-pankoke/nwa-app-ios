@@ -32,13 +32,13 @@ extension Rule {
   /// Sonnenuntergang um 21:52 Uhr bis Sonnenaufgang um 5:05 Uhr". It has to hold
   /// on that day. In the first and the last night of its times or of the Season,
   /// it begins or ends at midnight.
-  func timesTonight(in dayPart: DayPart) -> String {
+  func nightTimes(in dayPart: DayPart) -> String {
     let night = dayPart.isNight ? dayPart : dayPart.next
     let untilMidnight = night.turn == .sunset ? night : night.previous
     let holdsBeforeMidnight =
       untilMidnight.day.year == dayPart.day.year && holds(in: untilMidnight)
     let first = holdsBeforeMidnight ? untilMidnight : untilMidnight.next
-    return "von \(first.beginning()) bis \(end(from: first).beginning())"
+    return DayPart.times(from: first, until: end(from: first))
   }
 }
 
@@ -58,6 +58,23 @@ extension DayPart {
     case .sunset: "Sonnenuntergang\(time)"
     }
   }
+
+  /// The times in a night from what the first part of a day begins with to what the
+  /// last one does, such as "von Sonnenuntergang um 21:52 Uhr bis Mitternacht". They
+  /// are open to the side where one is missing, such as "ab Mitternacht".
+  static func times(from first: DayPart?, until end: DayPart?) -> String {
+    switch (first?.beginning(), end?.beginning()) {
+    case (let first?, let end?): "von \(first) bis \(end)"
+    case (let first?, nil): "ab \(first)"
+    case (nil, let end?): "bis \(end)"
+    case (nil, nil): "durchgehend"
+    }
+  }
+}
+
+extension Day {
+  /// The night that ends on it, such as "in der Nacht zum 16. Juni".
+  var nightBefore: String { "in der Nacht zum \(dayOfYear.text)" }
 }
 
 extension Period {

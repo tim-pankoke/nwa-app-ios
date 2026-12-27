@@ -4,6 +4,7 @@ import SwiftUI
 /// The sheet of a Water, over the map: first at half height.
 struct WaterSheetView: View {
   let sheet: WaterSheet
+  let returnToToday: () -> Void
 
   @State private var page: WebPage?
   @ScaledMetric private var iconWidth = 24
@@ -30,7 +31,11 @@ struct WaterSheetView: View {
       .labelReservedIconWidth(iconWidth)
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding()
-      .padding(.top)
+      // The Picked day above it has room of its own.
+      .padding(.top, sheet.pickedDay == nil ? nil : 0)
+    }
+    .safeAreaInset(edge: .top) {
+      if let day = sheet.pickedDay { PickedDayView(day: day, returnToToday: returnToToday) }
     }
     .id(sheet.number)
     .presentationDetents([.medium, .large])
@@ -58,7 +63,8 @@ struct WaterSheetView: View {
     }
   }
 
-  /// The Status with its reason and its next change, and the notice on lures.
+  /// The Status with its reason, the bans in the nights beside a Picked day and the next
+  /// change, and the notice on lures.
   private var answer: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack {
@@ -68,6 +74,7 @@ struct WaterSheetView: View {
           .accessibilityAddTraits(.isHeader)
       }
       Text(sheet.answer.text)
+      NightBansView(nightBans: sheet.answer.nightBans)
       if let nextChange = sheet.answer.nextChange { Text(nextChange) }
       if let link = sheet.answer.link { WebLinkButton(link: link, page: $page) }
       if let lureNotice = sheet.lureNotice {

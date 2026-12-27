@@ -272,6 +272,49 @@ struct MapLinesTests {
     #expect(map.lines.map(\.look) == [.status(.open)])
   }
 
+  /// The left Bank is closed in June, and the right one in July.
+  @Test func theLinesFollowThePickedDayAndReturnToToday() throws {
+    let map = try map(
+      ofRiverThrough: [[52.40, 8.0], [52.42, 8.0]],
+      stretches: [
+        InventedRuleBook.stretch(banks: ["left", "right"], from: [52.40, 8.0], to: [52.42, 8.0])
+      ],
+      rules: [
+        InventedRuleBook.rule(periods: [("06-01", "06-30")], banks: ["left"]),
+        InventedRuleBook.rule(periods: [("07-01", "07-31")], banks: ["right"]),
+      ])
+    map.zoom(toMetresPerPoint: 4)
+    let today = map.lines
+    #expect(today.map(\.look) == [.status(.closed), .status(.open)])
+
+    map.pick(try Date("2027-07-03T09:30:00+02:00", strategy: .iso8601))
+    #expect(map.lines.map(\.look) == [.status(.open), .status(.closed)])
+
+    // Another zoom works the lines out anew, for the same day.
+    map.zoom(toMetresPerPoint: 1)
+    #expect(map.lines.map(\.look) == [.status(.open), .status(.closed)])
+
+    map.zoom(toMetresPerPoint: 4)
+    map.returnToToday()
+    #expect(map.lines == today)
+  }
+
+  /// At the end of 2026 the only Rule book is that of 2027, whose Rules tell the Banks
+  /// apart.
+  @Test func beforeTheFirstSeasonTheLinesAreSplitByBankOnAPickedDayOnly() throws {
+    let stretch = InventedRuleBook.stretch(
+      banks: ["left", "right"], from: [52.40, 8.0], to: [52.42, 8.0])
+    let map = try map(
+      of: [river(stretches: [stretch], rules: [InventedRuleBook.rule(banks: ["left"])])],
+      lines: [[[52.40, 8.0], [52.42, 8.0]]], at: "2026-12-27T12:00:00+01:00")
+    map.zoom(toMetresPerPoint: 4)
+    #expect(map.lines.map(\.look) == [.status(.unknown)])
+
+    map.pick(try Date("2027-01-01T09:30:00+01:00", strategy: .iso8601))
+
+    #expect(map.lines.map(\.look) == [.status(.closed), .status(.open)])
+  }
+
   /// Without Rules nothing tells the Banks apart.
   @Test func whereTheAppHasNoRulesTheLinesAreGreyAndNotSplitByBank() throws {
     let stretch = InventedRuleBook.stretch(
@@ -342,6 +385,19 @@ struct MapLinesTests {
     #expect(map.openSheet?.number == 505)
   }
 
+  @Test func aTapOnALineOpensItsWaterOnThePickedDay() throws {
+    let map = try map(
+      ofRiverThrough: [[52.40, 8.0], [52.42, 8.0]],
+      rules: [InventedRuleBook.rule(periods: [("07-01", "07-31")])])
+    map.zoom(toMetresPerPoint: 4)
+    map.pick(try Date("2027-07-03T09:30:00+02:00", strategy: .iso8601))
+
+    map.tap(at: try #require(Place(latitude: 52.41, longitude: 8.0)))
+
+    #expect(map.openSheet?.pickedDay == "Samstag, 3. Juli 2027")
+    #expect(map.openSheet?.look == .status(.closed))
+  }
+
   /// Two rivers that run north beside one another, and a lake at 52.45, 8.1.
   private func mapOfTwoRivers() throws -> MapModel {
     try map(
@@ -370,15 +426,17 @@ struct MapLinesTests {
     try map(of: [river(stretches: stretches, rules: rules)], lines: [course])
   }
 
-  /// The map in June, with these Lines, all of the first Water unless told else.
+  /// The map in June unless told else, with these Lines, all of the first Water unless
+  /// told else.
   private func map(
-    of waters: [[String: Any]], lines: [[[Double]]], ofWaters numbers: [Int]? = nil
+    of waters: [[String: Any]], lines: [[[Double]]], ofWaters numbers: [Int]? = nil,
+    at now: String = "2027-06-15T12:00:00+02:00"
   ) throws -> MapModel {
     let numbers = numbers ?? lines.map { _ in 142 }
     let document = try InventedRuleBook.document(
       seasons: [2027: waters],
       lines: zip(numbers, lines).map { InventedRuleBook.line(of: $0, $1) })
-    let moment = try Date("2027-06-15T12:00:00+02:00", strategy: .iso8601)
+    let moment = try Date(now, strategy: .iso8601)
     return MapModel(launch: .invented(with: document, now: { moment }))
   }
 
