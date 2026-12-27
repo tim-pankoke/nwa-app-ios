@@ -30,6 +30,7 @@ public final class MapModel {
 
   @ObservationIgnored private let now: @Sendable () -> Date
   @ObservationIgnored private let latestDocument: LatestDocument
+  @ObservationIgnored private let depthMaps: ClubsPictures
   @ObservationIgnored private let load = SingleLoad()
   /// What `stayCurrent` waits with for the next turn.
   @ObservationIgnored private var waitForTheTurn: Task<Void, Never>?
@@ -45,6 +46,8 @@ public final class MapModel {
   public init(launch: Launch) {
     now = launch.seams.now
     latestDocument = LatestDocument(launch: launch)
+    depthMaps = ClubsPictures(
+      network: launch.seams.network, kept: KeptDepthMaps(in: launch.seams.storage))
     document = latestDocument.atLaunch
     if document == nil { message = "Das Regelwerk der App lässt sich nicht lesen." }
     update()
@@ -198,6 +201,11 @@ public final class MapModel {
     guard let document else { return }
     openSheet = document.ruleBook(on: moment.date)?
       .water(number, at: moment, among: document.ruleBooks).map(WaterSheet.init)
+  }
+
+  /// What loads the Depth map of the open sheet.
+  public func depthMapModel(for depthMap: WaterSheet.DepthMap) -> DepthMapModel {
+    DepthMapModel(at: depthMap.address, pictures: depthMaps)
   }
 
   /// Closes the Water that is open.

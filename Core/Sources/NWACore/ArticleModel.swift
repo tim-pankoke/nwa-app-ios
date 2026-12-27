@@ -23,13 +23,13 @@ public final class ArticleModel {
   @ObservationIgnored private let item: NewsItem
   @ObservationIgnored private let network: any Network
   @ObservationIgnored private let kept: KeptNews
-  @ObservationIgnored private let pictures: NewsPictures
+  @ObservationIgnored private let pictures: ClubsPictures
   @ObservationIgnored private let load = SingleLoad()
   /// Whether the club's website has answered since the Article was opened, be it
   /// without an Article.
   @ObservationIgnored private var hasAnswer = false
 
-  init(of item: NewsItem, network: any Network, kept: KeptNews, pictures: NewsPictures) {
+  init(of item: NewsItem, network: any Network, kept: KeptNews, pictures: ClubsPictures) {
     self.item = item
     self.network = network
     self.kept = kept

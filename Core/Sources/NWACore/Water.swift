@@ -24,6 +24,8 @@ public struct Water: Decodable, Equatable, Sendable {
   /// What the Water has of its own on some species, in the place of the General
   /// Rules, or none where these hold for each.
   public let fish: FishRules?
+  /// Where the club's Depth map of the lake lies on its website, or none without one.
+  public let depthMap: URL?
   /// The User's last Check, also one that no longer counts, since the Rules have
   /// changed.
   let check: Check?
@@ -45,6 +47,7 @@ public struct Water: Decodable, Equatable, Sendable {
       rules = try content.decodeIfPresent([Rule].self, forKey: .rules)
       predatorRules = try content.decodeIfPresent([Rule].self, forKey: .predatorRules)
       fish = try content.decodeIfPresent(FishRules.self, forKey: .fish)
+      depthMap = try content.decodeWebAddressIfPresent(forKey: .depthMap)
       check = try content.decodeIfPresent(Check.self, forKey: .check)
       fingerprint =
         rules == nil
@@ -59,7 +62,8 @@ public struct Water: Decodable, Equatable, Sendable {
   }
 
   private enum CodingKeys: CodingKey {
-    case number, name, kind, state, place, page, stretches, rules, predatorRules, fish, check
+    case number, name, kind, state, place, page, stretches, rules, predatorRules, fish
+    case depthMap, check
   }
 }
 
@@ -68,6 +72,13 @@ extension KeyedDecodingContainer {
   /// one that is not over HTTPS.
   func decodeWebAddress(forKey key: Key) throws -> URL {
     let address = try decode(URL.self, forKey: key)
+    try requireWebAddress(address, forKey: key)
+    return address
+  }
+
+  /// Decodes the address of something on the web, or none where there is none.
+  func decodeWebAddressIfPresent(forKey key: Key) throws -> URL? {
+    guard let address = try decodeIfPresent(URL.self, forKey: key) else { return nil }
     try requireWebAddress(address, forKey: key)
     return address
   }

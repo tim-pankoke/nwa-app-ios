@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// The files the app keeps in one folder of its storage. What it keeps can be
@@ -7,6 +8,13 @@ struct KeptFiles: Sendable {
 
   init(folder: String, in storage: URL) {
     self.folder = storage.appending(path: folder, directoryHint: .isDirectory)
+  }
+
+  /// A name for the file of what lies at that address, which can hold what no name of a
+  /// file may.
+  static func name(for address: URL) -> String {
+    SHA256.hash(data: Data(address.absoluteString.utf8))
+      .map { String(format: "%02x", $0) }.joined()
   }
 
   /// The content of the file, or none where there is no such file.

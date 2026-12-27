@@ -4,11 +4,12 @@ import SwiftUI
 /// The sheet of a Water, over the map: first at half height.
 struct WaterSheetView: View {
   let sheet: WaterSheet
+  /// What loads the sheet's Depth map.
+  let depthMapModel: (WaterSheet.DepthMap) -> DepthMapModel
   let returnToToday: () -> Void
 
   @State private var page: WebPage?
   @ScaledMetric private var iconWidth = 24
-  @Environment(\.dismiss) private var dismiss
   @Environment(\.openURL) private var openURL
 
   var body: some View {
@@ -19,6 +20,9 @@ struct WaterSheetView: View {
         if let stretches = sheet.stretches { list(of: stretches) }
         if let rules = sheet.rules { list(of: rules) }
         if let fish = sheet.fish { FishListView(fish: fish) }
+        if let depthMap = sheet.depthMap {
+          DepthMapView(depthMap: depthMap, model: depthMapModel(depthMap)).id(depthMap.address)
+        }
         VStack(alignment: .leading, spacing: 0) {
           LineButton(
             title: "Route in Apple Karten", systemImage: "arrow.triangle.turn.up.right.diamond"
@@ -57,7 +61,7 @@ struct WaterSheetView: View {
           .foregroundStyle(.secondary)
       }
       Spacer()
-      Button("Schließen", systemImage: "xmark", role: .close) { dismiss() }
+      CloseButton()
         .labelStyle(.iconOnly)
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
@@ -87,23 +91,16 @@ struct WaterSheetView: View {
 
   private func list(of stretches: WaterSheet.StretchList) -> some View {
     VStack(alignment: .leading, spacing: 16) {
-      title(stretches.title)
+      SheetTitleView(title: stretches.title)
       ForEach(stretches.stretches, id: \.name) { ListedStretchView(stretch: $0) }
     }
   }
 
   private func list(of rules: WaterSheet.RuleList) -> some View {
     VStack(alignment: .leading, spacing: 16) {
-      title(rules.title)
+      SheetTitleView(title: rules.title)
       if let hint = rules.hint { Text(hint) }
       ListedRulesView(rules: rules.rules)
     }
-  }
-
-  /// The title of a list in the sheet.
-  private func title(_ text: String) -> some View {
-    Text(text)
-      .font(.headline)
-      .accessibilityAddTraits(.isHeader)
   }
 }

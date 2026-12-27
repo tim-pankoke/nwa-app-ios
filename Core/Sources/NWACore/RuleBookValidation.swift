@@ -82,6 +82,10 @@ public enum RuleBookValidation {
     if !ClubsList.linksToOwnPage(water) {
       faults.append("links to \(water.page), not to its own page")
     }
+    // The app loads from no other host, and the club's Depth maps lie on its own.
+    if let depthMap = water.depthMap, !ClubsWebsite.holds(depthMap) {
+      faults.append("has its Depth map at \(depthMap), not on the club's website")
+    }
     return faults
   }
 

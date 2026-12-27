@@ -25,7 +25,7 @@ public final class NewsModel {
 
   @ObservationIgnored private let seams: Seams
   @ObservationIgnored private let kept: KeptNews
-  @ObservationIgnored private let pictures: NewsPictures
+  @ObservationIgnored private let pictures: ClubsPictures
   @ObservationIgnored private var list: NewsList?
   /// When the club's website last answered, be it without a list. A load without an
   /// answer does not count, so that the tab tries again as soon as it opens the
@@ -37,7 +37,7 @@ public final class NewsModel {
   public init(launch: Launch) {
     seams = launch.seams
     kept = KeptNews(in: launch.seams.storage)
-    pictures = NewsPictures(network: launch.seams.network, kept: kept)
+    pictures = ClubsPictures(network: launch.seams.network, kept: kept)
     list = kept.listAtLaunch
     lastAnswer = list?.loadedAt
     if let list { content = .items(list) }

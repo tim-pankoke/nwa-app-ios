@@ -11,7 +11,7 @@ enum InventedRuleBook {
     _ number: Int = 505, name: String = "Mustersee", kind: String = "still",
     state: String = "lower-saxony", latitude: Double = 52.4, longitude: Double = 8.0,
     page: String? = nil, stretches: [[String: Any]]? = nil, rules: [[String: Any]]? = nil,
-    predatorRules: [[String: Any]]? = nil, fish: [String: Any]? = nil,
+    predatorRules: [[String: Any]]? = nil, fish: [String: Any]? = nil, depthMap: String? = nil,
     check: [String: Any]? = nil
   ) -> [String: Any] {
     let list = ["still": "still", "river": "fliess", "canal": "kanal"][kind] ?? kind
@@ -25,6 +25,7 @@ enum InventedRuleBook {
     water["rules"] = rules
     water["predatorRules"] = predatorRules
     water["fish"] = fish
+    water["depthMap"] = depthMap
     water["check"] = check
     return water
   }

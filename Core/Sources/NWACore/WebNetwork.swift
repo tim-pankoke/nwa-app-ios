@@ -7,7 +7,7 @@ public struct WebNetwork: Network {
   /// Where the connection fails or takes too long, there is a `URLError` instead.
   public struct RefusedAddress: Error {}
 
-  private static let hosts: Set = ["nwaev.de", "www.nwaev.de", "raw.githubusercontent.com"]
+  private static let gitHubsRawHost = "raw.githubusercontent.com"
 
   /// The most bytes an answer may have. The largest one the app asks for is the
   /// document of the Rule book, below 1 MB.
@@ -59,8 +59,8 @@ public struct WebNetwork: Network {
   }
 
   private static func loads(_ address: URL) -> Bool {
-    guard address.scheme?.lowercased() == "https", let host = address.host() else { return false }
-    return hosts.contains(host.lowercased())
+    guard address.scheme?.lowercased() == "https" else { return false }
+    return ClubsWebsite.holds(address) || address.host()?.lowercased() == gitHubsRawHost
   }
 
   /// Follows a redirect only to an address the adapter loads from.
