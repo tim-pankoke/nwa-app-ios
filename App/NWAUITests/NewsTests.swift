@@ -12,8 +12,9 @@ final class NewsTests: XCTestCase {
   func testTheNewsItemsAnArticleAndTheWayBack() throws {
     let app = XCUIApplication()
     app.launchArguments = [
-      "--now", "2026-12-24T14:10:00+01:00", "--empty-storage", "--answers", try answers(),
+      "--now", "2026-12-24T14:10:00+01:00", "--empty-storage",
     ]
+    app.launchArguments += try InventedAnswers.launchArguments(answers())
     app.launch()
 
     let map = app.tabBars.buttons["Karte"]
@@ -120,7 +121,7 @@ final class NewsTests: XCTestCase {
 
   /// The answers of the club's website: the page with the items, in the
   /// structure of the club's, their pictures, and the Articles of the first two.
-  private func answers() throws -> String {
+  private func answers() -> [String: Data] {
     var answers: [String: Data] = [:]
     var rows = ""
     for (index, item) in Self.items.enumerated() {
@@ -145,22 +146,19 @@ final class NewsTests: XCTestCase {
         </div>\(text)</td></tr><tr><td><a href="#anfang">Anfang</a></td></tr></table></body></html>
         """.utf8)
     }
-    return String(decoding: try JSONEncoder().encode(answers), as: UTF8.self)
+    return answers
   }
 
   /// A shore under a sky of that colour.
   private func picture(_ color: UIColor) -> Data {
-    let format = UIGraphicsImageRendererFormat()
-    format.scale = 1
     let size = CGSize(width: 320, height: 240)
-    return UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.8)
-    { context in
-      color.setFill()
+    return InventedAnswers.picture(size) { context in
+      context.setFillColor(color.cgColor)
       context.fill(CGRect(origin: .zero, size: size))
-      UIColor.systemIndigo.setFill()
+      context.setFillColor(UIColor.systemIndigo.cgColor)
       context.fill(CGRect(x: 0, y: 150, width: 320, height: 90))
-      UIColor.systemYellow.setFill()
-      context.cgContext.fillEllipse(in: CGRect(x: 200, y: 40, width: 60, height: 60))
+      context.setFillColor(UIColor.systemYellow.cgColor)
+      context.fillEllipse(in: CGRect(x: 200, y: 40, width: 60, height: 60))
     }
   }
 }

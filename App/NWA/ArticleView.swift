@@ -40,7 +40,7 @@ struct ArticleView: View {
         .padding()
       }
     case .nothing(let title, let text):
-      NothingLoadedView(title: title, text: text) { await model.open() }
+      NothingLoadedView(title: title, text: text, systemImage: "newspaper") { await model.open() }
     }
   }
 

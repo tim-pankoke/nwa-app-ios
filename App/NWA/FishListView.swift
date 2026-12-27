@@ -7,9 +7,7 @@ struct FishListView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      Text(fish.title)
-        .font(.headline)
-        .accessibilityAddTraits(.isHeader)
+      SheetTitleView(title: fish.title)
       if let note = fish.note { NoteView(note: note) }
       ForEach(fish.tables, id: \.title) { FishTableView(table: $0) }
     }
