@@ -3,11 +3,14 @@ import NWACore
 import Synchronization
 
 extension Launch {
-  /// A launch without a network, on the document and the clock given.
-  static func invented(with document: Data, now: @escaping @Sendable () -> Date) -> Launch {
+  /// A launch without a network, on the document and the clock given, and with a storage
+  /// of its own unless told else.
+  static func invented(
+    with document: Data, now: @escaping @Sendable () -> Date,
+    storage: URL = InventedStorage.folder()
+  ) -> Launch {
     Launch(
-      seams: Seams(now: now, network: NoNetwork(), storage: InventedStorage.folder()),
-      documentData: document)
+      seams: Seams(now: now, network: NoNetwork(), storage: storage), documentData: document)
   }
 }
 

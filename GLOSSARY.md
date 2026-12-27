@@ -38,6 +38,10 @@ _Avoid_: **Place**, which is the Water's point on the map
 Finds the **Waters** whose name has a text in it, or whose number begins with it. It takes an umlaut written in any of the usual ways: "Düte", "Dute" and "Duete" are the same.
 _Avoid_: Filter, which would hide Waters on the map
 
+**Kind of map** (Karte, Satellitenbild):
+What the pins and the **Lines** lie on: the map, or the satellite view, which shows paths and banks. The User switches it, and the app keeps it.
+_Avoid_: **Kind** alone, which is a Water's; map type, layer
+
 **Canal Water** (Kanalstrecke):
 A **Water** on a canal, for which the regional association AVN issues the permit and makes the rules, not the club. The app shows no **Rules** for it.
 

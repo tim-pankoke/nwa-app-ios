@@ -27,9 +27,11 @@ public final class MapModel {
   public private(set) var shownDay: ShownDay?
   /// The sheet of the Water that is open, or none.
   public private(set) var openSheet: WaterSheet?
+  public private(set) var kindOfMap: KindOfMap
 
   @ObservationIgnored private let now: @Sendable () -> Date
   @ObservationIgnored private let latestDocument: LatestDocument
+  @ObservationIgnored private let keptKindOfMap: KeptKindOfMap
   @ObservationIgnored private let load = SingleLoad()
   /// What `stayCurrent` waits with for the next turn.
   @ObservationIgnored private var waitForTheTurn: Task<Void, Never>?
@@ -45,6 +47,8 @@ public final class MapModel {
   public init(launch: Launch) {
     now = launch.seams.now
     latestDocument = LatestDocument(launch: launch)
+    keptKindOfMap = KeptKindOfMap(in: launch.seams.storage)
+    kindOfMap = keptKindOfMap.read()
     document = latestDocument.atLaunch
     if document == nil { message = "Das Regelwerk der App lässt sich nicht lesen." }
     update()
@@ -211,6 +215,12 @@ public final class MapModel {
 
   /// Closes the Water that is open.
   public func close() { openSheet = nil }
+
+  /// Switches between the map and the satellite view, also for the next launches.
+  public func switchKindOfMap() {
+    kindOfMap = kindOfMap.other
+    keptKindOfMap.keep(kindOfMap)
+  }
 }
 
 extension MapModel.Notice {
