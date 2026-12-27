@@ -142,13 +142,12 @@ struct NewRulesTests {
 
     #expect(!InventedStorage.files(in: storage).isEmpty)
     try InventedStorage.replaceFiles(in: storage) { content ?? $0.dropLast($0.count / 2) }
-    let map = try map(shippedWith: document(1, .open))
+    var map = try map(shippedWith: document(1, .open))
     #expect(status(on: map) == .open)
     #expect(map.message == nil)
 
     // It is loaded again, though it has not changed.
-    clock.now += Self.sixHours
-    await map.askForNewRules()
+    try await askAgain(on: &map, after: Self.sixHours)
     #expect(status(on: map) == .closed)
     #expect(network.loaded == [download, download])
   }
@@ -171,6 +170,7 @@ struct NewRulesTests {
   @Test(arguments: [true, false], [Answer.newRules, .noDocument, .failure])
   func itAsksAgainAfterSixHours(startsAnew: Bool, answer: Answer) async throws {
     let shipped = try document(1, .open)
+    let shippedAgain = startsAnew ? shipped : nil
     switch answer {
     case .newRules: network.answer(RuleBookDocument.address, with: try document(2, .closed))
     case .noDocument: network.answer(RuleBookDocument.address, with: Data("Sorry".utf8))
@@ -179,14 +179,10 @@ struct NewRulesTests {
     var map = try map(shippedWith: shipped)
     await map.askForNewRules()
 
-    clock.now += Self.sixHours - 1
-    if startsAnew { map = try self.map(shippedWith: shipped) }
-    await map.askForNewRules()
+    try await askAgain(on: &map, after: Self.sixHours - 1, startingAnewWith: shippedAgain)
     #expect(network.asked.count == 1)
 
-    clock.now += 1
-    if startsAnew { map = try self.map(shippedWith: shipped) }
-    await map.askForNewRules()
+    try await askAgain(on: &map, after: 1, startingAnewWith: shippedAgain)
     #expect(network.asked.count == 2)
   }
 
@@ -221,55 +217,80 @@ struct NewRulesTests {
   @Test(arguments: [true, false])
   func aDocumentThatHasNotChangedIsNotLoadedAgain(startsAnew: Bool) async throws {
     let shipped = try document(1, .open)
+    let shippedAgain = startsAnew ? shipped : nil
     let (second, third) = (try document(2, .closed), try document(3, .open))
     network.answer(RuleBookDocument.address, with: second, tag: "two")
     var map = try map(shippedWith: shipped)
     await map.askForNewRules()
 
     for _ in 0..<2 {
-      clock.now += Self.sixHours
-      if startsAnew { map = try self.map(shippedWith: shipped) }
-      await map.askForNewRules()
+      try await askAgain(on: &map, after: Self.sixHours, startingAnewWith: shippedAgain)
       #expect(status(on: map) == .closed)
     }
     #expect(network.asked.count == 3)
     #expect(network.loaded == [second])
 
     network.answer(RuleBookDocument.address, with: third, tag: "three")
-    clock.now += Self.sixHours
-    if startsAnew { map = try self.map(shippedWith: shipped) }
-    await map.askForNewRules()
+    try await askAgain(on: &map, after: Self.sixHours, startingAnewWith: shippedAgain)
     #expect(status(on: map) == .open)
     #expect(network.loaded == [second, third])
   }
 
-  /// That one is not loaded again counts for the document in use alone: what broke
-  /// another one may have been the way.
-  @Test func aDroppedDownloadIsLoadedAgain() async throws {
+  /// Nor is one that the app has dropped, whatever it has against it.
+  @Test(arguments: [true, false], Useless.allCases)
+  func aDroppedDownloadIsNotLoadedAgainUntilItChanges(startsAnew: Bool, useless: Useless)
+    async throws
+  {
+    let shipped = try document(1, .open)
+    let shippedAgain = startsAnew ? shipped : nil
     let whole = try document(2, .closed)
-    network.answer(RuleBookDocument.address, with: whole.dropLast(20), tag: "two")
-    let map = try map(shippedWith: document(1, .open))
+    network.answer(
+      RuleBookDocument.address, with: try useless.answer(inPlaceOf: whole), tag: "two")
+    var map = try map(shippedWith: shipped)
     await map.askForNewRules()
+    let loadedOnce = network.loaded
 
-    network.answer(RuleBookDocument.address, with: whole, tag: "two")
-    clock.now += Self.sixHours
-    await map.askForNewRules()
+    try await askAgain(on: &map, after: Self.sixHours, startingAnewWith: shippedAgain)
+    #expect(network.asked.count == 2)
+    #expect(network.loaded == loadedOnce)
+    #expect(status(on: map) == .open)
 
+    network.answer(RuleBookDocument.address, with: whole, tag: "three")
+    try await askAgain(on: &map, after: Self.sixHours, startingAnewWith: shippedAgain)
     #expect(status(on: map) == .closed)
   }
 
-  /// The kept download, which the update of the app has made an old one, no longer counts.
-  @Test func afterAnUpdateOfTheAppTheDocumentIsLoadedOnceMore() async throws {
-    let second = try document(2, .closed)
+  /// The app keeps its own, also once it has started anew.
+  @Test func aDroppedDownloadLeavesTheOneBeforeInUse() async throws {
+    let (shipped, second) = (try document(1, .open), try document(2, .closed))
     network.answer(RuleBookDocument.address, with: second, tag: "two")
-    try await map(shippedWith: document(1, .open)).askForNewRules()
-
-    clock.now += Self.sixHours
-    let map = try map(shippedWith: document(3, .open))
+    var map = try map(shippedWith: shipped)
     await map.askForNewRules()
 
-    #expect(network.loaded == [second, second])
-    #expect(status(on: map) == .open)
+    network.answer(RuleBookDocument.address, with: Data("broken".utf8), tag: "three")
+    for _ in 0..<2 {
+      try await askAgain(on: &map, after: Self.sixHours, startingAnewWith: shipped)
+      #expect(status(on: map) == .closed)
+    }
+    #expect(network.loaded == [second, Data("broken".utf8)])
+  }
+
+  /// The app before held version 1, and the updated one ships with version 3. It may take
+  /// what the one before has dropped, and no longer has a download that is older now.
+  @Test(arguments: [(0, 2, Status.open), (2, 2, .open), (4, 1, .closed)])
+  func anUpdatedAppLoadsWhatItDoesNotUseOnceMore(version: Int, loads: Int, then: Status)
+    async throws
+  {
+    let download = try document(version, .closed)
+    network.answer(RuleBookDocument.address, with: download, tag: "a")
+    var map = try map(shippedWith: document(1, .open))
+    await map.askForNewRules()
+
+    for _ in 0..<2 {
+      try await askAgain(on: &map, after: Self.sixHours, startingAnewWith: document(3, .open))
+      #expect(status(on: map) == then)
+    }
+    #expect(network.loaded == Array(repeating: download, count: loads))
   }
 
   @Test func twoAsksAtTheSameTimeAreOne() async throws {
@@ -285,6 +306,16 @@ struct NewRulesTests {
   }
 
   private static let sixHours: TimeInterval = 6 * 60 * 60
+
+  /// Asks for new Rules once that time has passed, where given on the map of an app that
+  /// has started anew by then, with the document it ships with.
+  private func askAgain(
+    on map: inout MapModel, after time: TimeInterval, startingAnewWith shipped: Data? = nil
+  ) async throws {
+    clock.now += time
+    if let shipped { map = try self.map(shippedWith: shipped) }
+    await map.askForNewRules()
+  }
 
   /// The Status of the Water that tells the documents apart.
   private func status(on map: MapModel) -> Status? {
@@ -315,12 +346,12 @@ struct NewRulesTests {
   }
 }
 
-/// An answer that brings no document the app can use.
+/// An answer that brings no document for an app that holds one of version 1.
 enum Useless: CaseIterable {
   case empty, webPage, cutOff, tooLarge, unknownFormat, withoutAWater, withoutARuleBook
-  case withASeasonInNoCalendar, missing, muchTooLarge
+  case withASeasonInNoCalendar, older, missing, muchTooLarge
 
-  /// The answer, made from a document that the app would use.
+  /// The answer, made from a document that the app would use, which has version 2.
   func answer(inPlaceOf document: Data) throws -> Result<Data, UnusableAnswer> {
     switch self {
     case .empty: .success(Data())
@@ -345,6 +376,10 @@ enum Useless: CaseIterable {
           ],
           // Without a day, which would be a fault in that year.
           predatorRules: [InventedRuleBook.rule("rods-and-bait")]))
+    case .older:
+      .success(
+        try InventedRuleBook.document(
+          version: 0, seasons: [2027: InventedRuleBook.clubsWaters()]))
     case .missing: .failure(.status(404))
     case .muchTooLarge: .failure(.size)
     }

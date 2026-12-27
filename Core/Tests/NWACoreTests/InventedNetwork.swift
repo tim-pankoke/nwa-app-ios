@@ -29,8 +29,8 @@ final class InventedNetwork: Network {
   }
 
   /// Answers the address from now on, with its content or without it.
-  func answer(_ address: URL, with answer: Result<Data, UnusableAnswer>) {
-    state.withLock { $0.answers[address] = answer.map { WebContent(data: $0, tag: nil) } }
+  func answer(_ address: URL, with answer: Result<Data, UnusableAnswer>, tag: String? = nil) {
+    state.withLock { $0.answers[address] = answer.map { WebContent(data: $0, tag: tag) } }
   }
 
   /// Runs the action once, while the next load is under way.
