@@ -72,6 +72,8 @@ public struct WaterSheet: Equatable, Sendable {
     public let signs: String?
     /// Where the sources disagree.
     public let note: String?
+    /// Where the Rule comes from. The sheet for the Check alone names it.
+    public let source: URL
   }
 
   public let number: Int
@@ -97,6 +99,10 @@ public struct WaterSheet: Equatable, Sendable {
   public let directions: URL
   /// The club's own page of the Water.
   public let clubsPage: WebLink
+  /// When the User last checked the Water's Rules, or that nobody has checked them as
+  /// they are now. None where the app has no Rule book for the day's year, and at a
+  /// Canal Water.
+  public let check: String?
 
   public init(_ shown: WaterAtMoment) {
     let (water, report) = (shown.water, shown.statusReport)
@@ -112,6 +118,7 @@ public struct WaterSheet: Equatable, Sendable {
     fish = FishList(shown)
     directions = Self.directions(to: water.place)
     clubsPage = WebLink(title: "Seite der NWA zu diesem Gewässer", address: water.page)
+    check = shown.isInRuleBook ? water.checkInWords : nil
   }
 
   private static func directions(to place: Place) -> URL {
@@ -218,7 +225,7 @@ extension WaterSheet.RuleList {
 
 extension [Rule] {
   /// As lines of a list, those that hold on the day first.
-  fileprivate func listed(at shown: WaterAtMoment) -> [WaterSheet.ListedRule] {
+  func listed(at shown: WaterAtMoment) -> [WaterSheet.ListedRule] {
     let day = shown.dayPart.day
     let holding = filter { $0.holds(on: day) }
     let others = filter { !$0.holds(on: day) }
@@ -237,5 +244,6 @@ extension WaterSheet.ListedRule {
       holds && rule.isAtNight ? rule.nightTimes(in: dayPart).capitalizedAtItsStart : nil
     signs = rule.isOnSite ? "Regel vor Ort: Bitte die Schilder am Gewässer beachten." : nil
     note = rule.note
+    source = rule.source
   }
 }

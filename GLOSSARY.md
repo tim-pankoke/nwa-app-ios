@@ -124,8 +124,12 @@ The file that holds the **Rule books** of one or more **Seasons**, and the **Lin
 _Avoid_: Database, dataset, data file
 
 **Check** (Prüfung):
-The User's comparison of a **Water**'s **Rules** with the club's sources, with its date. It lapses once those Rules change.
+The User's comparison of a **Water**'s **Rules** with the club's sources, with its date. It covers all that the Water has of its own: its Rules, **Stretches** and **Banks**, its **Predator Rules** and its fish. It counts only while their **Fingerprint** is the same as on that day, so it lapses once they change, and the Water is unchecked again (noch nicht geprüft).
 _Avoid_: Verification, review
+
+**Sheet for the Check**:
+What the app states about each **Water**, as a list for the User to compare with the club's sources: its **Status** through the year and all that a **Check** covers, with the links to them.
+_Avoid_: Sheet alone, which is what the app shows of a Water
 
 ### The club's website
 
@@ -134,7 +138,7 @@ A page of the club's website on which the **Rules** rest: one of its three lists
 _Avoid_: Source, which is where a single **Rule** comes from
 
 **Fingerprint**:
-A short code worked out from a text, which shows that the text has changed without holding any of it. The repo keeps one of each **Club page**'s own text.
+A short code worked out from a text, which shows that the text has changed without holding any of it. The repo keeps one of each **Club page**'s own text, and each **Check** has that of the **Rules** it is for.
 _Avoid_: Hash, checksum
 
 **Weekly check**:

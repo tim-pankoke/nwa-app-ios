@@ -378,6 +378,34 @@ struct WaterSheetTests {
     #expect(try sheet(withRules: nil, at: [InventedRuleBook.stretch()]).stretches == nil)
   }
 
+  // MARK: The Check
+
+  /// It still shows its Status and its Rules.
+  @Test func aWaterThatNobodyHasCheckedSaysSo() throws {
+    let sheet = try sheet(
+      withRules: [InventedRuleBook.rule("ban")], at: "2027-06-15T12:00:00+02:00")
+
+    #expect(sheet.check == "Noch nicht geprüft")
+    #expect(sheet.answer.title == "Gesperrt")
+    #expect(sheet.rules?.rules.map(\.text) == ["Kein Angeln."])
+  }
+
+  @Test func aWaterWhoseRulesAreNotEnteredIsNotCheckedEither() throws {
+    let sheet = try sheet(withRules: nil, at: "2027-06-15T12:00:00+02:00")
+
+    #expect(sheet.check == "Noch nicht geprüft")
+  }
+
+  /// The app has no Rules to check there.
+  @Test func aCanalWaterAndAYearWithoutARuleBookHaveNoCheck() throws {
+    let canal = try sheet(of: InventedRuleBook.water(kind: "canal"))
+    let yearBefore = try sheet(
+      withRules: [InventedRuleBook.rule()], at: "2026-12-31T12:00:00+01:00")
+
+    #expect(canal.check == nil)
+    #expect(yearBefore.check == nil)
+  }
+
   // MARK: The way there
 
   @Test func directionsLeadToItsPlaceInAppleMaps() throws {
