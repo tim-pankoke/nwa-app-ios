@@ -7,7 +7,7 @@ struct Day: Equatable, CustomStringConvertible {
   let start: Date
   let year: Int
   let dayOfYear: DayOfYear
-  private(set) var weekday: Weekday
+  let weekday: Weekday
 
   /// The day the moment lies in.
   init(of moment: Date) {
@@ -35,13 +35,6 @@ struct Day: Equatable, CustomStringConvertible {
   /// The first day of the year.
   init(firstOf year: Int) {
     self.init(of: DateComponents(calendar: .berlin, year: year, month: 1, day: 1).date!)
-  }
-
-  /// The day as if it fell on the weekday, to see what the Rules make of each one.
-  func falling(on weekday: Weekday) -> Day {
-    var day = self
-    day.weekday = weekday
-    return day
   }
 
   /// 12:00 on it, also where the clocks change in its night.

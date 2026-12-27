@@ -24,17 +24,15 @@ package enum CheckScope: Equatable {
   }
 }
 
-/// The sheet by which the User checks the Waters, as `make sheet-for-check` writes it: what
-/// the app states about each, beside the links to the club's sources.
+/// The sheet for the Check, by which the User checks the Waters, as `make sheet-for-check`
+/// writes it: what the app states about each, beside the links to the club's sources.
 package enum CheckSheet {
-  /// The sheet as Markdown, for the Rule book of the newest Season. It refuses a number
-  /// that no Water has.
+  /// The sheet for the Check as Markdown, for the Rule book of the newest Season. It
+  /// refuses a number that no Water has.
   package static func markdown(
     of document: RuleBookDocument, for scope: CheckScope
   ) throws -> String {
-    guard let ruleBook = document.newestRuleBook else {
-      throw CheckRefusal(["The document holds no Rule book"])
-    }
+    let ruleBook = try document.ruleBookToCheck()
     let waters = try ruleBook.waters(in: scope)
     // What the app states is that of a moment, but only the order of the Rules depends on
     // which one.
@@ -74,14 +72,15 @@ extension RuleBook {
     case .unchecked:
       return waters.filter { $0.kind.canHaveRules && $0.countingCheck == nil }
     case .waters(let numbers):
-      let unknown = Set(numbers).subtracting(waters.map(\.number)).sorted()
-      guard unknown.isEmpty else { throw CheckRefusal(unknown.map(CheckRefusal.noWater)) }
+      let refusals = refusals(ofUnknown: numbers)
+      guard refusals.isEmpty else { throw CheckRefusal(refusals) }
       return waters.filter { numbers.contains($0.number) }
     }
   }
 }
 
-// What the sheet says about a Water, in blocks of Markdown with a blank line between them.
+// What the sheet for the Check says about a Water, in blocks of Markdown with a blank line
+// between them.
 
 extension WaterAtMoment {
   fileprivate var blocksToCheck: [String] {
@@ -93,7 +92,7 @@ extension WaterAtMoment {
     blocks += ["### Status \(season)", list(statusThroughTheYear)]
     if let stretches = sheet.stretches {
       blocks.append("### \(stretches.title)")
-      blocks += zip(water.stretches, stretches.stretches).flatMap(self.blocks)
+      blocks += stretches.stretches.flatMap(self.blocks)
     }
     if let rules = sheet.rules {
       blocks += ["### \(rules.title)", rules.hint ?? list(rules.rules)]
@@ -101,21 +100,20 @@ extension WaterAtMoment {
     return blocks + blocksOnPredators + blocksOnFish
   }
 
-  private func blocks(
-    of stretch: Stretch, as listed: WaterSheet.ListedStretch
-  ) -> [String] {
+  private func blocks(of listed: WaterSheet.ListedStretch) -> [String] {
     var blocks = ["#### \(listed.name)", listed.description]
     if let approximateEnd = listed.approximateEnd { blocks.append(approximateEnd) }
-    if let ends = stretch.ends {
+    if let ends = water.stretches.first(where: { $0.name == listed.name })?.ends {
       blocks.append(
         """
         Auf der Karte, flussabwärts gesehen: \
-        [Anfang](\(ends.from.link(toItAs: "Anfang"))), [Ende](\(ends.to.link(toItAs: "Ende")))
+        [Anfang](\(ends.from.onTheMap(pinNamed: "Anfang"))), \
+        [Ende](\(ends.to.onTheMap(pinNamed: "Ende")))
         """)
     }
-    for (part, periods) in zip(listed.parts, statusThroughTheYear(at: stretch)) {
+    for part in listed.parts {
       if let bank = part.bank { blocks.append("**\(bank)**") }
-      blocks += ["Status:", list(periods)]
+      blocks += ["Status:", list(statusThroughTheYear(of: part, at: listed))]
       if !part.rules.isEmpty { blocks += ["Regeln:", list(part.rules)] }
     }
     if !listed.rules.isEmpty {
@@ -148,7 +146,7 @@ extension WaterAtMoment {
   }
 
   private func list(_ periods: [StatusPeriod]) -> String {
-    periods.map { "- **\($0.times):** \($0.status)" }.joined(separator: "\n")
+    periods.map { "- **\($0.times):** \($0.statusInWords)" }.joined(separator: "\n")
   }
 
   private func list(_ rules: [WaterSheet.ListedRule]) -> String {
@@ -172,25 +170,16 @@ extension Species {
     case .forbidden: return "nicht entnehmen"
     case .allowed: break
     }
-    let closedSeason = values.closedSeason.map {
+    let closedSeason = closedSeason.map {
       "Schonzeit \($0.isTheWholeYear ? Period.allYear : $0.text)"
     }
     guard mayBeKept else { return closedSeason ?? "" }
-    let size = values.sizes.map {
-      "\(values.maximumSize == nil ? "Mindestmaß" : "Entnahmefenster") \($0)"
-    }
+    let size = sizes.map { "\(hasSizeWindow ? "Entnahmefenster" : "Mindestmaß") \($0)" }
     let bait: String? =
       hasNoMinimumSizeAsBait
       ? "kein Mindestmaß als Köderfisch"
       : own.noMinimumSizeAsBait.map { _ in "auch als Köderfisch" }
-    let limit = values.dailyLimit.map { "höchstens \($0) pro Tag" }
+    let limit = dailyLimit.map { "höchstens \($0) pro Tag" }
     return [closedSeason, size, bait, limit].compactMap(\.self).joined(separator: ", ")
-  }
-}
-
-extension Place {
-  /// The address of the point in Apple Maps, with its name there.
-  fileprivate func link(toItAs name: String) -> String {
-    "https://maps.apple.com/?ll=\(latitude),\(longitude)&q=\(name)"
   }
 }

@@ -23,14 +23,17 @@ struct JSONText {
 
   var data: Data { Data(bytes) }
 
-  /// Replaces the value at the path, which has to be there.
+  /// Replaces the value at the path, which has to be there, with one that has to be
+  /// valid JSON.
   mutating func replace(at path: [Step], with value: String) {
     bytes.replaceSubrange(range(at: path)!, with: value.utf8)
   }
 
   /// Gives the object at the path a member with these strings, in the place of the one
   /// with that key or, where there is none, behind the member that has the other key and
-  /// has to be there. It is laid out like the members beside it.
+  /// has to be there. It is laid out like the members beside it. The key and the
+  /// strings are written as they are, so none of them may hold a character that JSON
+  /// escapes, such as a quotation mark.
   mutating func set(
     _ key: String, to strings: KeyValuePairs<String, String>, behind other: String,
     at path: [Step]

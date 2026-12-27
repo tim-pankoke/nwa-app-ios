@@ -5,8 +5,24 @@ package struct CheckRefusal: Error, Equatable {
   package let reasons: [String]
 
   package init(_ reasons: [String]) { self.reasons = reasons }
+}
 
-  static func noWater(_ number: Int) -> String { "\(number) is no Water of the Rule book" }
+// What both commands ask of the document.
+
+extension RuleBookDocument {
+  /// The Rule book that they are for: the one of the newest Season.
+  func ruleBookToCheck() throws(CheckRefusal) -> RuleBook {
+    guard let newestRuleBook else { throw CheckRefusal(["The document holds no Rule book"]) }
+    return newestRuleBook
+  }
+}
+
+extension RuleBook {
+  /// The reason to refuse each of the numbers that no Water of it has.
+  func refusals(ofUnknown numbers: [Int]) -> [String] {
+    Set(numbers).subtracting(waters.map(\.number)).sorted()
+      .map { "\($0) is no Water of the Rule book" }
+  }
 }
 
 /// Enters the User's Checks in the document of the Rule book, as `make enter-check` does.
@@ -22,23 +38,18 @@ package enum CheckEntry {
       throw CheckRefusal(["Name the Waters by their numbers"])
     }
     let document = try RuleBookDocument(data: data)
-    let season = document.newestRuleBook?.season
-    let book = document.ruleBooks.firstIndex { $0.season == season }
+    let ruleBook = try document.ruleBookToCheck()
+    let book = document.ruleBooks.firstIndex { $0.season == ruleBook.season }!
     var refusals: [String] = []
     var text = JSONText(data)
-    for number in Set(numbers).sorted() {
-      guard let book,
-        let index = document.ruleBooks[book].waters.firstIndex(where: { $0.number == number })
-      else {
-        refusals.append(CheckRefusal.noWater(number))
+    for (index, water) in ruleBook.waters.enumerated() where numbers.contains(water.number) {
+      guard water.kind.canHaveRules else {
+        refusals.append(
+          "\(water.number) \(water.name) is a Canal Water, for which the app has no Rules")
         continue
       }
-      let water = document.ruleBooks[book].waters[index]
-      guard water.kind.canHaveRules, let fingerprint = water.fingerprint else {
-        let reason =
-          water.kind.canHaveRules
-          ? "has no Rules entered" : "is a Canal Water, for which the app has no Rules"
-        refusals.append("\(number) \(water.name) \(reason)")
+      guard let fingerprint = water.fingerprint else {
+        refusals.append("\(water.number) \(water.name) has no Rules entered")
         continue
       }
       text.set(
@@ -46,6 +57,7 @@ package enum CheckEntry {
         behind: "page",
         at: [.member("ruleBooks"), .element(book), .member("waters"), .element(index)])
     }
+    refusals += ruleBook.refusals(ofUnknown: numbers)
     guard refusals.isEmpty else { throw CheckRefusal(refusals) }
     text.replace(at: [.member("version")], with: "\(document.version + 1)")
     return text.data

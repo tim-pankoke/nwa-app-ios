@@ -139,6 +139,35 @@ struct CheckSheetTests {
       ])
   }
 
+  /// Each of the four Banks is closed in another month.
+  @Test func eachBankOfEachStretchHasItsOwnPeriods() throws {
+    let stretches = ["Obere Strecke", "Untere Strecke"]
+    let closed = [("Obere Strecke", "east"), ("Obere Strecke", "west"), ("Untere Strecke", "east")]
+    let water = InventedRuleBook.water(
+      505, kind: "river",
+      stretches: stretches.map { InventedRuleBook.stretch($0, banks: ["west", "east"]) },
+      rules: closed.enumerated().map { index, part in
+        InventedRuleBook.rule(
+          periods: [("0\(index + 1)-01", "0\(index + 1)-28")], stretches: [part.0],
+          banks: [part.1])
+      })
+
+    let sheet = try sheet(of: [water])
+
+    let bans = try stretches.map { stretch in
+      try section("#### \(stretch)", of: sheet)
+        .filter { $0.hasPrefix("**") || $0.hasSuffix(" gesperrt") }
+    }
+    #expect(
+      bans == [
+        [
+          "**Ostufer**", "- **1. Januar bis 28. Januar:** gesperrt",
+          "**Westufer**", "- **1. Februar bis 28. Februar:** gesperrt",
+        ],
+        ["**Ostufer**", "- **1. März bis 28. März:** gesperrt", "**Westufer**"],
+      ])
+  }
+
   // MARK: The Rules
 
   @Test func anOnSiteRuleComesWithItsMark() throws {

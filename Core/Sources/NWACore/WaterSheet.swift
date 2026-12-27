@@ -72,8 +72,9 @@ public struct WaterSheet: Equatable, Sendable {
     public let signs: String?
     /// Where the sources disagree.
     public let note: String?
-    /// Where the Rule comes from. The sheet for the Check alone names it.
-    public let source: URL
+    /// Where the Rule comes from. The app does not show it, only the sheet for the
+    /// Check does.
+    let source: URL
   }
 
   public let number: Int
@@ -116,16 +117,9 @@ public struct WaterSheet: Equatable, Sendable {
     stretches = StretchList(shown)
     rules = RuleList(shown)
     fish = FishList(shown)
-    directions = Self.directions(to: water.place)
+    directions = water.place.directions
     clubsPage = WebLink(title: "Seite der NWA zu diesem Gewässer", address: water.page)
-    check = shown.isInRuleBook ? water.checkInWords : nil
-  }
-
-  private static func directions(to place: Place) -> URL {
-    URL(string: "https://maps.apple.com/directions")!.appending(queryItems: [
-      URLQueryItem(name: "destination", value: "\(place.latitude),\(place.longitude)"),
-      URLQueryItem(name: "mode", value: "driving"),
-    ])
+    check = shown.ruleBookCounts ? water.checkInWords : nil
   }
 }
 
@@ -199,7 +193,7 @@ extension WaterSheet.ListedStretch {
 
 extension Bank {
   /// Its name on its own, which says from where left and right are seen.
-  fileprivate var title: String {
+  var title: String {
     let name = name.capitalizedAtItsStart
     return switch self {
     case .left, .right: "\(name) (flussabwärts gesehen)"

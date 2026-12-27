@@ -117,6 +117,14 @@ struct CheckEntryTests {
     ) { try enter([506, 999], in: document) }
   }
 
+  @Test func withoutARuleBookNoneIsEntered() throws {
+    let document = try InventedRuleBook.document(seasons: [:])
+
+    #expect(throws: CheckRefusal(["The document holds no Rule book"])) {
+      try enter([505], in: document)
+    }
+  }
+
   /// Every line of it stays as it is but that of the version.
   @Test func inTheShippedDocumentEachWaterWithRulesCanBeChecked() throws {
     let document = try RuleBookDocument.shippedData()

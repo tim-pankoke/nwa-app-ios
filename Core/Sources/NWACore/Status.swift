@@ -79,9 +79,9 @@ public struct WaterAtMoment: Sendable {
   let dayPart: DayPart
   /// The moment itself, with the words for its day.
   let moment: ShownMoment
-  /// Whether the Rule book has a say there at the moment: not outside its Season, and
-  /// never at a Canal Water.
-  let isInRuleBook: Bool
+  /// Whether what the Rule book says counts there at the moment: not outside its Season,
+  /// and never at a Canal Water.
+  let ruleBookCounts: Bool
   /// The Water's own Rules that count at the moment. They are none where the app
   /// has none: nobody has entered them, the day is outside the Season, or it is a
   /// Canal Water.
@@ -107,8 +107,8 @@ public struct WaterAtMoment: Sendable {
     self.moment = moment
     let dayPart = DayPart(of: moment.date, at: water.place)
     self.dayPart = dayPart
-    isInRuleBook = water.kind.canHaveRules && dayPart.day.year == season
-    rules = isInRuleBook ? water.rules : nil
+    ruleBookCounts = water.kind.canHaveRules && dayPart.day.year == season
+    rules = ruleBookCounts ? water.rules : nil
     let rulesBySeason = ruleBooks.compactMap { ruleBook in
       ruleBook.water(water.number)?.rules.map { (ruleBook.season, $0) }
     }
@@ -116,8 +116,8 @@ public struct WaterAtMoment: Sendable {
       in: season,
       with: rules == nil ? [:] : Dictionary(rulesBySeason, uniquingKeysWith: { first, _ in first }))
     finding = rules == nil ? nil : Finding(of: parts, in: dayPart, at: moment)
-    species = isInRuleBook ? ruleBook.fish?.species(in: water.state, replacedBy: water.fish) : nil
-    let predatorRules = isInRuleBook ? water.predatorRules ?? ruleBook.predatorRules : nil
+    species = ruleBookCounts ? ruleBook.fish?.species(in: water.state, replacedBy: water.fish) : nil
+    let predatorRules = ruleBookCounts ? water.predatorRules ?? ruleBook.predatorRules : nil
     // It follows the reason for the Status, which speaks of the Water's own Rules.
     lureNotice = predatorRules?.lureNotice(on: dayPart.day, beginning: "Unabhängig davon")
   }
