@@ -12,7 +12,8 @@ public struct Water: Decodable, Equatable, Sendable {
   /// The club's own page of the Water, always over HTTPS.
   public let page: URL
   /// The parts it is made up of, in the document's order, which for a river runs
-  /// downstream: empty where every Rule holds for the whole Water.
+  /// downstream: empty where it is one Stretch, unless its Banks differ or an end
+  /// of it is approximate.
   public let stretches: [Stretch]
   /// The Water's own Rules, in the document's order: empty where it has none,
   /// and nil where nobody has entered them yet.

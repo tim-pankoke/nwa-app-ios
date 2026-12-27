@@ -11,9 +11,7 @@ extension ShippedRuleBookTests {
 
   @Test(
     "the Hunte 151 is closed all year above the weir An der Oelmühle, and else open",
-    arguments: [
-      "2027-01-01T00:00:00+01:00", "2027-06-15T12:00:00+02:00", "2027-12-31T23:59:59+01:00",
-    ])
+    arguments: throughTheYear)
   func theHunte151(moment: String) throws {
     let hunte = try water(151, at: moment)
 
@@ -201,10 +199,5 @@ extension ShippedRuleBookTests {
       }
     }
     #expect(scales > 30)
-  }
-
-  private func lines(of number: Int) throws -> [Line] {
-    try RuleBookDocument(data: RuleBookDocument.shippedData()).lines
-      .filter { $0.water == number }
   }
 }

@@ -60,6 +60,23 @@ struct ShippedRuleBookTests {
     #expect(longitudes.contains(place.longitude))
   }
 
+  /// Directions lead to the Place. These are the Waters with a Line that have a
+  /// Stretch closed all year; in July, no other closure holds at them by day.
+  @Test(arguments: [125, 151, 152])
+  func aPlaceDoesNotLieAtAStretchClosedAllYear(number: Int) throws {
+    let river = FlatLine(try #require(try lines(of: number).first).points)
+    let place = river.position(of: FlatLine.point(try water(number).place))
+
+    let there = try water(number, at: "2027-07-15T12:00:00+02:00").partReports.filter { part in
+      let ends = try #require(part.stretch.ends)
+      let (from, to) = (FlatLine.point(ends.from), FlatLine.point(ends.to))
+      return river.position(of: from) <= place && place <= river.position(of: to)
+    }
+
+    #expect(!there.isEmpty)
+    #expect(there.allSatisfy { $0.report.status == .open })
+  }
+
   // MARK: The Rules of single Waters
 
   @Test(
@@ -74,9 +91,15 @@ struct ShippedRuleBookTests {
     #expect(try report(on: 112, at: moment).status == status)
   }
 
-  /// Its closed parts are marked by signs.
+  /// Signs mark its closed parts. The place where one Bank alone is allowed is in the
+  /// club's sketch.
   @Test func theReckerAaHasAnOnSiteRule() throws {
-    #expect(try #require(try water(112).rules).contains { $0.isOnSite && $0.kind == .ban })
+    let onSite = try #require(try water(112).rules).filter(\.isOnSite)
+
+    #expect(onSite.map(\.kind) == [.ban])
+    for word in ["gesperrt", "unterhalb der Hammermühle", "nur am Nordufer"] {
+      #expect(onSite.first?.text.contains(word) == true, "\(word)")
+    }
   }
 
   /// 26 October, 2 November and 28 December 2027 are Tuesdays, as is 5 January.
@@ -92,9 +115,7 @@ struct ShippedRuleBookTests {
     #expect(try report(on: 145, at: moment).status == status)
   }
 
-  @Test(arguments: [
-    "2027-01-01T00:00:00+01:00", "2027-06-15T12:00:00+02:00", "2027-12-31T23:59:59+01:00",
-  ])
+  @Test(arguments: throughTheYear)
   func theSmallDalumerTeichIsClosedAllYear(moment: String) throws {
     let report = try report(on: 736, at: moment)
 
@@ -149,9 +170,7 @@ struct ShippedRuleBookTests {
 
   @Test(
     "the Hase 143 is closed all year from the Schellenbergbrücke to the Ringlokschuppen, and else open",
-    arguments: [
-      "2027-01-01T00:00:00+01:00", "2027-06-15T12:00:00+02:00", "2027-12-31T23:59:59+01:00",
-    ])
+    arguments: throughTheYear)
   func theHase143(moment: String) throws {
     let hase = try water(143, at: moment)
 
@@ -230,6 +249,12 @@ struct ShippedRuleBookTests {
     }
   }
 
+  /// The first and the last moment of the Season, and one in its middle, for what
+  /// holds all year.
+  static let throughTheYear = [
+    "2027-01-01T00:00:00+01:00", "2027-06-15T12:00:00+02:00", "2027-12-31T23:59:59+01:00",
+  ]
+
   func ruleBook() throws -> RuleBook {
     let document = try RuleBookDocument(data: RuleBookDocument.shippedData())
     return try #require(document.ruleBooks.first { $0.season == 2027 })
@@ -247,5 +272,10 @@ struct ShippedRuleBookTests {
 
   func water(_ number: Int) throws -> Water {
     try #require(waters().first { $0.number == number })
+  }
+
+  func lines(of number: Int) throws -> [Line] {
+    try RuleBookDocument(data: RuleBookDocument.shippedData()).lines
+      .filter { $0.water == number }
   }
 }

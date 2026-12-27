@@ -15,11 +15,11 @@ Which of the club's three lists a **Water** is on: still waters, rivers or **Can
 _Avoid_: Type, category
 
 **Place** (Ort):
-The one point on the map that stands for a **Water**: its pin is there, and directions lead there. It lies on the Water, for a river or canal somewhere along it.
+The one point on the map that stands for a **Water**: its pin is there, and directions lead there. It lies on the Water, for a river or canal somewhere along it, but not at a **Stretch** that is **Closed** all year where the Water has another.
 _Avoid_: Location, which is where the User is; position
 
 **Stretch** (Strecke):
-A part of a Water with **Rules** of its own, between two points of a river, or a marked part of a lake's shore. Where a Water has one, the rest of it is a Stretch too, or several, so that they make up the whole Water. A Water without such parts is one Stretch, and has none in the **Rule book**. An end of a Stretch that the sources leave open is approximate, and the signs at the Water count there.
+A part of a Water with **Rules** of its own, between two points of a river, or a marked part of a lake's shore. Where a Water has one, the rest of it is a Stretch too, or several, so that they make up the whole Water. A river that runs through a lake with a number of its own has a Stretch above the lake and one below it, also without such Rules. Any other Water without such parts is one Stretch, which the **Rule book** holds only where its **Banks** differ or an end of it is approximate. An end of a Stretch that the sources leave open is approximate, and the signs at the Water count there.
 _Avoid_: Track, section, segment
 
 **Line** (Linie):
