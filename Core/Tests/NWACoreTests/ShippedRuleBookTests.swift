@@ -218,11 +218,7 @@ struct ShippedRuleBookTests {
   func theOtherRulesHoldAllYear(number: Int, others: [(kind: RuleKind, start: String)]) throws {
     let rules = try #require(try water(number).rules).filter { !$0.isAtNight }
 
-    #expect(rules.map(\.kind) == others.map(\.kind))
-    for (rule, other) in zip(rules, others) {
-      #expect(rule.text.hasPrefix(other.start))
-      #expect(rule.periods.isEmpty && rule.weekdays.isEmpty && !rule.isOnSite)
-    }
+    expect(rules, toHoldAllYearAs: others)
   }
 
   /// What is forbidden beside them has the kind `other`, since a `ban` would close
@@ -234,6 +230,19 @@ struct ShippedRuleBookTests {
     (.other, "Am kleinen Teich (Nr. 736) und am Biotop neben den Teichen ist das Angeln verboten."),
     (.access, "Für den Zugang wird ein Schlüssel gebraucht."),
   ]
+
+  /// A note is there for a disagreement of the sources alone. What else is worth
+  /// knowing belongs into the text, or into the description of a Stretch.
+  @Test func eachNoteOnARuleSaysWhichSourceTheAppFollows() throws {
+    for water in try waters() {
+      for rule in (water.rules ?? []) + (water.predatorRules ?? []) {
+        guard let note = rule.note else { continue }
+        #expect(
+          note.contains("App folgt") || note.contains("folgt die App"),
+          "\(water.number) \(water.name): \(rule.text)")
+      }
+    }
+  }
 
   /// The three ponds at Dalum are the closest to one another. A map zoomed in as
   /// far as it goes shows their pins well apart.
@@ -254,6 +263,25 @@ struct ShippedRuleBookTests {
   static let throughTheYear = [
     "2027-01-01T00:00:00+01:00", "2027-06-15T12:00:00+02:00", "2027-12-31T23:59:59+01:00",
   ]
+
+  /// Compares Rules that hold all year, by day and by night, with their kinds and the
+  /// starts of their texts, in the order of the document, in which the sheet lists
+  /// them. `signs` has the starts of the On-site Rules among them.
+  func expect(
+    _ rules: [Rule], toHoldAllYearAs expected: [(kind: RuleKind, start: String)],
+    signs: Set<String> = [], sourceLocation: SourceLocation = #_sourceLocation
+  ) {
+    #expect(rules.map(\.kind) == expected.map(\.kind), sourceLocation: sourceLocation)
+    for (rule, other) in zip(rules, expected) {
+      #expect(rule.text.hasPrefix(other.start), sourceLocation: sourceLocation)
+      #expect(
+        rule.periods.isEmpty && rule.weekdays.isEmpty && !rule.isAtNight, "\(other.start)",
+        sourceLocation: sourceLocation)
+      #expect(
+        rule.isOnSite == signs.contains(other.start), "\(other.start)",
+        sourceLocation: sourceLocation)
+    }
+  }
 
   func ruleBook() throws -> RuleBook {
     let document = try RuleBookDocument(data: RuleBookDocument.shippedData())

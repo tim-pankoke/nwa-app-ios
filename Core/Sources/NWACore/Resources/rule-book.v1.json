@@ -1202,10 +1202,6 @@
             {
               "name": "Übriges Ufer",
               "description": "Alles außerhalb der Abschnitte 1 bis 6, so das ganze Westufer, die Überlaufschwelle und das Absetzbecken."
-            },
-            {
-              "name": "Reservebecken",
-              "description": "Das Becken neben dem Alfsee, nördlich der Straße von Alfhausen nach Rieste, mit dem Durchleiter."
             }
           ],
           "rules": [
@@ -1261,11 +1257,8 @@
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
             },
             {
-              "text": "Angeln verboten, auch am Durchleiter und an den anderen Wasserstellen.",
-              "kind": "ban",
-              "stretches": [
-                "Reservebecken"
-              ],
+              "text": "Am Reservebecken neben dem Alfsee ist das Angeln verboten, auch am Durchleiter und an den anderen Wasserstellen. Es liegt nördlich der Straße von Alfhausen nach Rieste.",
+              "kind": "other",
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
             },
             {
@@ -1514,7 +1507,7 @@
           "stretches": [
             {
               "name": "Markierte Angelstrecken",
-              "description": "Die Teile des Ufers, die Schilder als Angelstrecke ausweisen.",
+              "description": "Die Teile des Ufers, die Schilder als Angelstrecke ausweisen. Keine Skizze der NWA zeigt, wo sie liegen.",
               "approximateEnd": true
             },
             {
@@ -1530,8 +1523,7 @@
               "stretches": [
                 "Übriges Ufer"
               ],
-              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=720&gewaess=still",
-              "note": "Die Seite der NWA überträgt die Regeln des großen Heidesees auf diesen See, also auch die Beschränkung auf markierte Strecken. Keine ihrer Skizzen zeigt, wo diese hier liegen."
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=720&gewaess=still"
             },
             {
               "text": "Dieses Ufer nicht betreten.",
@@ -1694,9 +1686,10 @@
               "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
             },
             {
-              "text": "Der Stellplatz am Südufer liegt gegenüber dem Wiemannsweg hinter einer Schranke. Dort nur bis zum Stellplatz fahren.",
+              "text": "Der Stellplatz am Südufer liegt gegenüber dem Wiemannsweg hinter einer verschlossenen Schranke. Den Schlüssel gibt es auf Bestellung und gegen Pfand in der Geschäftsstelle der NWA. Nicht über den Stellplatz hinaus fahren.",
               "kind": "access",
-              "source": "https://www.nwaev.de/index.php?section=artikel&id=400"
+              "source": "https://www.nwaev.de/index.php?section=artikel&id=400",
+              "note": "Die Skizze der NWA vom Februar 2026 zeigt an dieser Stelle einen Parkplatz, für den man keinen Schlüssel braucht. Die App folgt der neueren Nachricht der NWA vom 2. Dezember 2026."
             },
             {
               "text": "Das Betriebsgelände der Firma Niehaus nicht betreten.",
@@ -2390,7 +2383,7 @@
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=770&gewaess=still"
             },
             {
-              "text": "An Jagdtagen ist der See gesperrt. Hinweisschilder am See sagen, wann.",
+              "text": "Kein Angeln an Jagdtagen: Dann ist der ganze See gesperrt, auch der markierte Teil. Schilder am See kündigen sie an.",
               "kind": "ban",
               "onSite": true,
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=770&gewaess=still"

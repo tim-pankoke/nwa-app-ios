@@ -177,7 +177,8 @@ These are the lakes with parts of their own, with seasons for boats or with hunt
 | --- | --- | --- |
 | 505 Alfsee | Stretches 1 and 5: closed from 1 October to 31 March, and at night all year | page |
 | 505 | Stretches 2, 3, 4 and 6: closed at night from 1 October to 31 March | page |
-| 505 | The rest of the shore and the Reservebecken beside the lake: closed all year | page |
+| 505 | The rest of the shore: closed all year | page |
+| 505 | At the Reservebecken, a basin beside the lake, fishing is forbidden | page |
 | 505 | From the shore alone, no bait boats; no groundbait in advance; no jetties; spare the plants; bring in no plants and no foreign fish | page |
 | 505 | Access: do not enter or wade in the lake, keep off the overflow sill and the Ausgleichsbauwerk, and off unpaved ground outside the Stretches | page |
 | 505 | On site: signs at the ends of the Stretches and on the way in | page |
@@ -188,7 +189,7 @@ These are the lakes with parts of their own, with seasons for boats or with hunt
 | 721 Heidesee (großer) | Marked parts of the shore alone; the rest is closed all year and not to be entered | page and sketch |
 | 721 | Bait boats are allowed | page |
 | 721 | A key for some of the car parks | PDF and sketch |
-| 721 | A new car park on the south shore behind a barrier; drive no farther than that | news 400, of 2 December 2026 |
+| 721 | A new car park on the south shore, opposite the Wiemannsweg, behind a locked barrier; the key has to be ordered from the office, against a deposit; drive no farther than that | news 400, of 2 December 2026 |
 | 720, 721 | Access over the Schierloher Weg alone; park on signed car parks alone, with the club's badge; keep off the premises of the sand works; no fire and no grill; the banks can break off | page of 721 and PDF |
 | 720, 721 | On site: signs at the ends of the marked parts and on the way in | page |
 | 740 Kronensee | The bathing bay is closed from 15 May to 15 September | page and PDF |
@@ -213,6 +214,7 @@ What the sources leave open, or say differently:
 - **505**: the page describes the Stretches in words and the sketch shows them. A portrait of the lake of 2008 has other ones and is out of date. The banks of the feeder above the Dreihorstbrücke are the water 504.
 - **720**: the page says that the rules of 721 hold here too, so fishing is allowed on marked parts alone. No sketch shows them, so the ends are approximate in the app, and only the signs tell them. The page of 721 allows bait boats, while the PDF gives 720 no symbol of one, without which they are forbidden. The app follows the PDF, the stricter source.
 - **720, 721**: the page allows the Schierloher Weg alone, the sketch of February 2026 the Eckholtweg too. The news of December 2026 adds the car park on the south shore, which has a way in of its own. The app follows the page, and a note names the others.
+- **721, the car park on the south shore**: the sketch of February 2026 already marks one at this spot, in the colour for those that need no key. The news of 2 December 2026 has a barrier there with the club's lock, whose key the office hands out. The app follows the news, the newer source, with a note.
 - **740, the signs**: page and PDF have them from May to September, the sketch from 15 May to 15 September. The app has the longer time. The news 369, of 25 May 2025, says that the permit forbids fishing at the campsite for the whole bathing season. The PDF of December 2025, which is newer, forbids it only while the signs say so, and the app follows it, with a note.
 - **740, the way in**: the PDF allows the Langelager Straße alone, while the page names a car park there and two at other streets. The app follows the PDF, with a note.
 - **740, 748, 755**: an older [leaflet on boats](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/nwa-bootsangeln.pdf) still has the season from 1 September to 31 December. Pages and PDFs agree on the newer one.

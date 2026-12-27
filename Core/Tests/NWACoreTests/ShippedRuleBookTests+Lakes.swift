@@ -13,7 +13,7 @@ extension ShippedRuleBookTests {
   /// June, and on 21 December from 8:36 to 8:38 and from 16:16 to 16:17. The moments
   /// are two minutes off.
   @Test(
-    "at the Alfsee, 1 and 5 are open by day from April to September, the others but for winter nights",
+    "the Alfsee's Stretches 1 and 5 are closed in winter and at night, the other four on winter nights alone",
     arguments: [
       ("2027-01-01T00:00:00+01:00", .closed, .closed, .closed),
       ("2027-03-31T12:00:00+02:00", .closed, .open, .limited),
@@ -40,22 +40,32 @@ extension ShippedRuleBookTests {
     #expect(
       alfsee.partReports.map(\.stretch.name) == [
         "Abschnitt 1", "Abschnitt 2", "Abschnitt 3", "Abschnitt 4", "Abschnitt 5", "Abschnitt 6",
-        "Übriges Ufer", "Reservebecken",
+        "Übriges Ufer",
       ])
     #expect(
       alfsee.partReports.map(\.report.status) == [
-        oneAndFive, others, others, others, oneAndFive, others, .closed, .closed,
+        oneAndFive, others, others, others, oneAndFive, others, .closed,
       ])
     #expect(alfsee.statusReport?.status == lake)
   }
 
   @Test(arguments: throughTheYear)
-  func theBasinBesideTheAlfseeAndTheRestOfItsShoreAreClosedAllYear(moment: String) throws {
-    let closed = try water(505, at: moment).partReports.suffix(2)
+  func theRestOfTheAlfseesShoreIsClosedAllYear(moment: String) throws {
+    let rest = try #require(try water(505, at: moment).partReports.last)
 
-    #expect(closed.map(\.stretch.name) == ["Übriges Ufer", "Reservebecken"])
-    #expect(closed.map(\.report.status) == [.closed, .closed])
-    #expect(closed.allSatisfy { $0.report.nextChange == nil })
+    #expect(rest.stretch.name == "Übriges Ufer")
+    #expect(rest.report.status == .closed)
+    #expect(rest.report.nextChange == nil)
+  }
+
+  /// It is no part of the lake, so the Rule has the kind `other`: a `ban` would close
+  /// the Alfsee.
+  @Test func atTheBasinBesideTheAlfseeFishingIsForbidden() throws {
+    let rules = try #require(try water(505).rules).filter { $0.text.contains("Reservebecken") }
+
+    #expect(rules.map(\.kind) == [.other])
+    #expect(rules.first?.text.contains("ist das Angeln verboten") == true)
+    #expect(rules.first?.stretches == [])
   }
 
   // MARK: The Kronensee
@@ -92,7 +102,7 @@ extension ShippedRuleBookTests {
   // MARK: Lakes with a shore that is closed all year
 
   @Test(
-    "fishing is allowed on a part of the shore alone, all year",
+    "a part of the lake is closed all year, and the rest is open",
     arguments: [
       (720, ["Markierte Angelstrecken", "Übriges Ufer"], [.open, .closed]),
       (721, ["Markierte Angelstrecken", "Übriges Ufer"], [.open, .closed]),
@@ -116,7 +126,8 @@ extension ShippedRuleBookTests {
     let bans = try #require(try water(770).rules).filter { $0.kind == .ban && $0.isOnSite }
 
     #expect(bans.count == 1)
-    #expect(bans.first?.text.contains("Jagdtagen") == true)
+    #expect(bans.first?.text.hasPrefix("Kein Angeln an Jagdtagen") == true)
+    #expect(bans.first?.text.contains("Schilder") == true)
     #expect(bans.first?.periods == [])
     #expect(bans.first?.weekdays == [])
     #expect(bans.first?.stretches == [])
@@ -130,6 +141,12 @@ extension ShippedRuleBookTests {
     }
 
     #expect(approximate == [720, 770])
+  }
+
+  @Test func theSmallHeideseeSaysThatNoSketchShowsItsMarkedParts() throws {
+    let marked = try #require(try water(720).stretches.first)
+
+    #expect(marked.description.contains("Keine Skizze der NWA"))
   }
 
   // MARK: Boats
@@ -210,6 +227,7 @@ extension ShippedRuleBookTests {
       (
         505,
         [
+          (.other, "Am Reservebecken neben dem Alfsee ist das Angeln verboten"),
           (.other, "Schilder zeigen, wo die Abschnitte"), (.rodsAndBait, "Nicht vorfüttern"),
           (.boats, "Nur vom Ufer aus angeln."), (.access, "Den See nicht betreten"),
           (.access, "Überlaufschwelle und Ausgleichsbauwerk"),
@@ -222,20 +240,22 @@ extension ShippedRuleBookTests {
       (
         720,
         [
-          (.access, "Dieses Ufer nicht betreten."), (.other, "Schilder zeigen"),
+          (.access, "Dieses Ufer nicht betreten."),
+          (.other, "Schilder zeigen, wo die erlaubten Strecken"),
           (.rodsAndBait, "Nur mit Maden und Würmern angeln und anfüttern."),
           (.boats, "Keine Köder- und Futterboote."),
-        ] + atBothHeideseen
+        ] + theWayToBothHeideseen + atBothHeideseen
       ),
       (
         721,
         [
-          (.access, "Dieses Ufer nicht betreten."), (.other, "Schilder zeigen"),
+          (.access, "Dieses Ufer nicht betreten."),
+          (.other, "Schilder zeigen, wo die erlaubten Strecken"),
           (.boats, "Köder- und Futterboote sind erlaubt."),
-        ] + atBothHeideseen + [
+        ] + theWayToBothHeideseen + [
           (.access, "Für einige Parkplätze wird ein Schlüssel gebraucht."),
           (.access, "Der Stellplatz am Südufer"),
-        ]
+        ] + atBothHeideseen
       ),
       (
         740,
@@ -280,24 +300,39 @@ extension ShippedRuleBookTests {
       $0.kind != .ban && $0.periods.isEmpty
     }
 
-    #expect(rules.count == others.count)
-    for other in others {
-      let rule = rules.first { $0.text.hasPrefix(other.start) }
-      #expect(rule?.kind == other.kind, "\(other.start)")
-      #expect(rule?.weekdays == [] && rule?.isAtNight == false, "\(other.start)")
-    }
+    expect(rules, toHoldAllYearAs: others, signs: Self.signsAtTheLakes)
   }
 
-  private static let atBothHeideseen: [(RuleKind, String)] = [
+  private static let signsAtTheLakes: Set = [
+    "Schilder zeigen, wo die Abschnitte", "Schilder zeigen, wo die erlaubten Strecken",
+    "Schilder der NWA zeigen", "Für die Zufahrt gelten eigene Schilder.",
+    "Auf den Dämmen und Weiden",
+  ]
+  private static let theWayToBothHeideseen: [(RuleKind, String)] = [
     (.access, "Zufahrt nur über den Schierloher Weg"),
     (.access, "Für die Zufahrt gelten eigene Schilder."),
     (.access, "Nur auf den ausgeschilderten Parkplätzen parken"),
+  ]
+  private static let atBothHeideseen: [(RuleKind, String)] = [
     (.access, "Das Betriebsgelände der Firma Niehaus nicht betreten."),
     (.other, "Kein offenes Feuer und kein Grillen."), (.other, "Vorsicht, Lebensgefahr"),
   ]
   private static let needsAKey: (RuleKind, String) = (
     .access, "Für den Zugang wird ein Schlüssel gebraucht."
   )
+
+  /// The barrier in front of it is locked, and the way ends there.
+  @Test func theCarParkOnTheSouthShoreOfTheLargeHeideseeNeedsAKey() throws {
+    let rule = try #require(
+      try water(721).rules?.first { $0.text.hasPrefix("Der Stellplatz am Südufer") })
+
+    for word in [
+      "Wiemannsweg", "verschlossenen Schranke", "Schlüssel", "Bestellung", "Pfand",
+      "Geschäftsstelle", "Nicht über den Stellplatz hinaus",
+    ] {
+      #expect(rule.text.contains(word), "\(word)")
+    }
+  }
 
   /// The members and their families may not camp there either.
   @Test func atTheKronenseeTheCampsiteIsForAnglersAlone() throws {
@@ -313,10 +348,13 @@ extension ShippedRuleBookTests {
   @Test(
     "a Rule on which the sources disagree says which one it follows",
     arguments: [
-      (720, "Angeln verboten.", ["großen Heidesees", "Skizzen"]),
       (720, "Keine Köder- und Futterboote.", ["Erlaubnisschein vom Dezember 2025", "strengeren"]),
       (720, "Zufahrt nur", ["Skizze", "Eckholtweg", "strengeren"]),
       (721, "Zufahrt nur", ["Skizze", "Eckholtweg", "strengeren", "2. Dezember 2026"]),
+      (
+        721, "Der Stellplatz am Südufer",
+        ["Skizze", "keinen Schlüssel", "neueren", "2. Dezember 2026"]
+      ),
       (
         740, "Wenn Schilder",
         ["Mai bis September", "15. Mai bis 15. September", "strengeren", "25. Mai 2025"]
