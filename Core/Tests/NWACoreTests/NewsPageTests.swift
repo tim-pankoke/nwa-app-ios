@@ -2,7 +2,7 @@ import Foundation
 import NWACore
 import Testing
 
-@Suite("The club's page of News items")
+@Suite("The News page")
 struct NewsPageTests {
   @Test func anItemHasItsTitleDateExcerptArticleAndPicture() throws {
     let page = InventedNewsPage.page(

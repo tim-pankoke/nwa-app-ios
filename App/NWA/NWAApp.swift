@@ -3,14 +3,21 @@ import SwiftUI
 
 @main
 struct NWAApp: App {
-  // The app loads nothing yet: what brings its first download brings the
-  // adapter that loads.
-  @State private var map = MapModel(
-    launch: Launch(arguments: ProcessInfo.processInfo.arguments, network: NoNetwork()))
+  @State private var map: MapModel
+  @State private var news: NewsModel
+
+  init() {
+    let launch = Launch(arguments: ProcessInfo.processInfo.arguments, network: WebNetwork())
+    _map = State(initialValue: MapModel(launch: launch))
+    _news = State(initialValue: NewsModel(launch: launch))
+  }
 
   var body: some Scene {
     WindowGroup {
-      WatersMapView(model: map)
+      TabView {
+        Tab("Karte", systemImage: "map") { WatersMapView(model: map) }
+        Tab("News", systemImage: "newspaper") { NewsView(model: news) }
+      }
     }
   }
 }

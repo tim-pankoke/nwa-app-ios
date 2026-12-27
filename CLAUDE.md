@@ -1,6 +1,6 @@
 # nwa-app-ios
 
-"NWA", an unofficial iPhone app, in German, for members of the angling club NWA (nwaev.de). It opens on a map with the club's 60 Waters; a tap on one opens its sheet, with directions and the club's page. What is allowed at each Water, and the club's news, follow with the tickets of its first spec, `docs/specs/0001-waters-map-and-news.md`. An earlier Expo app, `tim-pankoke/nwa-app`, is a reference, not a specification.
+"NWA", an unofficial iPhone app, in German, for members of the angling club NWA (nwaev.de). It has two tabs: "Karte", a map with the club's 60 Waters, where a tap on one opens its sheet, with directions and the club's page; and "News", the list of the club's News items. What is allowed at each Water, and the articles of the news, follow with the tickets of its first spec, `docs/specs/0001-waters-map-and-news.md`. An earlier Expo app, `tim-pankoke/nwa-app`, is a reference, not a specification.
 
 The repo is public. Write code, docs, issues, PRs and commit messages for the public.
 
@@ -34,7 +34,10 @@ The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and 
 
 - `Core/`: the Swift package `NWACore`, which holds the app's logic, with Swift Testing tests in `Tests/`. It builds for iOS and macOS, so `swift test` runs it on the Mac without a simulator (ADR 0002).
   - **The Rule book's document** is `Core/Sources/NWACore/Resources/rule-book.v1.json`: the Rule books by Season, with their Waters. It is part of the app, and installed apps will download it from that very path on `main` (ADR 0003), so it never moves; an incompatible format gets a file of its own, `rule-book.v<format>.json`. Every change raises its `version` by one. `RuleBookValidation` finds its faults, and `make check` fails with each of them, by Season, number and name of the Water.
-  - **The seams**, `Seams.swift`: the clock, the network and the folder the app stores in. Tests replace these three and nothing else. A UI test does it with launch arguments, which can also bring an invented Rule book: `--now <moment>`, `--without-network`, `--empty-storage` and `--rule-book <JSON>` (`Launch.swift`). They exist in debug builds only.
+  - **The seams**, `Seams.swift`: the clock, the network and the folder the app stores in. Tests replace these three and nothing else. A UI test does it with launch arguments, which can also bring an invented Rule book: `--now <moment>`, `--without-network`, `--answers <JSON>` (the only addresses the app then reaches, each with its answer in Base64), `--empty-storage` and `--rule-book <JSON>` (`Launch.swift`). They exist in debug builds only.
+  - **The network** is `WebNetwork.swift`, the one adapter by which the app loads. It refuses every host but nwaev.de and GitHub's raw address, also after a redirect. It is in the package, and not in the app target, so that unit tests cover its limits.
+  - **The storage** is `KeptFiles.swift`: a folder of files per purpose, such as `news`, which stays out of the phone's backup.
+  - **Pages of the club** are read with `HTMLTokens.swift`, and pictures with `PictureReader.swift`. What the network brings is untrusted: the app runs nothing of it and shows no HTML.
 - `App/`: the Xcode project. `NWA/` is the app target: SwiftUI views and what binds them to the package. `NWAUITests/` holds the XCUITests and `Screenshot.swift`. Both folders are synchronized with their targets, so a new file needs no change to `project.pbxproj`, which was written by hand and lists no source file. The shared scheme `NWA` builds the app and tests the UI tests.
 - `.github/workflows/`: CI, Dependabot's auto-merge, and the weekly check of the club's pages (`club-pages.yml`), which opens an issue where a page differs from its fingerprint in `.github/club-pages.tsv`. `.github/scripts/`: the scripts CI, the pipeline, the Makefile and the git hooks in `.githooks/` run, each with a `*_test.sh`, and the `*_test.sh` with no script beside them, which check the repo itself: the workflows' pinned Actions, the budget of UI tests, what the app is built as, and the build settings and docs for building to the iPhone.
 - `.claude/`: the pipeline's skills, agents and the `ship-tickets` workflow.
@@ -56,6 +59,7 @@ The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and 
 
 - No secret, API key, signing certificate, provisioning profile or App Store Connect key in the repo.
 - No personal data in fixtures, logs, issues or PRs. Tests use invented names and addresses at `example.com`.
+- No news, picture or text of the club in the repo, in tests or in screenshots. Tests read invented pages in the structure of the club's (`InventedNewsPage.swift`) and draw their pictures by code.
 - Screenshots come only from a simulator, never from a device.
 
 ## Pipeline

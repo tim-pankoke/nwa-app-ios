@@ -1,6 +1,6 @@
 import Foundation
 
-/// The club's page that lists its News items, newest first.
+/// The page of the club's website that lists its latest News items, newest first.
 public enum NewsPage {
   /// The page has no News item, or is another one.
   public struct Unreadable: Error {}

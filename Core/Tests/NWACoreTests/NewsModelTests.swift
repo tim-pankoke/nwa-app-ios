@@ -180,11 +180,15 @@ struct NewsModelTests {
   @Test func aPullDuringALoadWaitsForThatOne() async {
     network.answer(list, with: page(1))
     let news = news()
-    let network = network
     let pull = Mutex<Task<Void, Never>?>(nil)
     network.duringTheNextLoad {
-      pull.withLock { $0 = Task { await news.refresh() } }
-      await Task.yield()
+      var hasBegun = false
+      let task = Task {
+        hasBegun = true
+        await news.refresh()
+      }
+      pull.withLock { $0 = task }
+      while !hasBegun { await Task.yield() }
     }
 
     await news.open()
