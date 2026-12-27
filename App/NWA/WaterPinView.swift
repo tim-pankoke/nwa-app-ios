@@ -14,7 +14,7 @@ struct WaterPinView: View {
       .font(.system(size: size / 2, weight: .bold))
       .foregroundStyle(symbolColor)
       .frame(width: size, height: size)
-      .background(color, in: .circle)
+      .background(look.color, in: .circle)
       .overlay { Circle().strokeBorder(.white, lineWidth: 1.5) }
       .overlay(alignment: .topTrailing) {
         if hasOnSiteRule { sign.offset(x: size / 4, y: -size / 4) }
@@ -30,8 +30,14 @@ struct WaterPinView: View {
       .background(.white, in: .circle)
   }
 
-  private var color: Color {
-    switch look {
+  /// White is hard to read on the yellow.
+  private var symbolColor: Color { look == .status(.limited) ? .black : .white }
+}
+
+extension WaterPin.Look {
+  /// The colour of a pin, and of a line on the map.
+  var color: Color {
+    switch self {
     case .status(.closed): Color(red: 0.8, green: 0.12, blue: 0.14)
     case .status(.limited): Color(red: 1, green: 0.8, blue: 0.1)
     case .status(.open): Color(red: 0.1, green: 0.52, blue: 0.23)
@@ -40,7 +46,4 @@ struct WaterPinView: View {
     case .canal: Color(red: 0.27, green: 0.4, blue: 0.62)
     }
   }
-
-  /// White is hard to read on the yellow.
-  private var symbolColor: Color { look == .status(.limited) ? .black : .white }
 }

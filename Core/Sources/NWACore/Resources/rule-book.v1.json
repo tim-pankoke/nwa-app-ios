@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": 5,
+  "version": 6,
   "ruleBooks": [
     {
       "season": 2027,
@@ -539,6 +539,43 @@
             "longitude": 8.29861
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=151&gewaess=fliess",
+          "stretches": [
+            {
+              "name": "Bohmte bis Hunteburg",
+              "description": "Von der Brücke der Osnabrücker Straße in Bohmte bis 220 m oberhalb der Hauptstraße in Hunteburg.",
+              "from": {
+                "latitude": 52.3578,
+                "longitude": 8.30188
+              },
+              "to": {
+                "latitude": 52.43657,
+                "longitude": 8.28301
+              }
+            },
+            {
+              "name": "Wehr An der Oelmühle",
+              "description": "Von 220 m oberhalb der Hauptstraße in Hunteburg bis zur Brücke An der Oelmühle, an der die Hunte Nr. 152 anfängt.",
+              "from": {
+                "latitude": 52.43657,
+                "longitude": 8.28301
+              },
+              "to": {
+                "latitude": 52.43946,
+                "longitude": 8.28296
+              }
+            }
+          ],
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "stretches": [
+                "Wehr An der Oelmühle"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=151&gewaess=fliess",
+              "note": "Im Text der NWA reicht die Sperre bis zur Sohlschwelle An der Oelmühle, in ihrer Skizze noch 150 m weiter. Die App folgt der Skizze: Diese 150 m gehören zur Hunte Nr. 152 und sind dort gesperrt."
+            }
+          ],
           "fish": {
             "species": [
               {
@@ -576,6 +613,249 @@
             "longitude": 8.30589
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=152&gewaess=fliess",
+          "stretches": [
+            {
+              "name": "Wehr An der Oelmühle",
+              "description": "Von der Brücke An der Oelmühle in Hunteburg bis 150 m unterhalb.",
+              "from": {
+                "latitude": 52.43946,
+                "longitude": 8.28296
+              },
+              "to": {
+                "latitude": 52.44079,
+                "longitude": 8.28322
+              }
+            },
+            {
+              "name": "Hunteburg bis Hunteteich",
+              "description": "Von 150 m unterhalb der Brücke An der Oelmühle bis zum Hunteteich, kurz vor der Mündung des Bornbachs.",
+              "approximateEnd": true,
+              "from": {
+                "latitude": 52.44079,
+                "longitude": 8.28322
+              },
+              "to": {
+                "latitude": 52.46194,
+                "longitude": 8.29497
+              }
+            },
+            {
+              "name": "Hunteteich",
+              "description": "Der Teich westlich des Flusses, im Dreieck zwischen Hunte und Bornbach.",
+              "from": {
+                "latitude": 52.46279,
+                "longitude": 8.29416
+              },
+              "to": {
+                "latitude": 52.46303,
+                "longitude": 8.29551
+              }
+            },
+            {
+              "name": "Hunteteich bis Gänsemarsch",
+              "description": "Vom Hunteteich bis etwa 540 m hinter der Rüschendorfer Straße am Schäferhof, auf Höhe der Gänsemarsch.",
+              "banks": [
+                "east",
+                "west"
+              ],
+              "approximateEnd": true,
+              "from": {
+                "latitude": 52.46194,
+                "longitude": 8.29497
+              },
+              "to": {
+                "latitude": 52.47693,
+                "longitude": 8.30574
+              }
+            },
+            {
+              "name": "Gänsemarsch bis vor den Randkanal",
+              "description": "Von etwa 540 m hinter der Rüschendorfer Straße bis etwa 120 m vor dem Randkanal.",
+              "approximateEnd": true,
+              "from": {
+                "latitude": 52.47693,
+                "longitude": 8.30574
+              },
+              "to": {
+                "latitude": 52.49055,
+                "longitude": 8.30631
+              }
+            },
+            {
+              "name": "Randkanal bis Dümmer",
+              "description": "Von etwa 120 m vor dem Randkanal bis zur Einmündung in den Dümmer, die nach der Skizze der NWA etwa 350 m hinter dem Randkanal liegt.",
+              "banks": [
+                "east",
+                "west"
+              ],
+              "approximateEnd": true,
+              "from": {
+                "latitude": 52.49055,
+                "longitude": 8.30631
+              },
+              "to": {
+                "latitude": 52.4935,
+                "longitude": 8.31102
+              }
+            }
+          ],
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "stretches": [
+                "Wehr An der Oelmühle"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=152&gewaess=fliess",
+              "note": "Der Text der NWA nennt nur die Sohlschwelle. Die App folgt ihrer Skizze und dem Erlaubnisschein vom Dezember 2025, die bis 150 m unterhalb sperren."
+            },
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "periods": [
+                {
+                  "from": "01-01",
+                  "to": "05-15"
+                }
+              ],
+              "stretches": [
+                "Hunteburg bis Hunteteich"
+              ],
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512fliessgewaesser.pdf",
+              "note": "Im Erlaubnisschein vom Dezember 2025 gilt diese Sperrzeit für die ganze Hunte Nr. 152. Die Seite der NWA nennt hier für 2027 keine mehr, doch nach ihrer Nachricht vom 14. Dezember 2026 ist nur die Strecke ab dem Hunteteich neu geordnet. Weil offen ist, was hier gilt, folgt die App der strengeren Angabe."
+            },
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "stretches": [
+                "Hunteteich"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=152&gewaess=fliess"
+            },
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "periods": [
+                {
+                  "from": "11-01",
+                  "to": "06-30"
+                }
+              ],
+              "stretches": [
+                "Hunteteich bis Gänsemarsch",
+                "Randkanal bis Dümmer"
+              ],
+              "banks": [
+                "east"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=152&gewaess=fliess",
+              "note": "Der Erlaubnisschein vom Dezember 2025 hat noch die alte Ordnung. Die App folgt der neuen für 2027 auf der Seite der NWA."
+            },
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "periods": [
+                {
+                  "from": "01-01",
+                  "to": "04-30"
+                }
+              ],
+              "stretches": [
+                "Hunteteich bis Gänsemarsch"
+              ],
+              "banks": [
+                "west"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=152&gewaess=fliess",
+              "note": "Der Erlaubnisschein vom Dezember 2025 hat noch die alte Ordnung. Die App folgt der neuen für 2027 auf der Seite der NWA."
+            },
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "periods": [
+                {
+                  "from": "05-01",
+                  "to": "06-30"
+                }
+              ],
+              "atNight": true,
+              "stretches": [
+                "Hunteteich bis Gänsemarsch"
+              ],
+              "banks": [
+                "west"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=152&gewaess=fliess"
+            },
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "periods": [
+                {
+                  "from": "11-01",
+                  "to": "06-30"
+                }
+              ],
+              "stretches": [
+                "Gänsemarsch bis vor den Randkanal"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=152&gewaess=fliess",
+              "note": "Der Erlaubnisschein vom Dezember 2025 hat noch die alte Ordnung. Die App folgt der neuen für 2027 auf der Seite der NWA."
+            },
+            {
+              "text": "Die Zuwegungen C1 und C2 nicht befahren.",
+              "kind": "access",
+              "periods": [
+                {
+                  "from": "11-01",
+                  "to": "06-30"
+                }
+              ],
+              "stretches": [
+                "Gänsemarsch bis vor den Randkanal"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=152&gewaess=fliess"
+            },
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "periods": [
+                {
+                  "from": "01-01",
+                  "to": "06-30"
+                }
+              ],
+              "stretches": [
+                "Randkanal bis Dümmer"
+              ],
+              "banks": [
+                "west"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=152&gewaess=fliess",
+              "note": "Der Erlaubnisschein vom Dezember 2025 hat noch die alte Ordnung. Die App folgt der neuen für 2027 auf der Seite der NWA."
+            },
+            {
+              "text": "Die Zuwegungen in den Boringhauser Wiesen weder betreten noch befahren.",
+              "kind": "access",
+              "periods": [
+                {
+                  "from": "01-01",
+                  "to": "06-30"
+                }
+              ],
+              "stretches": [
+                "Gänsemarsch bis vor den Randkanal"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=weisu&id=78",
+              "note": "Die neuere Seite der NWA verbietet nur, C1 und C2 zu befahren. Die App folgt der strengeren Weisung vom 13. Mai 2023. Deren Angelverbot in diesen Wiesen bis zum 30. Juni ist in der Sperrzeit dieser Strecke enthalten."
+            },
+            {
+              "text": "Für Zwillings-, Drillings- und andere Mehrfachhaken gelten nur die allgemeinen Regeln.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=artikel&id=401",
+              "note": "Der Erlaubnisschein vom Dezember 2025 verbietet sie hier noch vom 1. Januar bis 30. Juni. Die App folgt der Nachricht der NWA vom 14. Dezember 2026, nach der dieses Verbot für 2027 entfällt."
+            }
+          ],
           "fish": {
             "species": [
               {
@@ -1430,5 +1710,72 @@
         }
       ]
     }
-  ]
+  ],
+  "openStreetMap": {
+    "credit": "© OpenStreetMap contributors",
+    "licence": "Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/",
+    "lines": [
+      {
+        "water": 151,
+        "points": [
+          [52.35780, 8.30188], [52.35810, 8.30174], [52.36359, 8.30088], [52.36940, 8.30022],
+          [52.36967, 8.30027], [52.36987, 8.30039], [52.37382, 8.30465], [52.37401, 8.30476],
+          [52.37424, 8.30479], [52.37451, 8.30468], [52.37677, 8.30340], [52.37992, 8.29970],
+          [52.38011, 8.29949], [52.38026, 8.29939], [52.38046, 8.29931], [52.38176, 8.29935],
+          [52.38489, 8.29898], [52.38518, 8.29880], [52.38794, 8.29598], [52.38823, 8.29576],
+          [52.39075, 8.29454], [52.39101, 8.29453], [52.39122, 8.29463], [52.39363, 8.29676],
+          [52.39401, 8.29699], [52.39664, 8.29788], [52.39729, 8.29826], [52.39780, 8.29873],
+          [52.39822, 8.29929], [52.39858, 8.29991], [52.40115, 8.30584], [52.40162, 8.30688],
+          [52.40191, 8.30729], [52.40228, 8.30756], [52.40292, 8.30793], [52.40354, 8.30821],
+          [52.40391, 8.30831], [52.40458, 8.30828], [52.40494, 8.30819], [52.40542, 8.30793],
+          [52.40729, 8.30669], [52.40754, 8.30641], [52.41166, 8.29902], [52.41198, 8.29857],
+          [52.41239, 8.29818], [52.41279, 8.29797], [52.41306, 8.29789], [52.41356, 8.29789],
+          [52.41387, 8.29799], [52.41406, 8.29807], [52.41449, 8.29838], [52.41682, 8.30038],
+          [52.41719, 8.30049], [52.41740, 8.30047], [52.41759, 8.30038], [52.42098, 8.29806],
+          [52.42129, 8.29781], [52.42157, 8.29750], [52.42203, 8.29676], [52.42252, 8.29558],
+          [52.42273, 8.29519], [52.42300, 8.29482], [52.42604, 8.29137], [52.42620, 8.29127],
+          [52.42641, 8.29122], [52.42721, 8.29139], [52.42749, 8.29138], [52.42795, 8.29119],
+          [52.42810, 8.29111], [52.42989, 8.28942], [52.43006, 8.28922], [52.43019, 8.28895],
+          [52.43173, 8.28471], [52.43189, 8.28446], [52.43208, 8.28427], [52.43229, 8.28413],
+          [52.43608, 8.28305], [52.43946, 8.28296]
+        ]
+      },
+      {
+        "water": 152,
+        "points": [
+          [52.43946, 8.28296], [52.43981, 8.28297], [52.44062, 8.28322], [52.44087, 8.28321],
+          [52.44218, 8.28262], [52.44290, 8.28238], [52.44335, 8.28238], [52.44454, 8.28285],
+          [52.44512, 8.28292], [52.44530, 8.28308], [52.44540, 8.28324], [52.44564, 8.28381],
+          [52.44587, 8.28410], [52.44651, 8.28439], [52.44717, 8.28485], [52.44849, 8.28529],
+          [52.44904, 8.28565], [52.44945, 8.28585], [52.44990, 8.28623], [52.45019, 8.28633],
+          [52.45088, 8.28670], [52.45120, 8.28671], [52.45220, 8.28628], [52.45279, 8.28633],
+          [52.45317, 8.28654], [52.45333, 8.28672], [52.45361, 8.28726], [52.45377, 8.28736],
+          [52.45396, 8.28729], [52.45449, 8.28682], [52.45464, 8.28678], [52.45499, 8.28675],
+          [52.45534, 8.28690], [52.45546, 8.28707], [52.45559, 8.28739], [52.45573, 8.28815],
+          [52.45586, 8.28843], [52.45601, 8.28858], [52.45675, 8.28894], [52.45694, 8.28911],
+          [52.45703, 8.28930], [52.45706, 8.28951], [52.45693, 8.29059], [52.45693, 8.29115],
+          [52.45701, 8.29171], [52.45722, 8.29256], [52.45739, 8.29272], [52.45908, 8.29339],
+          [52.45974, 8.29349], [52.46047, 8.29374], [52.46078, 8.29406], [52.46138, 8.29490],
+          [52.46155, 8.29497], [52.46190, 8.29496], [52.46199, 8.29500], [52.46279, 8.29590],
+          [52.46376, 8.29623], [52.46451, 8.29717], [52.46581, 8.29818], [52.46621, 8.29863],
+          [52.46692, 8.29996], [52.46707, 8.30015], [52.46728, 8.30020], [52.46796, 8.30014],
+          [52.46813, 8.30018], [52.46831, 8.30031], [52.46855, 8.30059], [52.46905, 8.30093],
+          [52.47036, 8.30071], [52.47069, 8.30076], [52.47097, 8.30091], [52.47124, 8.30119],
+          [52.47199, 8.30246], [52.47221, 8.30290], [52.47251, 8.30371], [52.47263, 8.30388],
+          [52.47305, 8.30426], [52.47333, 8.30442], [52.47496, 8.30487], [52.47743, 8.30595],
+          [52.47857, 8.30589], [52.47929, 8.30605], [52.48037, 8.30667], [52.48230, 8.30719],
+          [52.48323, 8.30715], [52.48426, 8.30700], [52.48587, 8.30646], [52.48705, 8.30621],
+          [52.48787, 8.30619], [52.48892, 8.30661], [52.49038, 8.30623], [52.49068, 8.30638],
+          [52.49133, 8.30751], [52.49241, 8.30859], [52.49263, 8.30897], [52.49288, 8.30990],
+          [52.49306, 8.31041], [52.49326, 8.31078], [52.49350, 8.31102]
+        ]
+      },
+      {
+        "water": 152,
+        "points": [
+          [52.46279, 8.29416], [52.46268, 8.29485], [52.46303, 8.29551]
+        ]
+      }
+    ]
+  }
 }

@@ -22,6 +22,10 @@ _Avoid_: Location, which is where the User is; position
 A part of a Water with **Rules** of its own, between two points of a river, or a marked part of a lake's shore. Where a Water has one, the rest of it is a Stretch too, or several, so that they make up the whole Water. A Water without such parts is one Stretch, and has none in the **Rule book**. An end of a Stretch that the sources leave open is approximate, and the signs at the Water count there.
 _Avoid_: Track, section, segment
 
+**Line** (Linie):
+The course of a river as the **Document** holds it: points taken from OpenStreetMap, in the order downstream, so that left and right follow from them. A **Water** may have several, such as one more for a pond beside the river, which is drawn by hand through the pond's outline there and has no left or right. Each of its **Stretches** lies on one of them, between two points. The map draws it zoomed in, one line for each **Part**, in the colour of the Part's **Status**.
+_Avoid_: Track, path, route, which is the way that directions lead to a Water
+
 **Bank** (Ufer):
 One side of a river. A **Rule** may hold for one Bank of a **Stretch** alone. It is named left or right as seen downstream, or by its compass direction where the club does so.
 _Avoid_: Side, shore
@@ -108,11 +112,11 @@ _Avoid_: Evening, darkness
 The calendar year that a **Permit**, and with it the app's **Rules**, holds for.
 
 **Rule book** (Regelwerk):
-All **Waters**, **Stretches** and **Rules** of one **Season**, the **General Rules** among them, as the app holds them.
+All **Waters**, **Stretches** and **Rules** of one **Season**, the **General Rules** among them, as the app holds them. The **Lines** are not in it, since they are the same in each Season.
 _Avoid_: Database, dataset
 
 **Document**:
-The file that holds the **Rule books** of one or more **Seasons**. It is part of the app, and names its format and its version.
+The file that holds the **Rule books** of one or more **Seasons**, and the **Lines**. It is part of the app, and names its format and its version.
 _Avoid_: Database, dataset, data file
 
 **Check** (Prüfung):

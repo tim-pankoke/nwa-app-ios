@@ -16,6 +16,11 @@ public struct RuleBookDocument: Equatable, Sendable {
   /// raises it by one.
   public let version: Int
   public let ruleBooks: [RuleBook]
+  /// The Lines of the rivers, for every Season.
+  public let lines: [Line]
+  /// Whom the app has to name where it shows them, or none without Lines. They
+  /// are a part of the document of their own, with a licence of their own.
+  public let creditOfLines: String?
 
   /// Reads a document. One it cannot read is a `RuleBookDocumentError`.
   public init(data: Data) throws(RuleBookDocumentError) {
@@ -25,6 +30,8 @@ public struct RuleBookDocument: Equatable, Sendable {
       let content = try JSONDecoder().decode(Content.self, from: data)
       version = content.version
       ruleBooks = content.ruleBooks
+      lines = content.openStreetMap?.lines ?? []
+      creditOfLines = content.openStreetMap?.credit
     } catch let error as RuleBookDocumentError {
       throw error
     } catch {
@@ -38,6 +45,9 @@ public struct RuleBookDocument: Equatable, Sendable {
     let year = Day(of: moment).year
     return ruleBooks.first { $0.season == year } ?? ruleBooks.max { $0.season < $1.season }
   }
+
+  /// The Lines of a Water, in the document's order.
+  func lines(of water: Water) -> [Line] { lines.filter { $0.water == water.number } }
 
   /// The document that ships with the app, as it lies in the repo.
   public static func shippedData() throws(RuleBookDocumentError) -> Data {
@@ -55,6 +65,14 @@ public struct RuleBookDocument: Equatable, Sendable {
   private struct Content: Decodable {
     let version: Int
     let ruleBooks: [RuleBook]
+    let openStreetMap: OpenStreetMapPart?
+  }
+
+  /// What comes from OpenStreetMap, apart from the Rule books, since it has a
+  /// licence of its own.
+  private struct OpenStreetMapPart: Decodable {
+    let credit: String
+    let lines: [Line]
   }
 }
 

@@ -1,6 +1,7 @@
 import XCTest
 
-/// The journey to a river with two Banks, on the invented Rule book.
+/// The journey to a river with two Banks by its lines on the map, on the invented
+/// Rule book.
 final class RiverTests: XCTestCase {
   override func setUp() {
     continueAfterFailure = false
@@ -18,9 +19,19 @@ final class RiverTests: XCTestCase {
     let pin = app.buttons["190 Musterbach, Fließgewässer, Eingeschränkt"]
     XCTAssertTrue(pin.waitForExistence(timeout: 30))
     XCTAssertTrue(pin.isHittable)
+    // The credit is on the map while it shows lines.
+    let credit = app.staticTexts["© OpenStreetMap contributors"]
+    XCTAssertFalse(credit.exists)
     screenshot("10-river-on-the-map")
 
-    pin.tap()
+    zoomIn(on: [pin], step: 0, in: app)
+    XCTAssertTrue(credit.waitForExistence(timeout: 10))
+    XCTAssertTrue(credit.isHittable)
+    screenshot("18-river-lines")
+
+    // South of the pin, on the line of the left Bank, which is the west one.
+    app.coordinate(withNormalizedOffset: .zero)
+      .withOffset(CGVector(dx: pin.frame.midX - 15, dy: pin.frame.midY + 110)).tap()
     let whereItIsOpen = app.staticTexts[
       "Angeln ist nur hier erlaubt: Musterdorf bis Steinbrücke (rechtes Ufer)."]
     XCTAssertTrue(whereItIsOpen.waitForExistence(timeout: 10))

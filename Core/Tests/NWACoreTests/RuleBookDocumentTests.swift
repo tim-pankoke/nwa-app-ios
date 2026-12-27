@@ -103,6 +103,42 @@ struct RuleBookDocumentTests {
     #expect(rules.map(\.banks) == [[.west], []])
   }
 
+  // MARK: Lines
+
+  @Test func itHoldsTheLinesOfItsRiversWithTheirCredit() throws {
+    let document = try RuleBookDocument(
+      data: InventedRuleBook.document(lines: [
+        InventedRuleBook.line(of: 118, [[52.1, 7.5], [52.2, 7.6], [52.3, 7.4]]),
+        InventedRuleBook.line(of: 142, [[52.4, 8.1], [52.5, 8.2]]),
+      ]))
+
+    #expect(document.lines.map(\.water) == [118, 142])
+    #expect(document.lines.first?.points.map(\.latitude) == [52.1, 52.2, 52.3])
+    #expect(document.lines.first?.points.map(\.longitude) == [7.5, 7.6, 7.4])
+    #expect(document.creditOfLines == "© Musterkarte")
+  }
+
+  @Test func itMayHoldNoLines() throws {
+    let document = try RuleBookDocument(data: InventedRuleBook.document(lines: nil))
+
+    #expect(document.lines.isEmpty)
+    #expect(document.creditOfLines == nil)
+  }
+
+  @Test func aStretchMayHaveItsEndsOnALine() throws {
+    let stretches = try water(
+      InventedRuleBook.water(stretches: [
+        InventedRuleBook.stretch("Obere Strecke", from: [52.1, 7.5], to: [52.2, 7.6]),
+        InventedRuleBook.stretch("Badebucht"),
+      ])
+    ).stretches
+
+    let ends = try #require(stretches[0].ends)
+    #expect([ends.from.latitude, ends.from.longitude] == [52.1, 7.5])
+    #expect([ends.to.latitude, ends.to.longitude] == [52.2, 7.6])
+    #expect(stretches[1].ends == nil)
+  }
+
   /// A Water that has no Rules of its own differs from one whose Rules nobody
   /// has entered.
   @Test func aWaterSaysWhetherItsRulesAreEntered() throws {
@@ -293,7 +329,8 @@ enum BrokenFish: CaseIterable {
 enum BrokenDocument: CaseIterable {
   case empty, noJSON, cutOff, withoutFormat, unknownKind, unknownState
   case latitudeOffTheGlobe, longitudeOffTheGlobe, pageWithoutHTTPS, pageWithoutHost
-  case stretchWithoutName, stretchWithoutDescription, unknownBank
+  case stretchWithoutName, stretchWithoutDescription, unknownBank, stretchWithOneEnd
+  case linesWithoutCredit, lineOfOnePoint, linePointWithoutLongitude, linePointOffTheGlobe
 
   func data() throws -> Data {
     switch self {
@@ -315,7 +352,19 @@ enum BrokenDocument: CaseIterable {
     case .unknownBank:
       try document(
         InventedRuleBook.water(stretches: [InventedRuleBook.stretch(banks: ["upper"])]))
+    case .stretchWithOneEnd:
+      try document(
+        InventedRuleBook.water(stretches: [InventedRuleBook.stretch(from: [52.1, 7.5])]))
+    case .linesWithoutCredit:
+      Data(#"{"format": 1, "version": 1, "ruleBooks": [], "openStreetMap": {"lines": []}}"#.utf8)
+    case .lineOfOnePoint: try document(lineThrough: [[52.1, 7.5]])
+    case .linePointWithoutLongitude: try document(lineThrough: [[52.1, 7.5], [52.2]])
+    case .linePointOffTheGlobe: try document(lineThrough: [[52.1, 7.5], [52.2, 180.1]])
     }
+  }
+
+  private func document(lineThrough points: [[Double]]) throws -> Data {
+    try InventedRuleBook.document(lines: [InventedRuleBook.line(of: 505, points)])
   }
 
   private func document(_ water: [String: Any]) throws -> Data {
