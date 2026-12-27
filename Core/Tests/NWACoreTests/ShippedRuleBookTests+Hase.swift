@@ -2,26 +2,79 @@ import Foundation
 import NWACore
 import Testing
 
-// The Waters of the Hase and the Alfsee's feeder in the Rule book that ships with the
-// app. The times of 142, 143 and 145 are tested with the Rules of single Waters.
+// The five Waters of the Hase and the Alfsee's feeder in the Rule book that ships with
+// the app.
 
 extension ShippedRuleBookTests {
-  /// 26 October, 2 November and 28 December 2027 are Tuesdays, 3 November is a
-  /// Wednesday.
+  /// The manor lies on the left Bank, and the club's sketch names that one too.
   @Test(
-    "the Hase 148 is closed on Tuesdays in November and December",
+    "at the Hase 142 the Bank on the side of the manor is closed from 1 October to 31 December",
     arguments: [
+      ("2027-01-01T00:00:00+01:00", [.open, .open, .open], .open),
+      ("2027-09-30T23:59:59+02:00", [.open, .open, .open], .open),
+      ("2027-10-01T00:00:00+02:00", [.closed, .open, .open], .limited),
+      ("2027-12-31T23:59:59+01:00", [.closed, .open, .open], .limited),
+    ] as [(String, [Status], Status)])
+  func theHase142(moment: String, parts: [Status], status: Status) throws {
+    let hase = try water(142, at: moment)
+
+    #expect(
+      hase.partReports.map(\.stretch.name) == [
+        "Gut Stockum bis Natberger Brücke", "Gut Stockum bis Natberger Brücke",
+        "Natberger Brücke bis Eisenbahnbrücke Fledder",
+      ])
+    #expect(hase.partReports.map(\.bank) == [.left, .right, nil])
+    #expect(hase.partReports.map(\.report.status) == parts)
+    #expect(hase.statusReport?.status == status)
+  }
+
+  @Test(
+    "the Hase 143 is closed all year from the Schellenbergbrücke to the Ringlokschuppen, and else open",
+    arguments: throughTheYear)
+  func theHase143(moment: String) throws {
+    let hase = try water(143, at: moment)
+
+    #expect(
+      hase.partReports.map(\.stretch.name) == [
+        "Eisenbahnbrücke Fledder bis Schellenbergbrücke",
+        "Schellenbergbrücke bis Wehr am Ringlokschuppen",
+        "Wehr am Ringlokschuppen bis Brücke Halen/Hollage",
+      ])
+    #expect(hase.partReports.map(\.report.status) == [.open, .closed, .open])
+    #expect(hase.partReports.allSatisfy { $0.report.nextChange == nil })
+    #expect(hase.statusReport?.status == .open)
+    #expect(hase.statusReport?.nextChange == nil)
+    #expect(
+      hase.statusReport?.reason
+        == "Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt; "
+        + "das ganze Jahr gesperrt: Schellenbergbrücke bis Wehr am Ringlokschuppen.")
+  }
+
+  /// In the sketch the closure ends below the weir that the text names.
+  @Test func theHase143SaysWhereTheTextAndTheSketchDisagreeOnTheWeir() throws {
+    let rule = try #require(try water(143).rules?.first)
+
+    #expect(rule.note?.contains("Skizze") ?? false)
+    #expect(
+      try water(143).stretches.map(\.hasApproximateEnd) == [false, true, true])
+  }
+
+  /// 5 January, 26 October, 2 November and 28 December 2027 are Tuesdays, 3 November
+  /// is a Wednesday.
+  @Test(
+    "the Tiefe Hase and the Hase 148 are closed on Tuesdays in November and December",
+    arguments: [145, 148],
+    [
       ("2027-01-05T12:00:00+01:00", Status.open), ("2027-10-26T12:00:00+02:00", .open),
       ("2027-11-01T23:59:59+01:00", .open), ("2027-11-02T00:00:00+01:00", .closed),
       ("2027-11-02T23:59:59+01:00", .closed), ("2027-11-03T00:00:00+01:00", .open),
       ("2027-12-28T12:00:00+01:00", .closed), ("2027-12-31T12:00:00+01:00", .open),
     ])
-  func theHase148(moment: String, status: Status) throws {
-    #expect(try report(on: 148, at: moment).status == status)
+  func theHaseOnTuesdays(number: Int, at time: (moment: String, status: Status)) throws {
+    #expect(try report(on: number, at: time.moment).status == time.status)
   }
 
-  /// The club names one, on the west side of the river, without its place. Two are
-  /// there.
+  /// The club names one, on the west Bank, without its place. Two are there.
   @Test func theSideArmsOfTheHase148AreClosedAllYear() throws {
     let arms = ["Oberer Seitenarm unterhalb der K 138", "Unterer Seitenarm unterhalb der K 138"]
     #expect(try closedParts(of: 148, at: "2027-06-15T12:00:00+02:00") == arms)
@@ -61,7 +114,7 @@ extension ShippedRuleBookTests {
     #expect(rules.contains { $0.kind == .other && $0.text.contains("Dreihorstbrücke") })
   }
 
-  /// The club's sheet allows it at three Waters alone.
+  /// The Permit allows it at three Waters alone.
   @Test func theSchwarzmundgrundelIsAllowedAsDeadBaitAtThreeWaters() throws {
     let allowed = try waters().filter { water in
       water.rules?.contains {
@@ -75,21 +128,5 @@ extension ShippedRuleBookTests {
       #expect(rule.text.contains("tote Köderfische"))
       #expect(rule.periods.isEmpty && rule.stretches.isEmpty)
     }
-  }
-
-  /// In the sketch the closure ends below the weir that the text names.
-  @Test func theHase143SaysWhereTheTextAndTheSketchDisagreeOnTheWeir() throws {
-    let rule = try #require(try water(143).rules?.first)
-
-    #expect(rule.note?.contains("Skizze") ?? false)
-    #expect(
-      try water(143).stretches.map(\.hasApproximateEnd) == [false, true, true])
-  }
-
-  @Test func eachRiverHasItsRulesEntered() throws {
-    let rivers = try waters().filter { $0.kind == .river }
-
-    #expect(rivers.filter { $0.rules == nil }.map(\.number) == [])
-    #expect(rivers.count == 23)
   }
 }

@@ -4,7 +4,7 @@ import Testing
 
 // The two Waters of the Nette in the Rule book that ships with the app: 171, the
 // Ruller Flut, of which the Permit covers some parts on one Bank alone, and 172 in
-// Osnabrück, with the periods of the Düte.
+// Osnabrück, whose periods are tested with those of the Düte.
 
 extension ShippedRuleBookTests {
   // MARK: The Nette 171
@@ -113,24 +113,6 @@ extension ShippedRuleBookTests {
   }
 
   // MARK: The Nette 172
-
-  @Test(
-    "the Nette 172 has the periods of the Düte",
-    arguments: [
-      ("2027-01-01T00:00:00+01:00", .closed, nil), ("2027-03-15T23:59:59+01:00", .closed, nil),
-      ("2027-03-16T00:00:00+01:00", .limited, oneRodWithLures),
-      ("2027-05-15T23:59:59+02:00", .limited, oneRodWithLures),
-      ("2027-05-16T00:00:00+02:00", .limited, twoRodsWithoutCrayfishNet),
-      ("2027-10-14T23:59:59+02:00", .limited, twoRodsWithoutCrayfishNet),
-      ("2027-10-15T00:00:00+02:00", .closed, nil), ("2027-12-31T23:59:59+01:00", .closed, nil),
-    ] as [(String, Status, String?)])
-  func theNette172(moment: String, status: Status, limit: String?) throws {
-    #expect(try report(on: 172, at: moment).status == status)
-    #expect(try limitsOfAPeriod(at: 172, holdingAt: moment) == [limit].compactMap(\.self))
-  }
-
-  private static let twoRodsWithoutCrayfishNet =
-    "Höchstens 2 Ruten mit beliebigem Köder, oder stattdessen 1 Spinnrute oder 1 Senke."
 
   /// The page and the Permit allow one, and a Board order forbids to catch crayfish.
   @Test func theNette172SaysWhyItNamesNoCrayfishNet() throws {

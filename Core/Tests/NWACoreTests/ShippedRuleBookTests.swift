@@ -105,19 +105,6 @@ struct ShippedRuleBookTests {
     }
   }
 
-  /// 26 October, 2 November and 28 December 2027 are Tuesdays, as is 5 January.
-  @Test(
-    "the Tiefe Hase is closed on Tuesdays in November and December",
-    arguments: [
-      ("2027-01-05T12:00:00+01:00", Status.open), ("2027-10-26T12:00:00+02:00", .open),
-      ("2027-11-01T23:59:59+01:00", .open), ("2027-11-02T00:00:00+01:00", .closed),
-      ("2027-11-02T23:59:59+01:00", .closed), ("2027-11-03T00:00:00+01:00", .open),
-      ("2027-12-28T12:00:00+01:00", .closed), ("2027-12-31T12:00:00+01:00", .open),
-    ])
-  func theTiefeHase(moment: String, status: Status) throws {
-    #expect(try report(on: 145, at: moment).status == status)
-  }
-
   @Test(arguments: throughTheYear)
   func theSmallDalumerTeichIsClosedAllYear(moment: String) throws {
     let report = try report(on: 736, at: moment)
@@ -147,50 +134,6 @@ struct ShippedRuleBookTests {
     ])
   func theNightIsClosedAllYear(number: Int, at time: (moment: String, status: Status)) throws {
     #expect(try report(on: number, at: time.moment).status == time.status)
-  }
-
-  /// The manor lies on the left Bank, and the club's sketch names that one too.
-  @Test(
-    "at the Hase 142 the Bank on the side of the manor is closed from 1 October to 31 December",
-    arguments: [
-      ("2027-01-01T00:00:00+01:00", [.open, .open, .open], .open),
-      ("2027-09-30T23:59:59+02:00", [.open, .open, .open], .open),
-      ("2027-10-01T00:00:00+02:00", [.closed, .open, .open], .limited),
-      ("2027-12-31T23:59:59+01:00", [.closed, .open, .open], .limited),
-    ] as [(String, [Status], Status)])
-  func theHase142(moment: String, parts: [Status], status: Status) throws {
-    let hase = try water(142, at: moment)
-
-    #expect(
-      hase.partReports.map(\.stretch.name) == [
-        "Gut Stockum bis Natberger Brücke", "Gut Stockum bis Natberger Brücke",
-        "Natberger Brücke bis Eisenbahnbrücke Fledder",
-      ])
-    #expect(hase.partReports.map(\.bank) == [.left, .right, nil])
-    #expect(hase.partReports.map(\.report.status) == parts)
-    #expect(hase.statusReport?.status == status)
-  }
-
-  @Test(
-    "the Hase 143 is closed all year from the Schellenbergbrücke to the Ringlokschuppen, and else open",
-    arguments: throughTheYear)
-  func theHase143(moment: String) throws {
-    let hase = try water(143, at: moment)
-
-    #expect(
-      hase.partReports.map(\.stretch.name) == [
-        "Eisenbahnbrücke Fledder bis Schellenbergbrücke",
-        "Schellenbergbrücke bis Wehr am Ringlokschuppen",
-        "Wehr am Ringlokschuppen bis Brücke Halen/Hollage",
-      ])
-    #expect(hase.partReports.map(\.report.status) == [.open, .closed, .open])
-    #expect(hase.partReports.allSatisfy { $0.report.nextChange == nil })
-    #expect(hase.statusReport?.status == .open)
-    #expect(hase.statusReport?.nextChange == nil)
-    #expect(
-      hase.statusReport?.reason
-        == "Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt; "
-        + "das ganze Jahr gesperrt: Schellenbergbrücke bis Wehr am Ringlokschuppen.")
   }
 
   /// Those on rods and bait change no Status, since they hold all year.
@@ -237,6 +180,65 @@ struct ShippedRuleBookTests {
     (.other, "Am kleinen Teich (Nr. 736) und am Biotop neben den Teichen ist das Angeln verboten."),
     (.access, "Für den Zugang wird ein Schlüssel gebraucht."),
   ]
+
+  // MARK: The Rules of several Waters
+
+  /// They are limited too while two rods are allowed, since that Rule holds for a part
+  /// of the year.
+  @Test(
+    "the Düte and the Nette 172 have three periods: closed, one rod with lures, two rods",
+    arguments: [(115, twoRods), (118, twoRods), (172, twoRodsWithoutCrayfishNet)],
+    [
+      ("2027-01-01T00:00:00+01:00", .closed, 0), ("2027-03-15T23:59:59+01:00", .closed, 0),
+      ("2027-03-16T00:00:00+01:00", .limited, 1), ("2027-05-15T23:59:59+02:00", .limited, 1),
+      ("2027-05-16T00:00:00+02:00", .limited, 2), ("2027-10-14T23:59:59+02:00", .limited, 2),
+      ("2027-10-15T00:00:00+02:00", .closed, 0), ("2027-12-31T23:59:59+01:00", .closed, 0),
+    ] as [(String, Status, Int)])
+  func theThreePeriods(
+    of water: (number: Int, twoRods: String), at time: (moment: String, status: Status, rods: Int)
+  ) throws {
+    let limits = [[], [Self.oneRodWithLures], [water.twoRods]]
+
+    #expect(try report(on: water.number, at: time.moment).status == time.status)
+    #expect(
+      try limitsOfAPeriod(at: water.number, holdingAt: time.moment) == limits[time.rods])
+  }
+
+  static let oneRodWithLures =
+    "Höchstens 1 Rute, und nur mit Kunstködern. "
+    + "Nachbildungen von Maden oder Würmern sind nicht erlaubt."
+  static let twoRods =
+    "Höchstens 2 Ruten mit beliebigem Köder, "
+    + "oder stattdessen 1 Spinnrute, 1 Senke oder 1 Krebsteller."
+  static let twoRodsWithoutCrayfishNet =
+    "Höchstens 2 Ruten mit beliebigem Köder, oder stattdessen 1 Spinnrute oder 1 Senke."
+
+  /// They hold all year, so that they change no Status.
+  @Test(
+    "the Rules on hooks, driving and parking are listed all year",
+    arguments: [
+      (115, RuleKind.rodsAndBait, "Nur Schonhaken"), (115, .access, "Im Stavern"),
+      (118, .rodsAndBait, "Nur Schonhaken"), (118, .access, "Mühle Bohle"),
+      (118, .access, "Alter Mühlenweg"),
+      (171, .rodsAndBait, "Nur Schonhaken"), (171, .rodsAndBait, oneRodWithLures),
+      (172, .rodsAndBait, "Nur Schonhaken"), (504, .access, "Betriebsweg"),
+    ])
+  func isListedAllYear(number: Int, kind: RuleKind, words: String) throws {
+    let rules = try #require(try water(number).rules)
+    let rule = try #require(rules.first { $0.kind == kind && $0.text.contains(words) })
+
+    #expect(rule.periods.isEmpty && rule.weekdays.isEmpty && !rule.isAtNight)
+    #expect(rule.stretches.isEmpty && rule.banks.isEmpty)
+  }
+
+  @Test func eachRiverHasItsRulesEntered() throws {
+    let rivers = try waters().filter { $0.kind == .river }
+
+    #expect(rivers.filter { $0.rules == nil }.map(\.number) == [])
+    #expect(rivers.count == 23)
+  }
+
+  // MARK: The Places
 
   /// The three ponds at Dalum are the closest to one another. A map zoomed in as
   /// far as it goes shows their pins well apart.

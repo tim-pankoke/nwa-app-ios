@@ -2,8 +2,9 @@ import Foundation
 import NWACore
 import Testing
 
-// The Lines of the rivers in the Rule book that ships with the app, and the
-// Stretches on them.
+// The Lines of the larger rivers and the Alfsee's feeder in the Rule book that ships
+// with the app, and the Stretches on them. Those of the 11 streams are tested with
+// their Rules, in ShippedRuleBookTests+Streams.swift.
 
 extension ShippedRuleBookTests {
   /// A Water without Stretches has one too, and the map draws all of it.
@@ -69,20 +70,24 @@ extension ShippedRuleBookTests {
     #expect(FlatLine(line.points).distance(to: FlatLine.point(bridge)) < 3)
   }
 
-  /// The others lie beside the river, on a Line of their own: the Hunteteich, and
-  /// the arm of the Düte around the manor of Sutthausen.
-  @Test(arguments: [
-    (151, 0..<2, []), (152, 0..<6, [2]), (115, 0..<23, [7, 8]), (118, 0..<5, []),
-    (172, 0..<3, []), (142, 0..<2, []), (143, 0..<3, []), (148, 0..<1, []),
-  ])
+  /// The named ones lie beside the river, on a Line of their own: the Hunteteich, the
+  /// arm of the Düte around the manor of Sutthausen, and the two of the Hase 148.
+  @Test(
+    arguments: [
+      (151, []), (152, ["Hunteteich"]),
+      (115, ["Umflut am Gut Sutthausen", "Umflut unterhalb der Von-Korff-Allee"]), (118, []),
+      (172, []), (142, []), (143, []),
+      (148, ["Oberer Seitenarm unterhalb der K 138", "Unterer Seitenarm unterhalb der K 138"]),
+    ] as [(Int, [String])])
   func theStretchesFollowOneAnotherFromEndToEndOfTheRiversLine(
-    number: Int, stretches: Range<Int>, besideTheRiver: [Int]
+    number: Int, besideTheRiver: [String]
   ) throws {
     let line = try #require(try lines(of: number).first).points
-    let all = try water(number).stretches
-    let ends = try stretches.filter { !besideTheRiver.contains($0) }
-      .map { try #require(all[$0].ends) }
+    let stretches = try water(number).stretches
+    let ends = try stretches.filter { !besideTheRiver.contains($0.name) }
+      .map { try #require($0.ends) }
 
+    #expect(ends.count == stretches.count - besideTheRiver.count)
     #expect(ends.first?.from == line.first)
     #expect(ends.last?.to == line.last)
     #expect(zip(ends, ends.dropFirst()).allSatisfy { $0.to == $1.from })
