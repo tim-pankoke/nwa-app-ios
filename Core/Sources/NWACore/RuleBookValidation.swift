@@ -6,6 +6,9 @@ public enum RuleBookValidation {
   /// A document has fewer bytes than this, so that the app can download it
   /// anywhere: 1 MB.
   private static let sizeLimit = 1_000_000
+  /// The years that a Rule book can be for. The app counts days in them, and crashes
+  /// on a year so far off that no calendar has it.
+  private static let seasons = 2027...2100
 
   /// What is wrong in the document, one sentence per fault, which names the
   /// Season and the Water. An empty list means that the document is valid. One
@@ -38,9 +41,12 @@ public enum RuleBookValidation {
     return faults
   }
 
-  /// Each number of the club's list is there once, and each Water of its kind,
-  /// so that the counts per kind are those of the list too.
+  /// The Season is one of the years above. Each number of the club's list is there once,
+  /// and each Water of its kind, so that the counts per kind are those of the list too.
   private static func faults(in ruleBook: RuleBook, of document: RuleBookDocument) -> [String] {
+    guard seasons.contains(ruleBook.season) else {
+      return ["is no Season from \(seasons.lowerBound) to \(seasons.upperBound)"]
+    }
     var faults: [String] = []
     let byNumber = Dictionary(grouping: ruleBook.waters, by: \.number)
     for number in ClubsList.kindByNumber.keys.sorted() where byNumber[number] == nil {

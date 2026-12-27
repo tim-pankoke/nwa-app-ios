@@ -318,7 +318,7 @@ struct NewRulesTests {
 /// An answer that brings no document the app can use.
 enum Useless: CaseIterable {
   case empty, webPage, cutOff, tooLarge, unknownFormat, withoutAWater, withoutARuleBook
-  case missing, muchTooLarge
+  case withASeasonInNoCalendar, missing, muchTooLarge
 
   /// The answer, made from a document that the app would use.
   func answer(inPlaceOf document: Data) throws -> Result<Data, UnusableAnswer> {
@@ -336,6 +336,15 @@ enum Useless: CaseIterable {
         try InventedRuleBook.document(
           version: 2, seasons: [2027: Array(InventedRuleBook.clubsWaters().dropFirst())]))
     case .withoutARuleBook: .success(try InventedRuleBook.document(version: 2, seasons: [:]))
+    case .withASeasonInNoCalendar:
+      .success(
+        try InventedRuleBook.document(
+          version: 2,
+          seasons: [
+            2027: InventedRuleBook.clubsWaters(), 1_000_000: InventedRuleBook.clubsWaters(),
+          ],
+          // Without a day, which would be a fault in that year.
+          predatorRules: [InventedRuleBook.rule("rods-and-bait")]))
     case .missing: .failure(.status(404))
     case .muchTooLarge: .failure(.size)
     }
