@@ -73,6 +73,26 @@ struct WebNetworkTests {
     #expect(try await network.data(from: address) == Data("new".utf8))
   }
 
+  /// GitHub marks the tag of a compressed answer as a weak one, by a `W/`.
+  @Test(arguments: [#""one""#, #"W/"one""#])
+  func contentThatStillHasTheTagGivenIsNotLoadedAgain(tag: String) async throws {
+    let address = address()
+    InventedWeb.answer(address, with: .data(Data("old".utf8), headers: ["ETag": tag]))
+    let content = try await network.content(at: address, unlessTagged: nil)
+    #expect(content == WebContent(data: Data("old".utf8), tag: tag))
+
+    InventedWeb.answer(address, with: .data(Data(), status: 304))
+    #expect(try await network.content(at: address, unlessTagged: tag) == nil)
+
+    InventedWeb.answer(address, with: .data(Data("new".utf8)))
+    #expect(
+      try await network.content(at: address, unlessTagged: tag)
+        == WebContent(data: Data("new".utf8), tag: nil))
+    #expect(
+      InventedWeb.requests(for: address).map { $0.value(forHTTPHeaderField: "If-None-Match") }
+        == [nil, tag, tag])
+  }
+
   @Test(arguments: [404, 500, 304])
   func anAnswerOtherThanTheContentIsAnError(status: Int) async throws {
     let address = address()

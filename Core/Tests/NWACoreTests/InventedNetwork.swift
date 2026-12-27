@@ -6,8 +6,9 @@ import Synchronization
 /// notes what it was asked for.
 final class InventedNetwork: Network {
   private struct State {
-    var answers: [URL: Result<Data, UnusableAnswer>] = [:]
+    var answers: [URL: Result<WebContent, UnusableAnswer>] = [:]
     var asked: [URL] = []
+    var loaded: [Data] = []
     var underWay: (@MainActor @Sendable () async -> Void)?
   }
 
@@ -16,14 +17,20 @@ final class InventedNetwork: Network {
   /// The addresses it was asked for, in their order.
   var asked: [URL] { state.withLock { $0.asked } }
 
-  /// Answers the address from now on, or no longer reaches it.
-  func answer(_ address: URL, with data: Data?) {
-    state.withLock { $0.answers[address] = data.map(Result.success) }
+  /// The contents it has loaded, in their order.
+  var loaded: [Data] { state.withLock { $0.loaded } }
+
+  /// Answers the address from now on, or no longer reaches it. Content with a tag is not
+  /// loaded again by one who has the tag.
+  func answer(_ address: URL, with data: Data?, tag: String? = nil) {
+    state.withLock {
+      $0.answers[address] = data.map { .success(WebContent(data: $0, tag: tag)) }
+    }
   }
 
   /// Answers the address from now on, with its content or without it.
   func answer(_ address: URL, with answer: Result<Data, UnusableAnswer>) {
-    state.withLock { $0.answers[address] = answer }
+    state.withLock { $0.answers[address] = answer.map { WebContent(data: $0, tag: nil) } }
   }
 
   /// Runs the action once, while the next load is under way.
@@ -31,7 +38,7 @@ final class InventedNetwork: Network {
     state.withLock { $0.underWay = action }
   }
 
-  func data(from address: URL) async throws -> Data {
+  func content(at address: URL, unlessTagged tag: String?) async throws -> WebContent? {
     let underWay = state.withLock { state in
       state.asked.append(address)
       defer { state.underWay = nil }
@@ -41,6 +48,9 @@ final class InventedNetwork: Network {
     guard let answer = state.withLock({ $0.answers[address] }) else {
       throw URLError(.notConnectedToInternet)
     }
-    return try answer.get()
+    let content = try answer.get()
+    if let tag, content.tag == tag { return nil }
+    state.withLock { $0.loaded.append(content.data) }
+    return content
   }
 }
