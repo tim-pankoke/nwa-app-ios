@@ -9,8 +9,8 @@ public final class ArticleModel {
     /// The article is on its way, and none is kept.
     case loading
     case article(Article)
-    /// The article has no text that the app can read: the original opens in its
-    /// place.
+    /// None is kept, and the website answered without one that the app can read:
+    /// the original opens in its place.
     case webPage
     /// None is kept, and no answer came.
     case nothing(title: String, text: String)
@@ -25,7 +25,8 @@ public final class ArticleModel {
   @ObservationIgnored private let kept: KeptNews
   @ObservationIgnored private let pictures: NewsPictures
   @ObservationIgnored private let load = SingleLoad()
-  /// Whether the club's website has answered since the article was opened.
+  /// Whether the club's website has answered since the article was opened, be it
+  /// without an article.
   @ObservationIgnored private var hasAnswer = false
 
   init(of item: NewsItem, pictures: NewsPictures) {
@@ -61,9 +62,10 @@ public final class ArticleModel {
       await kept.keep(article, page: page, of: item)
       content = .article(article)
     } catch {
+      if error is UnusableAnswer { hasAnswer = true }
       // The kept one stays.
       if case .article = content { return }
-      content = error is ArticlePage.Unreadable ? .webPage : Self.nothing
+      content = hasAnswer ? .webPage : Self.nothing
     }
   }
 

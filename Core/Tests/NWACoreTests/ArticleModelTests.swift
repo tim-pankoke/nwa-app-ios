@@ -77,13 +77,8 @@ struct ArticleModelTests {
     for _ in 1...2 { #expect(try await openedTexts(of: 7, in: news) == ["Der Steg ist fertig."]) }
   }
 
-  @Test(
-    arguments: [nil, .failure(.status(503)), .failure(.size)] as [Result<Data, UnusableAnswer>?])
-  func oneNeverOpenedSaysThatItNeedsTheNetworkUntilATryWorks(
-    answer: Result<Data, UnusableAnswer>?
-  ) async throws {
+  @Test func oneNeverOpenedSaysThatItNeedsTheNetworkUntilATryWorks() async throws {
     let article = try await loadedNews(with: 7).article(of: item(7))
-    if let answer { network.answer(InventedArticlePage.address(ofItem: 7), with: answer) }
 
     await article.open()
     #expect(
@@ -101,12 +96,17 @@ struct ArticleModelTests {
     #expect(texts(of: article) == ["Der Steg ist fertig."])
   }
 
-  @Test(arguments: [
-    InventedArticlePage.page(picture: InventedNewsPage.picture("plakat"), text: ""),
-    Data("Wartungsarbeiten".utf8),
-  ])
-  func oneWithoutATextOpensAsTheWebPage(answer: Data) async throws {
+  /// Without a text, or with an answer that has no page for the app, where another
+  /// try may never help.
+  @Test(
+    arguments: [
+      .success(InventedArticlePage.page(picture: InventedNewsPage.picture("plakat"), text: "")),
+      .success(Data("Wartungsarbeiten".utf8)), .failure(.status(403)), .failure(.status(503)),
+      .failure(.size),
+    ] as [Result<Data, UnusableAnswer>])
+  func oneThatTheAppCannotReadOpensAsTheWebPage(answer: Result<Data, UnusableAnswer>) async throws {
     let news = try await loadedNews(with: 7)
+    let kept = InventedStorage.files(in: storage)
     let article = try news.article(of: item(7))
     network.answer(InventedArticlePage.address(ofItem: 7), with: answer)
 
@@ -116,7 +116,7 @@ struct ArticleModelTests {
     // Once is enough, and there is nothing of it to keep.
     await article.open()
     #expect(network.asked == [list, InventedArticlePage.address(ofItem: 7)])
-    #expect(!InventedStorage.files(in: storage).contains(answer))
+    #expect(InventedStorage.files(in: storage) == kept)
   }
 
   @Test func oneWhoseItemLeavesTheListIsDeletedWithItsPicture() async throws {
