@@ -2,7 +2,8 @@ import Foundation
 
 /// The course of a river on the map: a row of points that runs downstream, so
 /// that left and right follow from it. It belongs to one Water, which may have
-/// several, such as one for a side arm.
+/// several, such as one for a side arm, or one through a pond beside the river,
+/// which has no left or right.
 public struct Line: Decodable, Equatable, Sendable {
   /// The number of its Water.
   public let water: Int

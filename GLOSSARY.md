@@ -23,7 +23,7 @@ A part of a Water with **Rules** of its own, between two points of a river, or a
 _Avoid_: Track, section, segment
 
 **Line** (Linie):
-The course of a river as the **Document** holds it: points taken from OpenStreetMap, in the order downstream, so that left and right follow from them. A **Water** may have several, such as one more for a pond beside the river, and each of its **Stretches** lies on one of them, between two points. The map draws it zoomed in, one line for each **Part**, in the colour of the Part's **Status**.
+The course of a river as the **Document** holds it: points taken from OpenStreetMap, in the order downstream, so that left and right follow from them. A **Water** may have several, such as one more for a pond beside the river, which is drawn by hand through the pond's outline there and has no left or right. Each of its **Stretches** lies on one of them, between two points. The map draws it zoomed in, one line for each **Part**, in the colour of the Part's **Status**.
 _Avoid_: Track, path, route, which is the way that directions lead to a Water
 
 **Bank** (Ufer):
