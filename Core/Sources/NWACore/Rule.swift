@@ -1,7 +1,7 @@
 import Foundation
 
-/// One statement of what is allowed or forbidden at a Water, in the app's own
-/// words.
+/// One statement of what is allowed, forbidden or needed at a Water, in the
+/// app's own words.
 public struct Rule: Decodable, Equatable, Sendable {
   /// What it says, in German. When it holds is in its periods, its weekdays and
   /// the night, and never worked out from the text.
@@ -76,7 +76,8 @@ public enum RuleKind: String, Decodable, Sendable {
   /// It limits the rods or the bait, or forbids some of them.
   case rodsAndBait = "rods-and-bait"
   case boats
-  /// The way to the Water: driving, parking and walking there.
+  /// The way to the Water: driving, parking and walking there, and the key for
+  /// it.
   case access
   case other
 }

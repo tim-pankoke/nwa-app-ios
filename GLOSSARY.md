@@ -40,11 +40,11 @@ The club's yearly document that entitles a member to fish in its **Waters**, and
 _Avoid_: License, ticket, card
 
 **Rule** (Regel):
-One statement of what is allowed or forbidden at a **Water**, a **Stretch** or a **Bank**, in the app's own words, with the times at which it holds and the source it comes from.
+One statement of what is allowed, forbidden or needed at a **Water**, a **Stretch** or a **Bank**, in the app's own words, with the times at which it holds and the source it comes from.
 _Avoid_: Restriction, regulation
 
 **Rule kind**:
-What a **Rule** is about: a ban (Verbot), which forbids fishing; rods and bait, which limits them or forbids some, such as a bait; boats; access, which is driving, parking and walking to the **Water**; or other. Only a ban, and a Rule on rods and bait, can change a **Status**.
+What a **Rule** is about: a ban (Verbot), which forbids fishing; rods and bait, which limits them or forbids some, such as a bait; boats; access, which is driving, parking and walking to the **Water**, and the key that some need; or other. Only a ban, and a Rule on rods and bait, can change a **Status**.
 _Avoid_: Kind alone, which is a Water's; type, category
 
 **General Rule**:

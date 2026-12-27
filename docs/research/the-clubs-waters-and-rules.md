@@ -30,6 +30,8 @@ What holds at a water on a day is put together from up to four places:
 
 The tables of closed seasons, sizes and catch limits are scanned pictures in the PDFs, without text.
 
+The PDF of the still waters also marks some waters with symbols, which a text export of it leaves out. A key stands for one that the club's office hands out, says the PDF "Gewässerordnung". The three Dalumer Teiche (734, 735, 736) have it, and their pages do not mention it.
+
 ## The kinds of rule on the water pages
 
 | Kind | Example |

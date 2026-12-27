@@ -125,21 +125,50 @@ struct ShippedRuleBookTests {
     #expect(try report(on: number, at: time.moment).status == time.status)
   }
 
-  /// All year, so that they change no Status.
-  @Test(arguments: [
-    (506, ["Höchstens 2 Ruten", "Keine Boilies"]), (732, ["Höchstens 1 Rute", "Keine Boilies"]),
-    (734, ["Höchstens 2 Ruten", "Nicht im großen und im mittleren Teich zugleich"]),
-    (735, ["Höchstens 2 Ruten", "Nicht im großen und im mittleren Teich zugleich"]),
-  ])
-  func theRodsAndTheBaitAreLimitedAllYear(number: Int, limits: [String]) throws {
-    let rules = try #require(try water(number).rules).filter { $0.kind == .rodsAndBait }
+  /// Those on rods and bait change no Status, since they hold all year.
+  @Test(
+    "the other Rules of these four Waters hold all year",
+    arguments: [
+      (
+        506,
+        [
+          (.rodsAndBait, "Höchstens 2 Ruten."), (.rodsAndBait, "Keine Boilies"),
+          (.other, "Keine Angelzelte."),
+          (.access, "Auf dem Betriebsweg des NLWKN am Zuleiter nur im Schritttempo fahren."),
+          (
+            .access,
+            "Direkt am Teich, also innerhalb der Tore links und rechts davon, nicht fahren."
+          ),
+        ]
+      ),
+      (
+        732,
+        [
+          (.rodsAndBait, "Höchstens 1 Rute."), (.rodsAndBait, "Keine Boilies"),
+          (.other, "Keine Angelzelte."),
+        ]
+      ),
+      (734, atTheOpenPondsAtDalum), (735, atTheOpenPondsAtDalum),
+    ] as [(Int, [(RuleKind, String)])])
+  func theOtherRulesHoldAllYear(number: Int, others: [(kind: RuleKind, start: String)]) throws {
+    let rules = try #require(try water(number).rules).filter { !$0.isAtNight }
 
-    #expect(rules.count == limits.count)
-    for (rule, limit) in zip(rules, limits) {
-      #expect(rule.text.hasPrefix(limit))
-      #expect(rule.periods.isEmpty && rule.weekdays.isEmpty && !rule.isAtNight)
+    #expect(rules.map(\.kind) == others.map(\.kind))
+    for (rule, other) in zip(rules, others) {
+      #expect(rule.text.hasPrefix(other.start))
+      #expect(rule.periods.isEmpty && rule.weekdays.isEmpty && !rule.isOnSite)
     }
   }
+
+  /// What is forbidden beside them has the kind `other`, since a `ban` would close
+  /// these two as well.
+  private static let atTheOpenPondsAtDalum: [(RuleKind, String)] = [
+    (.rodsAndBait, "Höchstens 2 Ruten."),
+    (.rodsAndBait, "Nicht im großen und im mittleren Teich zugleich angeln."),
+    (.other, "Keine Angelzelte."),
+    (.other, "Am kleinen Teich (Nr. 736) und am Biotop neben den Teichen ist das Angeln verboten."),
+    (.access, "Für den Zugang wird ein Schlüssel gebraucht."),
+  ]
 
   /// The three ponds at Dalum are the closest to one another. A map zoomed in as
   /// far as it goes shows their pins well apart.
