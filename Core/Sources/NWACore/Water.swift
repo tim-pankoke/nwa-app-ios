@@ -109,15 +109,22 @@ public struct Place: Decodable, Equatable, Sendable {
   public let latitude: Double
   public let longitude: Double
 
+  /// It is none off the globe, where MapKit crashes.
+  public init?(latitude: Double, longitude: Double) {
+    guard abs(latitude) <= 90, abs(longitude) <= 180 else { return nil }
+    self.latitude = latitude
+    self.longitude = longitude
+  }
+
   public init(from decoder: any Decoder) throws {
     let content = try decoder.container(keyedBy: CodingKeys.self)
-    latitude = try content.decode(Double.self, forKey: .latitude)
-    longitude = try content.decode(Double.self, forKey: .longitude)
-    // MapKit crashes on a point off the globe.
-    guard abs(latitude) <= 90, abs(longitude) <= 180 else {
+    let latitude = try content.decode(Double.self, forKey: .latitude)
+    let longitude = try content.decode(Double.self, forKey: .longitude)
+    guard let place = Place(latitude: latitude, longitude: longitude) else {
       throw DecodingError.dataCorrupted(
         .init(codingPath: content.codingPath, debugDescription: "a point off the globe"))
     }
+    self = place
   }
 
   private enum CodingKeys: CodingKey {

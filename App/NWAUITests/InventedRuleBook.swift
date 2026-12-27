@@ -8,7 +8,11 @@ enum InventedRuleBook {
   ///   with notes on what its sources disagree about;
   /// - a river whose left Bank is open from July to October, in October by day only,
   ///   and its right one from May to September, with a weir where fishing is never
-  ///   allowed.
+  ///   allowed. It runs north for 125 m with a bend to the west: too short for lines
+  ///   at the scale the map opens with, and long enough for them at twice that scale.
+  ///
+  /// The lake is 100 m east of the river: the farther apart they are, the smaller
+  /// the scale the map opens with.
   static let document = """
     {
       "format": 1,
@@ -49,7 +53,7 @@ enum InventedRuleBook {
               "name": "Mustersee",
               "kind": "still",
               "state": "lower-saxony",
-              "place": { "latitude": 52.4, "longitude": 8.0 },
+              "place": { "latitude": 52.4, "longitude": 8.0015 },
               "page": "https://www.example.com/mustersee",
               "rules": [
                 {
@@ -82,18 +86,22 @@ enum InventedRuleBook {
               "name": "Musterbach",
               "kind": "river",
               "state": "lower-saxony",
-              "place": { "latitude": 52.4, "longitude": 8.1 },
+              "place": { "latitude": 52.4, "longitude": 8.0 },
               "page": "https://www.example.com/musterbach",
               "stretches": [
                 {
                   "name": "Musterdorf bis Steinbrücke",
                   "description": "Von der Mühle in Musterdorf bis zur Steinbrücke.",
                   "banks": ["left", "right"],
-                  "approximateEnd": true
+                  "approximateEnd": true,
+                  "from": { "latitude": 52.39945, "longitude": 8.0 },
+                  "to": { "latitude": 52.4002, "longitude": 7.99985 }
                 },
                 {
                   "name": "Musterwehr",
-                  "description": "Von der Steinbrücke bis 50 m unterhalb des Wehrs."
+                  "description": "Von der Steinbrücke bis 50 m unterhalb des Wehrs.",
+                  "from": { "latitude": 52.4002, "longitude": 7.99985 },
+                  "to": { "latitude": 52.40055, "longitude": 7.99955 }
                 }
               ],
               "rules": [
@@ -137,7 +145,19 @@ enum InventedRuleBook {
             }
           ]
         }
-      ]
+      ],
+      "openStreetMap": {
+        "credit": "© OpenStreetMap contributors",
+        "lines": [
+          {
+            "water": 190,
+            "points": [
+              [52.39945, 8.0], [52.4, 8.0], [52.4002, 7.99985], [52.40035, 7.9996],
+              [52.40055, 7.99955]
+            ]
+          }
+        ]
+      }
     }
     """
     // XCUITest splits an argument of the app at its line breaks.

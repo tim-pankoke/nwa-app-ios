@@ -83,8 +83,9 @@ public struct WaterAtMoment: Sendable {
   /// has none: nobody has entered them, the day is outside the Season, or it is a
   /// Canal Water.
   let rules: [Rule]?
-  /// The Parts that these Rules tell apart, and none without them.
-  private let parts: [WaterPart]?
+  /// The Parts that these Rules tell apart. Without them they are the Stretches, or
+  /// the whole Water.
+  private let parts: [WaterPart]
   /// What these Rules make of the Water, and none without them.
   private let finding: Finding?
   /// The species with what holds for them there, also where nobody has entered the
@@ -109,12 +110,10 @@ public struct WaterAtMoment: Sendable {
     let rulesBySeason = ruleBooks.compactMap { ruleBook in
       ruleBook.water(water.number)?.rules.map { (ruleBook.season, $0) }
     }
-    parts =
-      rules == nil
-      ? nil
-      : water.parts(
-        in: season, with: Dictionary(rulesBySeason, uniquingKeysWith: { first, _ in first }))
-    finding = parts.map { Finding(of: $0, in: dayPart, at: moment) }
+    parts = water.parts(
+      in: season,
+      with: rules == nil ? [:] : Dictionary(rulesBySeason, uniquingKeysWith: { first, _ in first }))
+    finding = rules == nil ? nil : Finding(of: parts, in: dayPart, at: moment)
     species = counts ? ruleBook.fish?.species(in: water.state, replacedBy: water.fish) : nil
     let predatorRules = counts ? water.predatorRules ?? ruleBook.predatorRules : nil
     // It follows the reason for the Status, which speaks of the Water's own Rules.
@@ -144,15 +143,24 @@ public struct WaterAtMoment: Sendable {
     return finding.report
   }
 
+  /// Each Part with what the Rules make of it alone, and with nothing where the
+  /// app has none.
+  private var partFindings: [(part: WaterPart, finding: Finding?)] {
+    parts.map { ($0, rules == nil ? nil : Finding(of: [$0], in: dayPart, at: moment)) }
+  }
+
+  /// Each Part with its Status, which looks at no later moment. A Canal Water has
+  /// none.
+  var partStatuses: [(part: WaterPart, status: Status?)] {
+    partFindings.map { ($0, $1?.status ?? status) }
+  }
+
   /// The Status of each Stretch, by its Banks where it has any, in the document's
   /// order. It is empty where the Water has no Stretches, or the app no Rules.
   public var partReports: [PartReport] {
-    (parts ?? []).compactMap { waterPart in
-      waterPart.stretch.map {
-        PartReport(
-          stretch: $0, bank: waterPart.bank,
-          report: Finding(of: [waterPart], in: dayPart, at: moment).report)
-      }
+    partFindings.compactMap { part, finding in
+      guard let stretch = part.stretch, let finding else { return nil }
+      return PartReport(stretch: stretch, bank: part.bank, report: finding.report)
     }
   }
 }
@@ -171,8 +179,8 @@ extension RuleBook {
     water(number).map { WaterAtMoment($0, of: self, among: ruleBooks, at: moment) }
   }
 
-  /// All its Waters at the moment, in the document's order, for their pins, which
-  /// name no nights.
+  /// All its Waters at the moment, in the document's order, for their pins and lines,
+  /// which name no nights.
   func waters(at moment: ShownMoment) -> [WaterAtMoment] {
     waters.map { WaterAtMoment($0, of: self, among: [self], at: moment) }
   }

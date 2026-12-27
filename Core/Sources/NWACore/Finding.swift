@@ -42,14 +42,17 @@ struct WaterPart {
 
 extension Water {
   /// Its Parts in the Season: its Stretches, each by its Banks where it has any, or
-  /// the whole Water. The Rules are its own in each Season.
+  /// the whole Water. The Rules are its own in each Season. Without any for this one
+  /// nothing tells the Banks of a Stretch apart.
   func parts(in season: Int, with rulesBySeason: [Int: [Rule]]) -> [WaterPart] {
     func part(_ stretch: Stretch?, _ bank: Bank?) -> WaterPart {
       WaterPart(stretch: stretch, bank: bank, in: season, with: rulesBySeason)
     }
     if stretches.isEmpty { return [part(nil, nil)] }
+    let hasRules = rulesBySeason[season] != nil
     return stretches.flatMap { stretch in
-      stretch.banks.isEmpty ? [part(stretch, nil)] : stretch.banks.map { part(stretch, $0) }
+      hasRules && !stretch.banks.isEmpty
+        ? stretch.banks.map { part(stretch, $0) } : [part(stretch, nil)]
     }
   }
 }
