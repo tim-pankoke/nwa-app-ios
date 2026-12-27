@@ -210,7 +210,8 @@ private struct Finding {
   /// Why the Status is what it is. Of several Rules it names the one that holds
   /// the longest from the part on, and of one at night the times of that night.
   var reason: String {
-    guard let rule = deciding.max(by: { $0.end(from: part) < $1.end(from: part) }) else {
+    let lastToEnd = deciding.max { $0.end(from: part).start < $1.end(from: part).start }
+    guard let rule = lastToEnd else {
       let open = "Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt"
       return open
         + (hasOnSiteRule ? ", es sei denn, ein Schild am Gewässer sagt etwas anderes." : ".")
@@ -220,15 +221,5 @@ private struct Finding {
     return status == .closed
       ? "Angeln ist \(times) verboten\(tonight)."
       : "Ruten und Köder sind \(times) eingeschränkt\(tonight)."
-  }
-}
-
-extension Rule {
-  /// The moment up to which it holds without a break from a part of a day in
-  /// which it holds, or the end of the Season.
-  fileprivate func end(from part: DayPart) -> Date {
-    var next = part.next
-    while next.day.year == part.day.year, holds(in: next) { next = next.next }
-    return next.start
   }
 }

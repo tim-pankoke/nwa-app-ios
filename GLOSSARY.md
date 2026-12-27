@@ -83,7 +83,7 @@ The **Status** where the app has no valid **Rules**: nobody has entered those of
 The first later moment of the **Season** at which the **Status** is another one, with its cause: a date, a weekday, sunrise or sunset.
 
 **Night** (Nacht):
-The time from sunset to the next sunrise at the **Place** of a **Water**, to the minute, as the app works it out. A **Rule** may hold at night only. Where its period or its weekday ends, it ends at midnight, in the middle of the night.
+The time from sunset to the next sunrise at the **Place** of a **Water**, to the minute, as the app works it out. A **Rule** may hold at night only. Where its period, its weekday or the **Season** ends, it ends at midnight, in the middle of the night.
 _Avoid_: Evening, darkness
 
 **Season** (Saison):

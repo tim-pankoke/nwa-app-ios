@@ -118,8 +118,9 @@ extension StatusTests {
 
   // MARK: The reason
 
-  /// The times at the invented Water are from the same source too. In the last
-  /// night of a period and before its first day, the ban holds for a part of it.
+  /// The times at the invented Water are from the same source too. In the first
+  /// and the last night of a period or of the Season, the ban holds for a part of
+  /// it.
   @Test(
     "at night a ban is the reason, with the times of the night in which it holds",
     arguments: [
@@ -131,9 +132,22 @@ extension StatusTests {
         nil, nil, "2027-06-16T02:00:00+02:00",
         "nachts verboten, heute Nacht von Sonnenuntergang um 21:52 Uhr bis Sonnenaufgang um 5:05 Uhr."
       ),
+      // The app has no Rules for the days before and after the Season.
       (
         nil, nil, "2027-01-01T02:00:00+01:00",
-        "nachts verboten, heute Nacht von Sonnenuntergang um 16:24 Uhr bis Sonnenaufgang um 8:38 Uhr."
+        "nachts verboten, heute Nacht von Mitternacht bis Sonnenaufgang um 8:38 Uhr."
+      ),
+      (
+        nil, nil, "2027-01-02T02:00:00+01:00",
+        "nachts verboten, heute Nacht von Sonnenuntergang um 16:25 Uhr bis Sonnenaufgang um 8:38 Uhr."
+      ),
+      (
+        nil, nil, "2027-12-30T23:00:00+01:00",
+        "nachts verboten, heute Nacht von Sonnenuntergang um 16:23 Uhr bis Sonnenaufgang um 8:38 Uhr."
+      ),
+      (
+        nil, nil, "2027-12-31T23:00:00+01:00",
+        "nachts verboten, heute Nacht von Sonnenuntergang um 16:24 Uhr bis Mitternacht."
       ),
       (
         [("05-01", "06-30")], nil, "2027-05-01T02:00:00+02:00",

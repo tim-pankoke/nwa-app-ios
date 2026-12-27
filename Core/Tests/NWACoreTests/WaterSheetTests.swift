@@ -193,6 +193,15 @@ struct WaterSheetTests {
     #expect(list.rules.map(\.today) == [tonight == nil ? nil : "Gilt heute Nacht", nil, nil, nil])
   }
 
+  /// The app has no Rules for the morning after it.
+  @Test func onTheLastDayOfTheSeasonTheListedNightEndsAtMidnight() throws {
+    let rules = [InventedRuleBook.rule("ban", atNight: true)]
+
+    let list = try #require(try sheet(withRules: rules, at: "2027-12-31T12:00:00+01:00").rules)
+
+    #expect(list.rules.map(\.tonight) == ["Von Sonnenuntergang um 16:24 Uhr bis Mitternacht"])
+  }
+
   /// No date decides whether one holds, so the sheet does not say that it does.
   @Test func anOnSiteRuleIsMarkedWithTheRequestToHeedTheSigns() throws {
     let rules = [

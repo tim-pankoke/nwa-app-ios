@@ -22,15 +22,15 @@ extension Rule {
   /// From when to when a Rule that holds at night only does so in the night of
   /// the part of a day, or by day in the coming one, such as "von
   /// Sonnenuntergang um 21:52 Uhr bis Sonnenaufgang um 5:05 Uhr". It has to hold
-  /// on that day. In the first and the last night of its times, it begins or ends
-  /// at midnight.
+  /// on that day. In the first and the last night of its times or of the Season,
+  /// it begins or ends at midnight.
   func timesTonight(in part: DayPart) -> String {
     let night = part.isNight ? part : part.next
-    let evening = night.turn == .sunset ? night : night.previous
-    let morning = evening.next
-    let first = holds(in: evening) ? evening : morning
-    let end = holds(in: morning) ? morning.next : morning
-    return "von \(first.beginning()) bis \(end.beginning())"
+    let untilMidnight = night.turn == .sunset ? night : night.previous
+    let holdsBeforeMidnight =
+      untilMidnight.day.year == part.day.year && holds(in: untilMidnight)
+    let first = holdsBeforeMidnight ? untilMidnight : untilMidnight.next
+    return "von \(first.beginning()) bis \(end(from: first).beginning())"
   }
 }
 
