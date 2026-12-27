@@ -12,7 +12,7 @@ extension FormatStyle where Self == Date.FormatStyle {
   /// The app's text is German, whatever the phone's language is.
   fileprivate static func german(time: Date.FormatStyle.TimeStyle) -> Date.FormatStyle {
     Date.FormatStyle(
-      date: .long, time: time, locale: Locale(identifier: "de_DE"), calendar: .berlin,
+      date: .long, time: time, locale: .german, calendar: .berlin,
       timeZone: Calendar.berlin.timeZone)
   }
 }

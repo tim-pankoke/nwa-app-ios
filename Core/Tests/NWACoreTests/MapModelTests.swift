@@ -1,5 +1,6 @@
 import Foundation
 import NWACore
+import Synchronization
 import Testing
 
 @MainActor @Suite("The map")
@@ -15,27 +16,65 @@ struct MapModelTests {
     #expect(map.pins.map(\.place.longitude) == [8.0, 7.9])
   }
 
-  @Test(
-    "VoiceOver names a pin with number, name and kind",
-    arguments: [
-      ("still", "505 Mustersee, Stillgewässer"),
-      ("river", "505 Mustersee, Fließgewässer"),
-      ("canal", "505 Mustersee, Kanalstrecke"),
+  @Test func eachPinHasTheLookOfItsWatersStatusAndACanalWaterOneOfItsOwn() throws {
+    let map = try map(of: [
+      InventedRuleBook.water(1, rules: [InventedRuleBook.rule("ban")]),
+      InventedRuleBook.water(
+        2, rules: [InventedRuleBook.rule("rods-and-bait", periods: [("06-01", "06-30")])]),
+      InventedRuleBook.water(3, rules: []),
+      InventedRuleBook.water(4),
+      InventedRuleBook.water(5, kind: "canal"),
     ])
-  func voiceOverNamesAPin(kind: String, name: String) throws {
-    let map = try map(of: [InventedRuleBook.water(505, kind: kind)])
+
+    #expect(
+      map.pins.map(\.look) == [
+        .status(.closed), .status(.limited), .status(.open), .status(.unknown), .canal,
+      ])
+  }
+
+  @Test func eachLookHasASymbolOfItsOwn() {
+    let looks: [WaterPin.Look] = [
+      .status(.closed), .status(.limited), .status(.open), .status(.unknown), .canal,
+    ]
+
+    #expect(Set(looks.map(\.symbol)).count == looks.count)
+  }
+
+  @Test func aPinCarriesASignWhereItsWaterHasAnOnSiteRule() throws {
+    let map = try map(of: [
+      InventedRuleBook.water(
+        1, rules: [InventedRuleBook.rule("boats"), InventedRuleBook.rule("ban", onSite: true)]),
+      InventedRuleBook.water(2, rules: [InventedRuleBook.rule("boats")]),
+      InventedRuleBook.water(3, rules: []),
+      InventedRuleBook.water(4),
+    ])
+
+    #expect(map.pins.map(\.hasOnSiteRule) == [true, false, false, false])
+  }
+
+  @Test(
+    "VoiceOver names a pin with number, name, kind and Status",
+    arguments: [
+      ("still", [], "505 Mustersee, Stillgewässer, Frei"),
+      ("river", ["ban"], "505 Mustersee, Fließgewässer, Gesperrt"),
+      ("river", ["rods-and-bait"], "505 Mustersee, Fließgewässer, Eingeschränkt"),
+      ("still", nil, "505 Mustersee, Stillgewässer, Status unbekannt"),
+      ("canal", nil, "505 Mustersee, Kanalstrecke"),
+    ] as [(String, [String]?, String)])
+  func voiceOverNamesAPin(kind: String, rules: [String]?, name: String) throws {
+    let rules = rules?.map { InventedRuleBook.rule($0, periods: [("06-01", "06-30")]) }
+    let map = try map(of: [InventedRuleBook.water(505, kind: kind, rules: rules)])
 
     #expect(map.pins.map(\.accessibilityLabel) == [name])
   }
 
-  @Test func aPinMakesNoClaimAboutRulesAndACanalWaterHasALookOfItsOwn() throws {
-    let map = try map(of: [
-      InventedRuleBook.water(1, kind: "still"),
-      InventedRuleBook.water(2, kind: "river"),
-      InventedRuleBook.water(3, kind: "canal"),
-    ])
+  @Test func voiceOverNamesTheSignOnAPin() throws {
+    let rules = [InventedRuleBook.rule("ban", onSite: true)]
+    let map = try map(of: [InventedRuleBook.water(505, rules: rules)])
 
-    #expect(map.pins.map(\.look) == [.unknown, .unknown, .canal])
+    #expect(
+      map.pins.map(\.accessibilityLabel)
+        == ["505 Mustersee, Stillgewässer, Frei, Schilder beachten"])
   }
 
   @Test func itOpensOnAllWatersWithRoomAroundThem() throws {
@@ -69,18 +108,29 @@ struct MapModelTests {
   }
 
   /// The year ends at midnight in Berlin, whatever the phone's time zone is.
-  @Test(arguments: [
-    ("2027-12-31T22:59:59Z", 1), ("2027-12-31T23:00:00Z", 2),
-    // Where the year has no Rule book, the Waters of the newest one show.
-    ("2026-12-27T12:00:00Z", 2), ("2029-01-01T12:00:00Z", 2),
-  ])
+  @Test(arguments: [("2027-12-31T22:59:59Z", 1), ("2027-12-31T23:00:00Z", 2)])
   func itShowsTheWatersOfTheDaysSeason(moment: String, number: Int) throws {
-    let now = try Date(moment, strategy: .iso8601)
-    let document = try InventedRuleBook.document(seasons: [
-      2027: [InventedRuleBook.water(1)], 2028: [InventedRuleBook.water(2)],
-    ])
+    let map = MapModel(launch: launch(with: try twoSeasons(), at: try date(moment)))
 
-    #expect(MapModel(launch: launch(with: document, at: now)).pins.map(\.number) == [number])
+    #expect(map.pins.map(\.number) == [number])
+    #expect(map.pins.map(\.look) == [.status(.closed)])
+    #expect(map.notice == nil)
+  }
+
+  /// The Waters of the newest Rule book show there, without its Rules.
+  @Test(arguments: [
+    ("2026-12-27T12:00:00Z", 2026), ("2026-12-31T22:59:59Z", 2026), ("2028-12-31T23:00:00Z", 2029),
+  ])
+  func inAYearWithoutARuleBookThePinsAreGreyAndAMessageSaysSo(moment: String, year: Int) throws {
+    let map = MapModel(launch: launch(with: try twoSeasons(), at: try date(moment)))
+
+    #expect(map.pins.map(\.number) == [2])
+    #expect(map.pins.map(\.look) == [.status(.unknown)])
+    #expect(map.pins.map(\.hasOnSiteRule) == [false])
+    #expect(
+      map.notice?.text == "Die App hat für \(year) keine Regeln, es gilt der Erlaubnisschein.")
+    #expect(map.notice?.link.title == "Website der NWA")
+    #expect(map.notice?.link.address.absoluteString == "https://www.nwaev.de/")
   }
 
   @Test(arguments: ["", #"{"format": 2}"#])
@@ -89,6 +139,7 @@ struct MapModelTests {
 
     #expect(map.pins.isEmpty)
     #expect(map.message == "Das Regelwerk der App lässt sich nicht lesen.")
+    #expect(map.notice == nil)
   }
 
   @Test func aTapOnAPinOpensItsWaterUntilAnotherOneOrTheEnd() throws {
@@ -113,13 +164,147 @@ struct MapModelTests {
     #expect(map.openSheet == nil)
   }
 
-  private func map(of waters: [[String: Any]]) throws -> MapModel {
-    MapModel(launch: launch(with: try InventedRuleBook.document(seasons: [2027: waters])))
+  // MARK: The time
+
+  @Test func anOpenWaterFollowsTheTimeToo() throws {
+    let clock = Clock(try date("2027-06-30T23:59:59+02:00"))
+    let map = try mapWithAWaterClosedInJune(now: { clock.now })
+    map.open(505)
+    #expect(map.pins.map(\.look) == [.status(.closed)])
+    #expect(map.openSheet?.look == .status(.closed))
+
+    clock.now = try date("2027-07-01T00:00:00+02:00")
+    map.update()
+
+    #expect(map.pins.map(\.look) == [.status(.open)])
+    #expect(map.openSheet?.number == 505)
+    #expect(map.openSheet?.look == .status(.open))
   }
 
-  private func launch(with document: Data, at now: Date = .now) -> Launch {
+  /// At the turn of the year the Season ends, and an open Water stays open.
+  @Test func atTheEndOfTheLastSeasonThePinsTurnGrey() throws {
+    let clock = Clock(try date("2028-12-31T23:59:59+01:00"))
+    let map = MapModel(launch: launch(with: try twoSeasons(), now: { clock.now }))
+    map.open(2)
+    #expect(map.notice == nil)
+
+    clock.now = try date("2029-01-01T00:00:00+01:00")
+    map.update()
+
+    #expect(map.pins.map(\.look) == [.status(.unknown)])
+    #expect(map.openSheet?.look == .status(.unknown))
+    #expect(map.notice != nil)
+  }
+
+  @Test func anUpdateOpensNoWater() throws {
+    let map = try map(of: [InventedRuleBook.water(505)])
+
+    map.update()
+
+    #expect(map.openSheet == nil)
+  }
+
+  /// The next midnight is half a day away when the app comes to the front.
+  @Test(.timeLimit(.minutes(1)))
+  func whenTheAppComesToTheFrontThePinsAreWorkedOutAtOnce() async throws {
+    let clock = Clock(try date("2027-06-30T12:00:00+02:00"))
+    let map = try mapWithAWaterClosedInJune(now: { clock.now })
+    clock.now = try date("2027-07-01T12:00:00+02:00")
+
+    try await stayCurrentUntilItIsOpen(map)
+  }
+
+  /// The clock runs from a tenth of a second before midnight on.
+  @Test(.timeLimit(.minutes(1)))
+  func whileTheAppIsOpenThePinsTurnAtTheNextChange() async throws {
+    let start = try date("2027-07-01T00:00:00+02:00") - 0.1
+    let launched = Date.now
+    let map = try mapWithAWaterClosedInJune(
+      now: { start + Date.now.timeIntervalSince(launched) })
+    #expect(map.pins.map(\.look) == [.status(.closed)])
+
+    try await stayCurrentUntilItIsOpen(map)
+  }
+
+  /// Each look at the clock is a second later than the last, so that midnight
+  /// comes while the map is worked out.
+  @Test(.timeLimit(.minutes(1)))
+  func aMidnightDuringTheWorkIsNotMissed() async throws {
+    let clock = Clock(try date("2027-06-30T12:00:00+02:00"), step: 1)
+    let map = try mapWithAWaterClosedInJune(now: { clock.now })
+    clock.now = try date("2027-06-30T23:59:59+02:00")
+
+    try await stayCurrentUntilItIsOpen(map)
+  }
+
+  /// Runs what keeps the map right until its one pin is open, and then ends it,
+  /// as when the app leaves the front.
+  private func stayCurrentUntilItIsOpen(_ map: MapModel) async throws {
+    let inFront = Task { await map.stayCurrent() }
+    while map.pins.map(\.look) != [.status(.open)] {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    inFront.cancel()
+    await inFront.value
+  }
+
+  private func mapWithAWaterClosedInJune(
+    now: @escaping @Sendable () -> Date
+  ) throws -> MapModel {
+    let ban = InventedRuleBook.rule("ban", periods: [("06-01", "06-30")])
+    let document = try InventedRuleBook.document(
+      seasons: [2027: [InventedRuleBook.water(505, rules: [ban])]])
+    return MapModel(launch: launch(with: document, now: now))
+  }
+
+  /// Two Rule books, of 2027 and 2028, with one closed Water each.
+  private func twoSeasons() throws -> Data {
+    let rules = [InventedRuleBook.rule("ban"), InventedRuleBook.rule("ban", onSite: true)]
+    return try InventedRuleBook.document(seasons: [
+      2027: [InventedRuleBook.water(1, rules: rules)],
+      2028: [InventedRuleBook.water(2, rules: rules)],
+    ])
+  }
+
+  private func map(of waters: [[String: Any]]) throws -> MapModel {
+    MapModel(
+      launch: launch(
+        with: try InventedRuleBook.document(seasons: [2027: waters]),
+        at: try date("2027-06-15T12:00:00+02:00")))
+  }
+
+  private func launch(with document: Data, at moment: Date = .now) -> Launch {
+    launch(with: document, now: { moment })
+  }
+
+  private func launch(with document: Data, now: @escaping @Sendable () -> Date) -> Launch {
     Launch(
-      seams: Seams(now: { now }, network: NoNetwork(), storage: .temporaryDirectory),
+      seams: Seams(now: now, network: NoNetwork(), storage: .temporaryDirectory),
       documentData: document)
+  }
+
+  private func date(_ text: String) throws -> Date {
+    try Date(text, strategy: .iso8601)
+  }
+}
+
+/// A clock that a test sets, and that each look at it moves on by a step.
+private final class Clock: Sendable {
+  private let moment: Mutex<Date>
+  private let step: TimeInterval
+
+  init(_ moment: Date, step: TimeInterval = 0) {
+    self.moment = Mutex(moment)
+    self.step = step
+  }
+
+  var now: Date {
+    get {
+      moment.withLock { moment in
+        defer { moment += step }
+        return moment
+      }
+    }
+    set { moment.withLock { $0 = newValue } }
   }
 }

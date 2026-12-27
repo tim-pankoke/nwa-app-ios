@@ -33,9 +33,9 @@ public struct RuleBookDocument: Equatable, Sendable {
   }
 
   /// The Rule book of the Season the moment lies in, or the newest one where that
-  /// year has none: the Waters stay, whatever is known about their Rules.
+  /// year has none: the Waters stay, but their Rules don't count then.
   func ruleBook(on moment: Date) -> RuleBook? {
-    let year = Calendar.berlin.component(.year, from: moment)
+    let year = Day(of: moment).year
     return ruleBooks.first { $0.season == year } ?? ruleBooks.max { $0.season < $1.season }
   }
 

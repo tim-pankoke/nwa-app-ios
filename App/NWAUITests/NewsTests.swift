@@ -32,7 +32,7 @@ final class NewsTests: XCTestCase {
     }
     XCTAssertTrue(items.allSatisfy(\.isHittable))
     try app.performAccessibilityAudit(for: .dynamicType)
-    screenshot("06-news")
+    screenshot("07-news")
   }
 
   private typealias Item = (title: String, date: String, excerpt: String, picture: UIColor?)

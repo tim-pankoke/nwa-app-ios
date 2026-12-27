@@ -1,22 +1,43 @@
 import Foundation
 import NWACore
+import Testing
 
 /// Rule books for the tests, as the JSON a document holds. Every Water, name
 /// and place in them is invented.
 enum InventedRuleBook {
-  /// One Water of a document. Its defaults describe a valid still water.
+  /// One Water of a document. Its defaults describe a valid still water whose
+  /// Rules nobody has entered yet.
   static func water(
     _ number: Int = 505, name: String = "Mustersee", kind: String = "still",
     state: String = "lower-saxony", latitude: Double = 52.4, longitude: Double = 8.0,
-    page: String? = nil
+    page: String? = nil, rules: [[String: Any]]? = nil
   ) -> [String: Any] {
     let list = ["still": "still", "river": "fliess", "canal": "kanal"][kind] ?? kind
-    return [
+    var water: [String: Any] = [
       "number": number, "name": name, "kind": kind, "state": state,
       "place": ["latitude": latitude, "longitude": longitude],
       "page": page
         ?? "https://www.nwaev.de/index.php?section=gew_einz&nr=\(number)&gewaess=\(list)",
     ]
+    water["rules"] = rules
+    return water
+  }
+
+  /// One Rule of a Water, with its periods as pairs of days such as "02-15".
+  /// Its defaults describe a ban that holds all year.
+  static func rule(
+    _ kind: String = "ban", text: String = "Kein Angeln.", periods: [(String, String)]? = nil,
+    weekdays: [String]? = nil, onSite: Bool? = nil,
+    source: String? = "https://www.example.com/regeln",
+    note: String? = nil
+  ) -> [String: Any] {
+    var rule: [String: Any] = ["text": text, "kind": kind]
+    rule["periods"] = periods?.map { ["from": $0.0, "to": $0.1] }
+    rule["weekdays"] = weekdays
+    rule["onSite"] = onSite
+    rule["source"] = source
+    rule["note"] = note
+    return rule
   }
 
   /// A Water for each number of the club's list, with the one given in the place
@@ -26,6 +47,11 @@ enum InventedRuleBook {
       if let replacement, replacement["number"] as? Int == number { return replacement }
       return water(number, name: "Muster \(number)", kind: ClubsList.kindByNumber[number]!.rawValue)
     }
+  }
+
+  /// The Rule book of the Season 2027 with these Waters.
+  static func ruleBook(of waters: [[String: Any]]) throws -> RuleBook {
+    try #require(try RuleBookDocument(data: document(seasons: [2027: waters])).ruleBooks.first)
   }
 
   /// A document with one Rule book per Season given.

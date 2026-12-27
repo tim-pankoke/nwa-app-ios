@@ -43,15 +43,19 @@ _Avoid_: License, ticket, card
 One statement of what is allowed or forbidden at a **Water**, a **Stretch** or a **Bank**, in the app's own words, with the times at which it holds and the source it comes from.
 _Avoid_: Restriction, regulation
 
+**Rule kind**:
+What a **Rule** is about: a ban (Verbot), which forbids fishing; rods and bait, which limits them or forbids some, such as a bait; boats; access, which is driving, parking and walking to the **Water**; or other. Only a ban, and a Rule on rods and bait, can change a **Status**.
+_Avoid_: Kind alone, which is a Water's; type, category
+
 **General Rule**:
 A **Rule** of the **Permit** that holds at every **Water**, except where a Water's own Rule or the state it lies in says otherwise.
 
-**On-site Rule**:
+**On-site Rule** (Regel vor Ort):
 A **Rule** that depends on what a sign or a person at the **Water** says, such as a closure on hunting days, so that no date decides whether it holds.
 
 **Closed season** (Schonzeit):
 The part of the year in which a species may not be caught.
-_Avoid_: Ban, which is a **Rule** that forbids fishing or a bait as such
+_Avoid_: Ban, which is a **Rule** that forbids fishing as such
 
 **Size window** (Entnahmefenster):
 The minimum and maximum size between which a fish may be kept, at the **Waters** that have one. Elsewhere there is only a minimum size.
@@ -60,17 +64,23 @@ The minimum and maximum size between which a fish may be kept, at the **Waters**
 A binding notice of the club's board, which may change a **Rule** between two **Permits**.
 
 **Status**:
-What the app works out from the **Rules** for a **Water**, a **Stretch** or a **Bank** at a point in time: closed (red), limited (yellow), open (green), or unknown (grey) where it has no valid Rules.
+What the app works out from the **Rules** for a **Water**, a **Stretch** or a **Bank** at a point in time: closed (red), limited (yellow), open (green), or unknown (grey). A **Canal Water** has none.
 _Avoid_: State, which is Lower Saxony or North Rhine-Westphalia
 
 **Closed** (gesperrt):
 The **Status** where no fishing is allowed at that time, a ban at night included. A **Water** is closed only where all its **Stretches** and **Banks** are. A **Stretch** closed all year does not count towards its Water, unless it is the whole of it.
 
 **Limited** (eingeschränkt):
-The **Status** where fishing is allowed, but a **Rule** of the **Water** itself that holds for a part of the year limits it at that time, or only some of its **Stretches** or **Banks** are open.
+The **Status** where fishing is allowed, but a **Rule** of the **Water** itself that holds for a part of the year limits rods or bait at that time, or only some of its **Stretches** or **Banks** are open.
 
 **Open** (frei):
-The **Status** where no **Rule** of the **Water** that holds for a part of the year or the day applies. Rules that hold all year, **General Rules** and **On-site Rules** do not change it.
+The **Status** where no ban holds, and no **Rule** of the **Water** on rods or bait that holds for a part of the year. Rules on rods and bait that hold all year, those on boats, access or anything else, **General Rules** and **On-site Rules** do not change it.
+
+**Unknown** (unbekannt):
+The **Status** where the app has no valid **Rules**: nobody has entered those of the **Water** yet, or the day's year has no **Rule book**. A Water that is entered as having no Rules of its own is **Open**.
+
+**Next change**:
+The first later moment of the **Season** at which the **Status** is another one, with its cause: a date or a weekday.
 
 **Season** (Saison):
 The calendar year that a **Permit**, and with it the app's **Rules**, holds for.
