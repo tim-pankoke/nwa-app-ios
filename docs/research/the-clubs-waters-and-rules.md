@@ -51,6 +51,8 @@ The last kind cannot be computed from a date. The exact ends of closed sections 
 - It has no left and right bank of these rivers as lines of their own. A line beside the river can be drawn from the river's line and its direction.
 - Where a stretch begins and ends is in the club's text and sketches, by bridges, streets and distances. It has to be placed by hand, once per stretch.
 - The old app has a point for each water, and lines only for 6 canal stretches.
+- Compared with OpenStreetMap on 2026-12-27, all but 4 of these points lie on their water. 149 lies in the Hase beside the pond, 180 below the end of its 650 m, 303 and 304 beside the canal. The club's page of 560 links to the point of 506.
+- Two waters cross the state border: 144 begins in North Rhine-Westphalia and ends in Lower Saxony, where its point is, and 301, whose point is in North Rhine-Westphalia, continues into Lower Saxony.
 
 ## The news
 

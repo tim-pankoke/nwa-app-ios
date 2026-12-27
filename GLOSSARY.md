@@ -10,6 +10,14 @@ An unofficial iOS app for members of the angling club NWA, which shows the club'
 One entry of the club's list, with its number and name: a lake or pond, a part of a river, or a part of a canal. A river that the club splits into several numbers is several Waters.
 _Avoid_: Lake or river for the entry itself, spot, location
 
+**Kind** (Stillgewässer, Fließgewässer, Kanalstrecke):
+Which of the club's three lists a **Water** is on: still waters, rivers or **Canal Waters**. The list decides, not the look of the Water: the Alfsee's feeder is a river.
+_Avoid_: Type, category
+
+**Place** (Ort):
+The one point on the map that stands for a **Water**: its pin is there, and directions lead there. It lies on the Water, for a river or canal somewhere along it.
+_Avoid_: Location, which is where the User is; position
+
 **Stretch** (Strecke):
 A part of a Water with **Rules** of its own, between two points of a river, or a marked part of a lake's shore. A Water without such parts is one Stretch.
 _Avoid_: Track, section, segment
@@ -70,6 +78,10 @@ The calendar year that a **Permit**, and with it the app's **Rules**, holds for.
 **Rule book** (Regelwerk):
 All **Waters**, **Stretches** and **Rules** of one **Season**, as the app holds them.
 _Avoid_: Database, dataset
+
+**Document**:
+The file that holds the **Rule books** of one or more **Seasons**. It is part of the app, and names its format and its version.
+_Avoid_: Database, dataset, data file
 
 **Check** (Prüfung):
 The User's comparison of a **Water**'s **Rules** with the club's sources, with its date. It lapses once those Rules change.

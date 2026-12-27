@@ -12,6 +12,8 @@ let package = Package(
   targets: [
     .target(
       name: "NWACore",
+      // The Rule book's document, which is part of the app (ADR 0003).
+      resources: [.copy("Resources/rule-book.v1.json")],
       swiftSettings: [.treatAllWarnings(as: .error)]
     ),
     .testTarget(

@@ -1,0 +1,67 @@
+import Foundation
+
+/// The document that holds the Rule books of one or more Seasons. It is part of
+/// the app, and an installed app is to download later versions from this repo
+/// (ADR 0003).
+public struct RuleBookDocument: Equatable, Sendable {
+  /// The one format this app reads. The document names it, and so does the
+  /// name of its file: an incompatible format gets a file of its own.
+  public static let format = 1
+
+  /// The name of its file in the package's resources. That path in the repo is
+  /// the address of the download, so the file never moves.
+  public static let fileName = "rule-book.v\(format).json"
+
+  /// Tells a later document from an older one: each change of the document
+  /// raises it by one.
+  public let version: Int
+  public let ruleBooks: [RuleBook]
+
+  /// Reads a document. One it cannot read is a `RuleBookDocumentError`.
+  public init(data: Data) throws(RuleBookDocumentError) {
+    do {
+      let format = try JSONDecoder().decode(Header.self, from: data).format
+      guard format == Self.format else { throw RuleBookDocumentError.unknownFormat(format) }
+      let content = try JSONDecoder().decode(Content.self, from: data)
+      version = content.version
+      ruleBooks = content.ruleBooks
+    } catch let error as RuleBookDocumentError {
+      throw error
+    } catch {
+      throw .broken(String(describing: error))
+    }
+  }
+
+  /// The Rule book of the Season the moment lies in, or the newest one where that
+  /// year has none: the Waters stay, whatever is known about their Rules.
+  func ruleBook(on moment: Date) -> RuleBook? {
+    let year = Calendar.berlin.component(.year, from: moment)
+    return ruleBooks.first { $0.season == year } ?? ruleBooks.max { $0.season < $1.season }
+  }
+
+  /// The document that ships with the app, as it lies in the repo.
+  public static func shippedData() throws(RuleBookDocumentError) -> Data {
+    guard let file = Bundle.module.url(forResource: fileName, withExtension: nil),
+      let data = try? Data(contentsOf: file)
+    else { throw .broken("\(fileName) is not in the app") }
+    return data
+  }
+
+  /// What a document of every format has.
+  private struct Header: Decodable {
+    let format: Int
+  }
+
+  private struct Content: Decodable {
+    let version: Int
+    let ruleBooks: [RuleBook]
+  }
+}
+
+/// Why the app cannot read a document.
+public enum RuleBookDocumentError: Error, Equatable {
+  /// It is no document of the format it names, with what is wrong in it.
+  case broken(String)
+  /// It names a format that this app does not know.
+  case unknownFormat(Int)
+}
