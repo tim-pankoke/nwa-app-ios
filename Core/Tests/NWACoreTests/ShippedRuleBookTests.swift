@@ -125,6 +125,52 @@ struct ShippedRuleBookTests {
     #expect(try report(on: number, at: time.moment).status == time.status)
   }
 
+  /// The manor lies on the left Bank, and the club's sketch names that one too.
+  @Test(
+    "at the Hase 142 the Bank on the side of the manor is closed from 1 October to 31 December",
+    arguments: [
+      ("2027-01-01T00:00:00+01:00", [.open, .open, .open], .open),
+      ("2027-09-30T23:59:59+02:00", [.open, .open, .open], .open),
+      ("2027-10-01T00:00:00+02:00", [.closed, .open, .open], .limited),
+      ("2027-12-31T23:59:59+01:00", [.closed, .open, .open], .limited),
+    ] as [(String, [Status], Status)])
+  func theHase142(moment: String, parts: [Status], status: Status) throws {
+    let hase = try water(142, at: moment)
+
+    #expect(
+      hase.partReports.map(\.stretch.name) == [
+        "Gut Stockum bis Natberger Brücke", "Gut Stockum bis Natberger Brücke",
+        "Natberger Brücke bis Eisenbahnbrücke Fledder",
+      ])
+    #expect(hase.partReports.map(\.bank) == [.left, .right, nil])
+    #expect(hase.partReports.map(\.report.status) == parts)
+    #expect(hase.statusReport?.status == status)
+  }
+
+  @Test(
+    "the Hase 143 is closed all year from the Schellenbergbrücke to the Ringlokschuppen, and else open",
+    arguments: [
+      "2027-01-01T00:00:00+01:00", "2027-06-15T12:00:00+02:00", "2027-12-31T23:59:59+01:00",
+    ])
+  func theHase143(moment: String) throws {
+    let hase = try water(143, at: moment)
+
+    #expect(
+      hase.partReports.map(\.stretch.name) == [
+        "Eisenbahnbrücke Fledder bis Schellenbergbrücke",
+        "Schellenbergbrücke bis Wehr am Ringlokschuppen",
+        "Wehr am Ringlokschuppen bis Brücke Halen/Hollage",
+      ])
+    #expect(hase.partReports.map(\.report.status) == [.open, .closed, .open])
+    #expect(hase.partReports.allSatisfy { $0.report.nextChange == nil })
+    #expect(hase.statusReport?.status == .open)
+    #expect(hase.statusReport?.nextChange == nil)
+    #expect(
+      hase.statusReport?.reason
+        == "Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt; "
+        + "das ganze Jahr gesperrt: Schellenbergbrücke bis Wehr am Ringlokschuppen.")
+  }
+
   /// Those on rods and bait change no Status, since they hold all year.
   @Test(
     "the other Rules of these four Waters hold all year",
@@ -192,8 +238,11 @@ struct ShippedRuleBookTests {
   private func waters() throws -> [Water] { try ruleBook().waters }
 
   private func report(on number: Int, at moment: String) throws -> StatusReport {
-    try #require(
-      try ruleBook().water(number, at: Date(moment, strategy: .iso8601))?.statusReport)
+    try #require(try water(number, at: moment).statusReport)
+  }
+
+  private func water(_ number: Int, at moment: String) throws -> WaterAtMoment {
+    try #require(try ruleBook().water(number, at: Date(moment, strategy: .iso8601)))
   }
 
   private func water(_ number: Int) throws -> Water {

@@ -19,12 +19,16 @@ The one point on the map that stands for a **Water**: its pin is there, and dire
 _Avoid_: Location, which is where the User is; position
 
 **Stretch** (Strecke):
-A part of a Water with **Rules** of its own, between two points of a river, or a marked part of a lake's shore. A Water without such parts is one Stretch.
+A part of a Water with **Rules** of its own, between two points of a river, or a marked part of a lake's shore. Where a Water has one, the rest of it is a Stretch too, or several, so that they make up the whole Water. A Water without such parts is one Stretch, and has none in the **Rule book**. An end of a Stretch that the sources leave open is approximate, and the signs at the Water count there.
 _Avoid_: Track, section, segment
 
 **Bank** (Ufer):
 One side of a river. A **Rule** may hold for one Bank of a **Stretch** alone. It is named left or right as seen downstream, or by its compass direction where the club does so.
 _Avoid_: Side, shore
+
+**Part** (Teil):
+What has a **Status** of its own at a **Water**, whose Status follows from those of its Parts: a **Stretch** or, where it is split into its **Banks**, one Bank of it. A Water without Stretches is a single Part.
+_Avoid_: **Place**, which is the Water's point on the map
 
 **Canal Water** (Kanalstrecke):
 A **Water** on a canal, for which the regional association AVN issues the permit and makes the rules, not the club. The app shows no **Rules** for it.
@@ -68,10 +72,10 @@ What the app works out from the **Rules** for a **Water**, a **Stretch** or a **
 _Avoid_: State, which is Lower Saxony or North Rhine-Westphalia
 
 **Closed** (gesperrt):
-The **Status** where no fishing is allowed at that time, a ban at night included. A **Water** is closed only where all its **Stretches** and **Banks** are. A **Stretch** closed all year does not count towards its Water, unless it is the whole of it.
+The **Status** where no fishing is allowed at that time, a ban at night included. A **Water** is closed only where all its **Stretches** and **Banks** are. A **Stretch** or a **Bank** closed all year does not count towards its Water, unless nothing else is left of it.
 
 **Limited** (eingeschränkt):
-The **Status** where fishing is allowed, but a **Rule** of the **Water** itself that holds for a part of the year limits rods or bait at that time, or only some of its **Stretches** or **Banks** are open.
+The **Status** where fishing is allowed, but a **Rule** of the **Water** itself that holds for a part of the year limits rods or bait at that time, or its **Stretches** and **Banks** differ, such as where only some of them are open.
 
 **Open** (frei):
 The **Status** where no ban holds, and no **Rule** of the **Water** on rods or bait that holds for a part of the year. Rules on rods and bait that hold all year, those on boats, access or anything else, **General Rules** and **On-site Rules** do not change it.
@@ -80,7 +84,7 @@ The **Status** where no ban holds, and no **Rule** of the **Water** on rods or b
 The **Status** where the app has no valid **Rules**: nobody has entered those of the **Water** yet, or the day's year has no **Rule book**. A Water that is entered as having no Rules of its own is **Open**.
 
 **Next change**:
-The first later moment of the **Season** at which the **Status** is another one, with its cause: a date, a weekday, sunrise or sunset.
+The first later moment of the **Season** at which the **Status** is another one, with its cause: a date, a weekday, sunrise or sunset. A **Water** has one, and so has each **Stretch** and **Bank**: where one of these changes, the Status of the Water may stay the same.
 
 **Night** (Nacht):
 The time from sunset to the next sunrise at the **Place** of a **Water**, to the minute, as the app works it out. A **Rule** may hold at night only. Where its period, its weekday or the **Season** ends, it ends at midnight, in the middle of the night.

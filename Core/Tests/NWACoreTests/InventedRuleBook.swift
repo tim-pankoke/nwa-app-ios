@@ -5,12 +5,12 @@ import Testing
 /// Rule books for the tests, as the JSON a document holds. Every Water, name
 /// and place in them is invented.
 enum InventedRuleBook {
-  /// One Water of a document. Its defaults describe a valid still water whose
-  /// Rules nobody has entered yet.
+  /// One Water of a document. Its defaults describe a valid still water without
+  /// Stretches, whose Rules nobody has entered yet.
   static func water(
     _ number: Int = 505, name: String = "Mustersee", kind: String = "still",
     state: String = "lower-saxony", latitude: Double = 52.4, longitude: Double = 8.0,
-    page: String? = nil, rules: [[String: Any]]? = nil
+    page: String? = nil, stretches: [[String: Any]]? = nil, rules: [[String: Any]]? = nil
   ) -> [String: Any] {
     let list = ["still": "still", "river": "fliess", "canal": "kanal"][kind] ?? kind
     var water: [String: Any] = [
@@ -19,23 +19,39 @@ enum InventedRuleBook {
       "page": page
         ?? "https://www.nwaev.de/index.php?section=gew_einz&nr=\(number)&gewaess=\(list)",
     ]
+    water["stretches"] = stretches
     water["rules"] = rules
     return water
   }
 
+  /// One Stretch of a Water. Its defaults describe one whose Banks have the same
+  /// Rules, and whose ends the sources name.
+  static func stretch(
+    _ name: String = "Obere Strecke", description: String = "Vom Wehr bis zur Steinbrücke.",
+    banks: [String]? = nil, approximateEnd: Bool? = nil
+  ) -> [String: Any] {
+    var stretch: [String: Any] = ["name": name, "description": description]
+    stretch["banks"] = banks
+    stretch["approximateEnd"] = approximateEnd
+    return stretch
+  }
+
   /// One Rule of a Water, with its periods as pairs of days such as "02-15".
-  /// Its defaults describe a ban that holds all year, by day and at night.
+  /// Its defaults describe a ban that holds all year, by day and at night, at the
+  /// whole Water.
   static func rule(
     _ kind: String = "ban", text: String = "Kein Angeln.", periods: [(String, String)]? = nil,
     weekdays: [String]? = nil, atNight: Bool? = nil, onSite: Bool? = nil,
-    source: String? = "https://www.example.com/regeln",
-    note: String? = nil
+    stretches: [String]? = nil, banks: [String]? = nil,
+    source: String? = "https://www.example.com/regeln", note: String? = nil
   ) -> [String: Any] {
     var rule: [String: Any] = ["text": text, "kind": kind]
     rule["periods"] = periods?.map { ["from": $0.0, "to": $0.1] }
     rule["weekdays"] = weekdays
     rule["atNight"] = atNight
     rule["onSite"] = onSite
+    rule["stretches"] = stretches
+    rule["banks"] = banks
     rule["source"] = source
     rule["note"] = note
     return rule
