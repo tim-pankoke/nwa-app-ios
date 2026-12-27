@@ -230,7 +230,7 @@ struct ShippedRuleBookTests {
     }
   }
 
-  private func ruleBook() throws -> RuleBook {
+  func ruleBook() throws -> RuleBook {
     let document = try RuleBookDocument(data: RuleBookDocument.shippedData())
     return try #require(document.ruleBooks.first { $0.season == 2027 })
   }

@@ -79,14 +79,25 @@ public struct WaterAtMoment: Sendable {
   let rules: [Rule]?
   /// What these Rules make of the Water, and none without them.
   private let finding: Finding?
+  /// The species with what holds for them there, also where nobody has entered the
+  /// Water's Rules. They are none outside the Season and at a Canal Water.
+  let species: [Species]?
+  /// Says that a Predator Rule holds there on the day, or none where none does.
+  let lureNotice: LureNotice?
 
-  fileprivate init(_ water: Water, season: Int, at moment: Date) {
+  fileprivate init(_ water: Water, of ruleBook: RuleBook, at moment: Date) {
     self.water = water
-    self.season = season
+    season = ruleBook.season
     let dayPart = DayPart(of: moment, at: water.place)
     self.dayPart = dayPart
-    rules = water.kind.canHaveRules && dayPart.day.year == season ? water.rules : nil
+    // Whether the Rule book has a say there at the moment.
+    let counts = water.kind.canHaveRules && dayPart.day.year == season
+    rules = counts ? water.rules : nil
     finding = rules.map { Finding(of: water.parts(with: $0), in: dayPart) }
+    species = counts ? ruleBook.fish?.species(in: water.state, replacedBy: water.fish) : nil
+    let predatorRules = counts ? water.predatorRules ?? ruleBook.predatorRules : nil
+    // It follows the reason for the Status, which speaks of the Water's own Rules.
+    lureNotice = predatorRules?.lureNotice(on: dayPart.day, beginning: "Unabhängig davon")
   }
 
   var hasOnSiteRule: Bool { rules?.contains(where: \.isOnSite) ?? false }
@@ -129,12 +140,12 @@ extension RuleBook {
   /// Water.
   public func water(_ number: Int, at moment: Date) -> WaterAtMoment? {
     waters.first { $0.number == number }
-      .map { WaterAtMoment($0, season: season, at: moment) }
+      .map { WaterAtMoment($0, of: self, at: moment) }
   }
 
   /// All its Waters at the moment, in the document's order.
   func waters(at moment: Date) -> [WaterAtMoment] {
-    waters.map { WaterAtMoment($0, season: season, at: moment) }
+    waters.map { WaterAtMoment($0, of: self, at: moment) }
   }
 
   /// The first later moment at which a Water may have another Status or another

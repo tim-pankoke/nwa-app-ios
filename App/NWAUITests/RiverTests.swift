@@ -38,10 +38,12 @@ final class RiverTests: XCTestCase {
     try app.performAccessibilityAudit(for: .dynamicType)
     screenshot("12-river-by-stretch-and-bank")
 
-    app.swipeUp()
-    app.swipeUp()
+    let ruleOfAll = NSPredicate(format: "label BEGINSWITH 'Höchstens 2 Ruten.'")
+    scroll(to: app.staticTexts.matching(ruleOfAll).firstMatch, in: app)
     XCTAssertTrue(app.staticTexts["Regeln 2027 am ganzen Gewässer"].isHittable)
-    XCTAssertTrue(app.buttons["Route in Apple Karten"].isHittable)
-    screenshot("13-river-to-the-end")
+    screenshot("13-river-rules-to-the-end")
+
+    // The fish are between the Rules and the way there.
+    scroll(to: app.buttons["Route in Apple Karten"], in: app)
   }
 }

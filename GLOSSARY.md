@@ -52,17 +52,31 @@ What a **Rule** is about: a ban (Verbot), which forbids fishing; rods and bait, 
 _Avoid_: Kind alone, which is a Water's; type, category
 
 **General Rule**:
-A **Rule** of the **Permit** that holds at every **Water**, except where a Water's own Rule or the state it lies in says otherwise.
+A **Rule** of the **Permit** that holds at every **Water**, except where a Water's own Rule or the state it lies in says otherwise. The app has those on the **Species**, and the **Predator Rule**.
+
+**Predator Rule** (Raubfischschonzeit):
+The **General Rule** on predators such as pike and zander: for a part of the year, nobody may fish for them, nor use lures or dead fish as bait. A **Water**'s own Rule on the subject replaces it, with other dates or with none. Neither changes a **Status**. While one holds, the **notice on lures** says so.
+_Avoid_: **Closed season**, which is that of a single **Species**; ban, which is a Rule that forbids fishing as such
+
+**Notice on lures**:
+What the app says while a **Predator Rule** holds, with its last day: on the map for the general one, and in the sheet of each **Water** at which one holds. There it also says where the sources disagree about it.
+
+**Species** (Art):
+A fish or a crayfish as the **Permit** names it, such as Hecht, or a group of them for which it sets one value, such as Weißfische. It has a **Closed season**, a minimum size and a **daily limit**, or some of these. A few have to be taken out whenever they are caught, and at some **Waters** one may not be kept at all.
 
 **On-site Rule** (Regel vor Ort):
 A **Rule** that depends on what a sign or a person at the **Water** says, such as a closure on hunting days, so that no date decides whether it holds.
 
 **Closed season** (Schonzeit):
-The part of the year in which a species may not be caught.
+The part of the year in which a **Species** may not be caught, or all of it. It can differ by the state a **Water** lies in, and a Water can have one of its own.
 _Avoid_: Ban, which is a **Rule** that forbids fishing as such
 
 **Size window** (Entnahmefenster):
 The minimum and maximum size between which a fish may be kept, at the **Waters** that have one. Elsewhere there is only a minimum size.
+
+**Daily limit** (Höchstens pro Tag):
+How many fish of a **Species** one member may keep on one day.
+_Avoid_: Quota, bag limit
 
 **Board order** (Weisung):
 A binding notice of the club's board, which may change a **Rule** between two **Permits**.
@@ -78,7 +92,7 @@ The **Status** where no fishing is allowed at that time, a ban at night included
 The **Status** where fishing is allowed, but a **Rule** of the **Water** itself that holds for a part of the year limits rods or bait at that time, or its **Stretches** and **Banks** differ, such as where only some of them are open.
 
 **Open** (frei):
-The **Status** where no ban holds, and no **Rule** of the **Water** on rods or bait that holds for a part of the year. Rules on rods and bait that hold all year, those on boats, access or anything else, **General Rules** and **On-site Rules** do not change it.
+The **Status** where no ban holds, and no **Rule** of the **Water** on rods or bait that holds for a part of the year. Rules on rods and bait that hold all year, those on boats, access or anything else, **General Rules**, a Water's own **Predator Rule** and **On-site Rules** do not change it.
 
 **Unknown** (unbekannt):
 The **Status** where the app has no valid **Rules**: nobody has entered those of the **Water** yet, or the day's year has no **Rule book**. A Water that is entered as having no Rules of its own is **Open**.
@@ -94,7 +108,7 @@ _Avoid_: Evening, darkness
 The calendar year that a **Permit**, and with it the app's **Rules**, holds for.
 
 **Rule book** (Regelwerk):
-All **Waters**, **Stretches** and **Rules** of one **Season**, as the app holds them.
+All **Waters**, **Stretches** and **Rules** of one **Season**, the **General Rules** among them, as the app holds them.
 _Avoid_: Database, dataset
 
 **Document**:

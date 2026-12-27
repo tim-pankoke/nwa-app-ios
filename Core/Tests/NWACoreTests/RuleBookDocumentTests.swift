@@ -123,6 +123,54 @@ struct RuleBookDocumentTests {
     }
   }
 
+  @Test func theFishHaveTheirSourcesAndANote() throws {
+    let fish = InventedRuleBook.fish(
+      sources: ["https://www.example.com/masse.pdf", "https://www.example.com/zeiten.pdf"],
+      note: "Zwei Quellen.")
+
+    for fish in try [
+      #require(InventedRuleBook.ruleBook(of: [InventedRuleBook.water()], fish: fish).fish),
+      #require(InventedRuleBook.ruleBook(of: [InventedRuleBook.water(fish: fish)]).waters[0].fish),
+    ] {
+      #expect(fish.species.map(\.name) == ["Zander"])
+      #expect(
+        fish.sources.map(\.absoluteString)
+          == ["https://www.example.com/masse.pdf", "https://www.example.com/zeiten.pdf"])
+      #expect(fish.note == "Zwei Quellen.")
+    }
+  }
+
+  @Test(
+    "fish that are broken are an error, which names the Water they are entered at",
+    arguments: BrokenFish.allCases)
+  func fishThatAreBrokenAreAnError(_ broken: BrokenFish) throws {
+    let water = InventedRuleBook.water(505, name: "Mustersee", fish: broken.fish)
+
+    for (water, fish, place) in [
+      (InventedRuleBook.water(), broken.fish, "ruleBooks[0].fish"),
+      (water, InventedRuleBook.fish(), "505 Mustersee"),
+    ] {
+      #expect {
+        try InventedRuleBook.ruleBook(of: [water], fish: fish)
+      } throws: { error in
+        guard case .broken(let fault) = error as? RuleBookDocumentError else { return false }
+        return fault.contains(place) && fault.contains(broken.fault)
+      }
+    }
+  }
+
+  @Test func aPredatorRuleOfAWaterThatIsBrokenIsAnErrorWhichNamesTheWater() throws {
+    let water = InventedRuleBook.water(
+      505, name: "Mustersee", predatorRules: [InventedRuleBook.rule(source: nil)])
+
+    #expect {
+      try InventedRuleBook.ruleBook(of: [water])
+    } throws: { error in
+      guard case .broken(let fault) = error as? RuleBookDocumentError else { return false }
+      return fault.contains("505 Mustersee") && fault.contains("source")
+    }
+  }
+
   @Test func oneWithoutARuleBookIsReadAsEmpty() throws {
     let document = try RuleBookDocument(data: InventedRuleBook.document(seasons: [:]))
 
@@ -198,6 +246,47 @@ enum BrokenRule: CaseIterable {
     case .dayZero: "01-00"
     case .dayInWords: "1. März"
     }
+  }
+}
+
+enum BrokenFish: CaseIterable {
+  case withoutSources, noSource, sourceWithoutHTTPS, withoutSpecies, withoutName
+  case unknownKeeping, unknownState, dayThatIsNone, sizeInWords
+
+  var fish: [String: Any] {
+    switch self {
+    case .withoutSources: ["species": [InventedRuleBook.species("Zander", ["minimumSize": 45])]]
+    case .noSource: InventedRuleBook.fish(sources: [])
+    case .sourceWithoutHTTPS:
+      InventedRuleBook.fish(sources: ["https://www.example.com/", "http://www.example.com/"])
+    case .withoutSpecies: ["sources": ["https://www.example.com/"]]
+    case .withoutName: InventedRuleBook.fish([["minimumSize": 45]])
+    case .unknownKeeping: withZander(["keeping": "perhaps"])
+    case .unknownState:
+      InventedRuleBook.fish([
+        InventedRuleBook.species("Zander", inStates: ["bavaria": ["minimumSize": 45]])
+      ])
+    case .dayThatIsNone:
+      withZander(["closedSeason": InventedRuleBook.period("02-01", "02-30")])
+    case .sizeInWords: withZander(["minimumSize": "45 cm"])
+    }
+  }
+
+  /// What the error says about it.
+  var fault: String {
+    switch self {
+    case .withoutSources, .noSource, .sourceWithoutHTTPS: "sources"
+    case .withoutSpecies: "species"
+    case .withoutName: "name"
+    case .unknownKeeping: "perhaps"
+    case .unknownState: "bavaria"
+    case .dayThatIsNone: "02-30"
+    case .sizeInWords: "minimumSize"
+    }
+  }
+
+  private func withZander(_ values: [String: Any]) -> [String: Any] {
+    InventedRuleBook.fish([InventedRuleBook.species("Zander", values)])
   }
 }
 

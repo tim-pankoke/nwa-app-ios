@@ -17,6 +17,7 @@ struct WaterSheetView: View {
         answer
         if let stretches = sheet.stretches { list(of: stretches) }
         if let rules = sheet.rules { list(of: rules) }
+        if let fish = sheet.fish { FishListView(fish: fish) }
         VStack(alignment: .leading, spacing: 0) {
           LineButton(
             title: "Route in Apple Karten", systemImage: "arrow.triangle.turn.up.right.diamond"
@@ -57,7 +58,7 @@ struct WaterSheetView: View {
     }
   }
 
-  /// The Status with its reason and its next change.
+  /// The Status with its reason and its next change, and the notice on lures.
   private var answer: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack {
@@ -69,6 +70,10 @@ struct WaterSheetView: View {
       Text(sheet.answer.text)
       if let nextChange = sheet.answer.nextChange { Text(nextChange) }
       if let link = sheet.answer.link { WebLinkButton(link: link, page: $page) }
+      if let lureNotice = sheet.lureNotice {
+        Label(lureNotice.text, systemImage: "exclamationmark.triangle").padding(.top, 4)
+        if let note = lureNotice.note { NoteView(note: note) }
+      }
     }
   }
 

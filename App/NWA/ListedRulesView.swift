@@ -38,7 +38,7 @@ private struct ListedRuleView: View {
         Label(signs, systemImage: "signpost.right")
       }
       if let note = rule.note {
-        Label(note, systemImage: "info.circle").foregroundStyle(.secondary)
+        NoteView(note: note)
       }
     }
     .font(.subheadline)

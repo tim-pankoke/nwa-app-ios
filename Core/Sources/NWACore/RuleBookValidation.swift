@@ -38,13 +38,13 @@ public enum RuleBookValidation {
         faults.append("\(name(of: same[0])): is there \(same.count) times")
       }
       for water in same {
-        faults +=
-          (self.faults(in: water) + stretchesFaults(in: water)
-          + rulesFaults(in: water, season: ruleBook.season))
-          .map { "\(name(of: water)): \($0)" }
+        let faultsOfTheWater =
+          self.faults(in: water) + stretchesFaults(in: water)
+          + rulesFaults(in: water, season: ruleBook.season) + ownFaults(in: water, of: ruleBook)
+        faults += faultsOfTheWater.map { "\(name(of: water)): \($0)" }
       }
     }
-    return faults
+    return faults + generalFaults(in: ruleBook)
   }
 
   private static func faults(in water: Water) -> [String] {
@@ -90,15 +90,21 @@ public enum RuleBookValidation {
     guard water.kind.canHaveRules else {
       return ["is a Canal Water, and has its Rules entered"]
     }
-    var faults: [String] = []
-    for (index, rule) in rules.enumerated() {
-      if rule.text.isBlank { faults.append("its Rule \(index + 1) has no text") }
-      for day in rule.periods.flatMap({ [$0.from, $0.to] }) where !day.exists(in: season) {
-        faults.append("its Rule \(index + 1) names \(day), which \(season) does not have")
-      }
-      faults += partFaults(of: rule, in: water).map { "its Rule \(index + 1) names \($0)" }
+    return rules.enumerated().flatMap { index, rule in
+      (faults(in: rule, season: season) + partFaults(of: rule, in: water).map { "names \($0)" })
+        .map { "its Rule \(index + 1) \($0)" }
     }
-    return faults
+  }
+
+  static func faults(in rule: Rule, season: Int) -> [String] {
+    (rule.text.isBlank ? ["has no text"] : [])
+      + faults(in: rule.periods, season: season)
+  }
+
+  /// The days that the year of the Season does not have.
+  static func faults(in periods: [Period], season: Int) -> [String] {
+    periods.flatMap { [$0.from, $0.to] }.filter { !$0.exists(in: season) }
+      .map { "names \($0), which \(season) does not have" }
   }
 
   /// The Stretches and Banks that a Rule names and its Water does not have. A
