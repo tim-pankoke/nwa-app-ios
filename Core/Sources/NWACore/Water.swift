@@ -24,6 +24,13 @@ public struct Water: Decodable, Equatable, Sendable {
   /// What the Water has of its own on some species, in the place of the General
   /// Rules, or none where these hold for each.
   public let fish: FishRules?
+  /// The User's last Check, also one that no longer counts, since the Rules have
+  /// changed.
+  let check: Check?
+  /// The fingerprint of all that a Check covers: the Rules, the Stretches with their
+  /// Banks, the Predator Rules and the fish. It is none where nobody has entered the
+  /// Rules yet.
+  let fingerprint: String?
 
   public init(from decoder: any Decoder) throws {
     let content = try decoder.container(keyedBy: CodingKeys.self)
@@ -38,6 +45,12 @@ public struct Water: Decodable, Equatable, Sendable {
       rules = try content.decodeIfPresent([Rule].self, forKey: .rules)
       predatorRules = try content.decodeIfPresent([Rule].self, forKey: .predatorRules)
       fish = try content.decodeIfPresent(FishRules.self, forKey: .fish)
+      check = try content.decodeIfPresent(Check.self, forKey: .check)
+      fingerprint =
+        rules == nil
+        ? nil
+        : try UnorderedJSON(content, keys: [.stretches, .rules, .predatorRules, .fish])
+          .fingerprint
     } catch {
       // The error alone names a Water by its place in the document.
       throw DecodingError.dataCorrupted(
@@ -46,7 +59,7 @@ public struct Water: Decodable, Equatable, Sendable {
   }
 
   private enum CodingKeys: CodingKey {
-    case number, name, kind, state, place, page, stretches, rules, predatorRules, fish
+    case number, name, kind, state, place, page, stretches, rules, predatorRules, fish, check
   }
 }
 

@@ -26,7 +26,8 @@ struct DayPart {
     self.init(of: day, from: turn, at: place)
   }
 
-  private init(of day: Day, from turn: Turn, at place: Place) {
+  /// The part of the day that begins with the turn.
+  init(of day: Day, from turn: Turn, at place: Place) {
     self.day = day
     self.place = place
     self.turn = turn

@@ -79,7 +79,7 @@ extension Day {
 
 extension Period {
   /// The period, such as "1. Juni bis 30. Juni".
-  fileprivate var text: String { from == to ? from.text : "\(from.text) bis \(to.text)" }
+  var text: String { from == to ? from.text : "\(from.text) bis \(to.text)" }
 
   /// The period as an adverb, such as "vom 1. Juni bis 30. Juni".
   fileprivate var adverb: String { "\(from == to ? "am" : "vom") \(text)" }
@@ -87,7 +87,7 @@ extension Period {
   /// Its end, such as "bis 15. Mai", or "ganzjährig" where it has none.
   var endInWords: String { isTheWholeYear ? Self.allYear : "bis \(to.text)" }
 
-  fileprivate static let allYear = "ganzjährig"
+  static let allYear = "ganzjährig"
 }
 
 extension DayOfYear {
@@ -105,7 +105,7 @@ extension Set<Weekday> {
 
   /// The weekdays from Monday on, such as "samstags und sonntags".
   private var adverb: String {
-    (Weekday.allCases.dropFirst() + [.sunday]).filter(contains).map(\.adverb)
+    Weekday.fromMondayOn.filter(contains).map(\.adverb)
       .formatted(.list(type: .and).locale(.german))
   }
 }

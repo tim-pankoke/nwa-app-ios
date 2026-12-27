@@ -47,8 +47,8 @@ extension WaterSheet.FishList {
 extension WaterSheet.FishTable {
   fileprivate static func closedSeasons(of species: [Species], at moment: ShownMoment) -> Self {
     let day = moment.day.dayOfYear
-    let lines = lines(of: species.filter { $0.keeping == .allowed }) { values in
-      values.closedSeason.flatMap { $0.contains(day) ? $0.endInWords : nil }
+    let lines = lines(of: species) { species in
+      species.closedSeason.flatMap { $0.contains(day) ? $0.endInWords : nil }
     }
     let then = moment.adverb.capitalizedAtItsStart
     return Self(
@@ -63,8 +63,7 @@ extension WaterSheet.FishTable {
   }
 
   fileprivate static func sizes(of species: [Species]) -> Self {
-    let species = species.filter(\.mayBeKept)
-    let windows = species.filter { $0.values.maximumSize != nil }
+    let windows = species.filter(\.hasSizeWindow)
     let withoutSizeAsBait = species.filter(\.hasNoMinimumSizeAsBait)
     var hints: [String] = []
     if !windows.isEmpty {
@@ -85,7 +84,7 @@ extension WaterSheet.FishTable {
   fileprivate static func dailyLimits(of species: [Species]) -> Self {
     Self(
       title: "Höchstens pro Tag",
-      lines: lines(of: species.filter(\.mayBeKept)) { $0.dailyLimit.map(String.init) },
+      lines: lines(of: species) { $0.dailyLimit.map(String.init) },
       hints: [])
   }
 
@@ -102,10 +101,10 @@ extension WaterSheet.FishTable {
 
   /// A line for each of the species of which the table has something to say.
   private static func lines(
-    of species: [Species], saying value: (SpeciesValues) -> String?
+    of species: [Species], saying value: (Species) -> String?
   ) -> [WaterSheet.FishLine] {
     species.compactMap { species in
-      value(species.values).map { WaterSheet.FishLine(species: species.name, value: $0) }
+      value(species).map { WaterSheet.FishLine(species: species.name, value: $0) }
     }
   }
 
@@ -119,14 +118,5 @@ extension [Species] {
   /// Their names, such as "Barsch, Hecht und Zander".
   fileprivate var inWords: String {
     map(\.name).formatted(.list(type: .and).locale(.german))
-  }
-}
-
-extension SpeciesValues {
-  /// Between which sizes one may be kept, such as "45 bis 75 cm", or its minimum
-  /// size alone.
-  fileprivate var sizes: String? {
-    guard let minimumSize else { return nil }
-    return maximumSize.map { "\(minimumSize) bis \($0) cm" } ?? "\(minimumSize) cm"
   }
 }

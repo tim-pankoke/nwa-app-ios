@@ -64,4 +64,5 @@ They run on the session's model. The workflow runs the rest inline: the frontier
 - push to `main`, push a tag, create a release, or approve a PR;
 - merge a PR other than through the merge gate, which merges ticket PRs into `main` only: spec, docs and chore PRs stay with the user;
 - run the app on a device;
+- enter a Check of a Water: only the User's own comparison counts (`docs/setup.md`);
 - put a secret, a signing certificate or personal data anywhere in the repo, issues or PRs: the repo is public.

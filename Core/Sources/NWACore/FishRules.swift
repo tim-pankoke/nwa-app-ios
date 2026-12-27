@@ -74,9 +74,29 @@ extension Species {
   var mayBeKept: Bool {
     keeping == .allowed && !(values.closedSeason?.isTheWholeYear ?? false)
   }
+}
+
+// Those of its values that say something. The sheet of a Water and the sheet for the Check
+// both take them from here, so that the User checks what the app says.
+
+extension Species {
+  /// The part of the year in which it may not be caught.
+  var closedSeason: Period? { keeping == .allowed ? values.closedSeason : nil }
+
+  /// Between which sizes one may be kept, such as "45 bis 75 cm", or its minimum
+  /// size alone.
+  var sizes: String? {
+    guard mayBeKept, let minimumSize = values.minimumSize else { return nil }
+    return values.maximumSize.map { "\(minimumSize) bis \($0) cm" } ?? "\(minimumSize) cm"
+  }
+
+  var hasSizeWindow: Bool { mayBeKept && values.maximumSize != nil }
 
   /// Whether one taken as a bait fish needs no minimum size.
-  var hasNoMinimumSizeAsBait: Bool { values.noMinimumSizeAsBait ?? false }
+  var hasNoMinimumSizeAsBait: Bool { mayBeKept && values.noMinimumSizeAsBait ?? false }
+
+  /// How many of them one member may keep on a day.
+  var dailyLimit: Int? { mayBeKept ? values.dailyLimit : nil }
 }
 
 /// What holds for a species. Each value is there on its own, so that a state or a
