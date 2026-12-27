@@ -84,9 +84,9 @@ public struct Launch: Sendable {
   private struct GivenAnswers: Network {
     let answers: [String: Data]
 
-    func data(from address: URL) async throws -> Data {
+    func content(at address: URL, unlessTagged tag: String?) async throws -> WebContent? {
       guard let answer = answers[address.absoluteString] else { throw NoNetwork.Unreachable() }
-      return answer
+      return WebContent(data: answer, tag: nil)
     }
   }
 #endif
