@@ -44,6 +44,8 @@ check "under what happened to each" \
   "**Changed** - [911 Mühlbach (NDS)] - [The list of the Permit's PDFs] **New** - [903 Beispielhafen] **Missing** - [902 Probeteich] "
 check "and gives the command that renews their fingerprints" \
   has 1 "    make fingerprints PAGES='fliess/911 normen still/902 still/903'"
+check "and says that the next weekly check writes it anew" \
+  has 1 'The next weekly check writes this text anew while the issue is open, so notes belong in the comments.'
 check "the run says which issue it wrote" printed 'opened issue #1'
 
 # The next week, the issue is still open, and the User has triaged it.

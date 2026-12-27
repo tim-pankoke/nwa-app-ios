@@ -41,7 +41,7 @@ Compare the Rules that rest on them with the pages. Then renew the fingerprints 
 
     make fingerprints PAGES='$(cut -f2 "$differences" | LC_ALL=C sort | paste -sd ' ' -)'
 
-The next check writes this text anew while the issue is open, so notes belong in the comments.
+The next weekly check writes this text anew while the issue is open, so notes belong in the comments.
 MARKDOWN
 }
 body=$(compose)
