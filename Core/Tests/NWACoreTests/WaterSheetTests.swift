@@ -78,9 +78,11 @@ struct WaterSheetTests {
 
   // MARK: The Rules
 
+  /// An On-site Rule is not among them, since no date decides whether it holds.
   @Test func itListsTheRulesOfTheYearThoseThatHoldOnTheDayFirst() throws {
     let rules = [
       InventedRuleBook.rule("ban", text: "Im Winter.", periods: [("10-15", "03-15")]),
+      InventedRuleBook.rule("ban", text: "Nach Schild.", onSite: true),
       InventedRuleBook.rule("access", text: "Immer."),
       InventedRuleBook.rule("ban", text: "Mittwochs.", weekdays: ["wednesday"]),
       InventedRuleBook.rule("boats", text: "Im Sommer.", periods: [("06-01", "08-31")]),
@@ -91,8 +93,11 @@ struct WaterSheetTests {
 
     #expect(list.title == "Regeln 2027")
     #expect(list.hint == nil)
-    #expect(list.rules.map(\.text) == ["Immer.", "Im Sommer.", "Im Winter.", "Mittwochs."])
-    #expect(list.rules.map(\.today) == ["Gilt heute", "Gilt heute", nil, nil])
+    #expect(
+      list.rules.map(\.text) == [
+        "Immer.", "Im Sommer.", "Im Winter.", "Nach Schild.", "Mittwochs.",
+      ])
+    #expect(list.rules.map(\.today) == ["Gilt heute", "Gilt heute", nil, nil, nil])
   }
 
   @Test(
@@ -129,10 +134,10 @@ struct WaterSheetTests {
 
     let list = try #require(try sheet(withRules: rules, at: "2027-06-15T12:00:00+02:00").rules)
 
-    #expect(list.rules.map(\.times) == [nil, "1. Juni bis 30. Juni", "Ganzjährig"])
-    #expect(list.rules.map(\.today) == [nil, nil, "Gilt heute"])
+    #expect(list.rules.map(\.times) == ["Ganzjährig", nil, "1. Juni bis 30. Juni"])
+    #expect(list.rules.map(\.today) == ["Gilt heute", nil, nil])
     let signs = "Regel vor Ort: Bitte die Schilder am Gewässer beachten."
-    #expect(list.rules.map(\.signs) == [signs, signs, nil])
+    #expect(list.rules.map(\.signs) == [nil, signs, signs])
   }
 
   @Test func aRuleShowsItsNoteWhereItHasOne() throws {

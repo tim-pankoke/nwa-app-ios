@@ -139,7 +139,7 @@ private struct Finding {
 
   init(of rules: [Rule], on day: Day) {
     self.day = day
-    let holding = rules.filter { !$0.isOnSite && $0.holds(on: day) }
+    let holding = rules.filter { $0.holds(on: day) }
     let bans = holding.filter { $0.kind == .ban }
     let limits = holding.filter { $0.kind == .rodsAndBait && !$0.holdsAllYear }
     (status, self.rules) =

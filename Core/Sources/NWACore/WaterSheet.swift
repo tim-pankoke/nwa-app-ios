@@ -17,7 +17,8 @@ public struct WaterSheet: Equatable, Sendable {
   /// The Water's own Rules through the year.
   public struct RuleList: Equatable, Sendable {
     public let title: String
-    /// Those that hold on the day come first.
+    /// Those that hold on the day come first, then the others, among them every
+    /// On-site Rule, both in the document's order.
     public let rules: [ListedRule]
     /// What the list says where it is empty.
     public let hint: String?
@@ -28,8 +29,7 @@ public struct WaterSheet: Equatable, Sendable {
     public let text: String
     /// When it holds, or nothing where the signs alone say it.
     public let times: String?
-    /// Says that it holds on the day. An On-site Rule never does, since no date
-    /// decides whether it holds.
+    /// Says that it holds on the day.
     public let today: String?
     /// The mark of an On-site Rule, with the request to heed the signs.
     public let signs: String?
@@ -115,7 +115,7 @@ extension WaterSheet.ListedRule {
   fileprivate init(_ rule: Rule, on day: Day) {
     text = rule.text
     times = rule.times ?? (rule.isOnSite ? nil : "Ganzjährig")
-    today = rule.holds(on: day) && !rule.isOnSite ? "Gilt heute" : nil
+    today = rule.holds(on: day) ? "Gilt heute" : nil
     signs = rule.isOnSite ? "Regel vor Ort: Bitte die Schilder am Gewässer beachten." : nil
     note = rule.note
   }

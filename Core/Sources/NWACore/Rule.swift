@@ -45,8 +45,11 @@ public struct Rule: Decodable, Equatable, Sendable {
 }
 
 extension Rule {
+  /// Whether its times say that it holds on the day. An On-site Rule never does,
+  /// since no date decides whether it holds.
   func holds(on day: Day) -> Bool {
-    (periods.isEmpty || periods.contains { $0.contains(day.dayOfYear) })
+    !isOnSite
+      && (periods.isEmpty || periods.contains { $0.contains(day.dayOfYear) })
       && (weekdays.isEmpty || weekdays.contains(day.weekday))
   }
 }
