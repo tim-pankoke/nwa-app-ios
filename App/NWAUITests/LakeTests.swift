@@ -22,6 +22,7 @@ final class LakeTests: XCTestCase {
     XCTAssertTrue(
       app.staticTexts["An den meisten Gewässern gilt bis 10. Mai: \(rule)"].isHittable)
     XCTAssertTrue(pin.isHittable)
+    try app.performAccessibilityAudit(for: .dynamicType)
     screenshot("14-notice-on-lures")
 
     pin.tap()
