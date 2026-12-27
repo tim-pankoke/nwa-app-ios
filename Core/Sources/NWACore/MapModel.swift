@@ -21,7 +21,7 @@ public final class MapModel {
   /// the day.
   public private(set) var notice: Notice?
   /// The day that all of it is for.
-  public private(set) var dayChoice: DayChoice?
+  public private(set) var shownDay: ShownDay?
   /// The sheet of the Water that is open, or none.
   public private(set) var openSheet: WaterSheet?
 
@@ -51,7 +51,7 @@ public final class MapModel {
     let today = Day(of: now)
     // Also once the Picked day has come.
     if pickedDay == today { pickedDay = nil }
-    dayChoice = DayChoice(pickedDay: pickedDay, today: today, in: document)
+    shownDay = ShownDay(pickedDay: pickedDay, today: today, in: document)
     let shown = shownMoment(at: now)
     let ruleBook = document.ruleBook(on: shown.moment)
     pins = ruleBook?.waters(at: shown).map(WaterPin.init) ?? []

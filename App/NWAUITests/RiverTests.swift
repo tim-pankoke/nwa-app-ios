@@ -21,7 +21,7 @@ final class RiverTests: XCTestCase {
     XCTAssertTrue(pin.isHittable)
     screenshot("10-river-on-the-map")
 
-    // The choice of a day opens over the map alone, and later over the sheet.
+    // The calendar to pick a day from opens over the map alone, and later over the sheet.
     app.buttons["Heute"].tap()
     app.buttons["Abbrechen"].tap()
     XCTAssertTrue(app.buttons["Abbrechen"].waitForNonExistence(timeout: 10))
@@ -81,7 +81,7 @@ final class RiverTests: XCTestCase {
     for _ in 0..<4 { calendar.buttons["Nächster Monat"].tap() }
     let day = NSPredicate(format: "label CONTAINS '12. Oktober'")
     calendar.buttons.matching(day).firstMatch.tap()
-    screenshot("19-choice-of-a-day")
+    screenshot("19-day-picker")
     app.buttons["Anzeigen"].tap()
   }
 }

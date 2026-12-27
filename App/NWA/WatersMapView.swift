@@ -9,7 +9,7 @@ struct WatersMapView: View {
   /// The sheet that was open last, which still shows while it closes.
   @State private var lastOpenSheet: WaterSheet?
   @State private var page: WebPage?
-  @State private var isChoosingDay = false
+  @State private var isPickingDay = false
   @Environment(\.scenePhase) private var scenePhase
 
   var body: some View {
@@ -31,11 +31,11 @@ struct WatersMapView: View {
     .mapStyle(.standard(emphasis: .muted, pointsOfInterest: .excludingAll))
     .safeAreaInset(edge: .top) {
       VStack(spacing: 8) {
-        if let choice = model.dayChoice {
-          DayChoiceView(
-            choice: choice, choose: { isChoosingDay = true }, returnToToday: model.returnToToday
+        if let day = model.shownDay {
+          ShownDayView(
+            day: day, pickDay: { isPickingDay = true }, returnToToday: model.returnToToday
           )
-          .dayPicker(isPresented: isChoosingDay(overTheSheet: false), for: model)
+          .dayPicker(isPresented: isPickingDay(overTheSheet: false), for: model)
         }
         if let notice = model.notice {
           MapNoticeView(notice: notice, page: $page)
@@ -54,7 +54,7 @@ struct WatersMapView: View {
     .sheet(isPresented: isOpen) {
       if let sheet = model.openSheet ?? lastOpenSheet {
         WaterSheetView(sheet: sheet)
-          .dayPicker(isPresented: isChoosingDay(overTheSheet: true), for: model)
+          .dayPicker(isPresented: isPickingDay(overTheSheet: true), for: model)
       }
     }
     .onChange(of: model.openSheet) { before, now in lastOpenSheet = now ?? before }
@@ -72,13 +72,13 @@ struct WatersMapView: View {
     }
   }
 
-  /// Whether the choice of a day shows, over the sheet of a Water or over the map
+  /// Whether the User is picking a day, over the sheet of a Water or over the map
   /// alone. While the sheet is open, the map can present nothing else.
-  private func isChoosingDay(overTheSheet: Bool) -> Binding<Bool> {
+  private func isPickingDay(overTheSheet: Bool) -> Binding<Bool> {
     Binding {
-      isChoosingDay && (model.openSheet != nil) == overTheSheet
+      isPickingDay && (model.openSheet != nil) == overTheSheet
     } set: {
-      isChoosingDay = $0
+      isPickingDay = $0
     }
   }
 

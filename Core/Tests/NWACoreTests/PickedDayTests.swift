@@ -8,23 +8,23 @@ struct PickedDayTests {
 
   @Test func theButtonShowsTodayUntilADayIsPicked() throws {
     let map = try map(at: "2027-06-15T23:00:00+02:00")
-    #expect(map.dayChoice?.title == "Heute")
-    #expect(map.dayChoice?.accessibilityLabel == "Heute")
-    #expect(map.dayChoice?.isPickedDay == false)
+    #expect(map.shownDay?.title == "Heute")
+    #expect(map.shownDay?.accessibilityLabel == "Heute")
+    #expect(map.shownDay?.isPickedDay == false)
 
     map.pick(try day("2027-07-03"))
 
-    #expect(map.dayChoice?.title == "Sa., 3. Juli 2027")
-    #expect(map.dayChoice?.accessibilityLabel == "Gewählter Tag: Samstag, 3. Juli 2027")
-    #expect(map.dayChoice?.isPickedDay == true)
+    #expect(map.shownDay?.title == "Sa., 3. Juli 2027")
+    #expect(map.shownDay?.accessibilityLabel == "Gewählter Tag: Samstag, 3. Juli 2027")
+    #expect(map.shownDay?.isPickedDay == true)
   }
 
-  // MARK: The days there are to pick
+  // MARK: The days there are to pick from
 
-  @Test func theChoiceGoesFromTheFirstDayOfTheSeasonsToTheLast() throws {
+  @Test func theDaysToPickFromAreThoseFromTheFirstSeasonToTheLast() throws {
     let map = try map(seasons: [2027, 2028], at: "2027-06-15T12:00:00+02:00")
 
-    let days = try #require(map.dayChoice?.days)
+    let days = try #require(map.shownDay?.days)
     #expect(days.lowerBound == (try Date("2027-01-01T00:00:00+01:00", strategy: .iso8601)))
     #expect(days.upperBound == (try Date("2028-12-31T23:59:59+01:00", strategy: .iso8601)))
   }
@@ -36,14 +36,14 @@ struct PickedDayTests {
     ("2027-06-15", "2027-07-03", "2027-07-03"), ("2026-12-27", "2027-07-03", "2027-07-03"),
     ("2029-01-01", nil, "2028-12-31"),
   ])
-  func theChoiceBeginsWithTheDayOnTheMap(today: String, picked: String?, initial: String) throws {
+  func theCalendarBeginsWithTheDayOnTheMap(today: String, picked: String?, initial: String) throws {
     let map = try map(seasons: [2027, 2028], at: "\(today)T20:30:00Z")
 
     if let picked { map.pick(try day(picked)) }
 
-    let choice = try #require(map.dayChoice)
-    #expect(choice.initialDay == (try day(initial, at: "12:00")))
-    #expect(choice.days.contains(choice.initialDay))
+    let shownDay = try #require(map.shownDay)
+    #expect(shownDay.initialDay == (try day(initial, at: "12:00")))
+    #expect(shownDay.days.contains(shownDay.initialDay))
   }
 
   /// The first and the last day of a Season are days like the others. Where no
@@ -58,7 +58,7 @@ struct PickedDayTests {
 
     map.pick(try day(picked))
 
-    #expect(map.dayChoice?.title == title ?? "Heute")
+    #expect(map.shownDay?.title == title ?? "Heute")
     #expect(map.pins.map(\.look) == [.status(.open)])
     #expect(map.notice == nil)
   }
@@ -114,10 +114,10 @@ struct PickedDayTests {
     for document in documents {
       let now = try day("2027-06-15")
       let map = MapModel(launch: .invented(with: document, now: { now }))
-      #expect(map.dayChoice == nil)
+      #expect(map.shownDay == nil)
 
       map.pick(try day("2027-07-03"))
-      #expect(map.dayChoice == nil)
+      #expect(map.shownDay == nil)
     }
   }
 
@@ -179,12 +179,12 @@ struct PickedDayTests {
     let map = try map(of: [Self.waterClosedInJuly], now: { clock.now })
     map.pick(try day("2027-07-03"))
     map.open(505)
-    let (dayChoice, pins, sheet) = (map.dayChoice, map.pins, map.openSheet)
+    let (shownDay, pins, sheet) = (map.shownDay, map.pins, map.openSheet)
 
     clock.now = try Date("2027-06-16T23:00:00+02:00", strategy: .iso8601)
     map.update()
 
-    #expect(map.dayChoice == dayChoice)
+    #expect(map.shownDay == shownDay)
     #expect(map.pins == pins)
     #expect(map.openSheet == sheet)
   }
@@ -624,12 +624,12 @@ struct PickedDayTests {
 
   @Test func oneTapReturnsToToday() throws {
     let map = try map(at: "2027-06-15T23:00:00+02:00")
-    let today = map.dayChoice
+    let today = map.shownDay
     map.pick(try day("2027-07-03"))
 
     map.returnToToday()
 
-    #expect(map.dayChoice == today)
+    #expect(map.shownDay == today)
   }
 
   /// Also at a time of the day at which its Status is another one than at 12:00.
@@ -637,16 +637,16 @@ struct PickedDayTests {
     let water = InventedRuleBook.water(505, rules: [InventedRuleBook.rule("ban", atNight: true)])
     let map = try map(of: [water], at: "2027-06-15T23:00:00+02:00")
     map.open(505)
-    let (today, sheet) = (map.dayChoice, map.openSheet)
+    let (today, sheet) = (map.shownDay, map.openSheet)
     #expect(sheet?.look == .status(.closed))
 
     map.pick(try day("2027-06-15"))
-    #expect(map.dayChoice == today)
+    #expect(map.shownDay == today)
     #expect(map.openSheet == sheet)
 
     map.pick(try day("2027-07-03"))
     map.pick(try day("2027-06-15"))
-    #expect(map.dayChoice == today)
+    #expect(map.shownDay == today)
     #expect(map.openSheet == sheet)
   }
 
@@ -654,11 +654,11 @@ struct PickedDayTests {
   @Test func todayCanBePickedWhereItsYearHasNoRulesToo() throws {
     let map = try map(seasons: [2027, 2029], at: "2028-06-15T12:00:00+02:00")
     map.pick(try day("2029-07-03"))
-    #expect(map.dayChoice?.isPickedDay == true)
+    #expect(map.shownDay?.isPickedDay == true)
 
     map.pick(try day("2028-06-15"))
 
-    #expect(map.dayChoice?.isPickedDay == false)
+    #expect(map.shownDay?.isPickedDay == false)
     #expect(map.pins.map(\.look) == [.status(.unknown)])
   }
 
@@ -667,15 +667,15 @@ struct PickedDayTests {
     let map = try map(of: [InventedRuleBook.water()], now: { clock.now })
     map.pick(try day("2027-07-03"))
     map.update()
-    #expect(map.dayChoice?.isPickedDay == true)
+    #expect(map.shownDay?.isPickedDay == true)
 
     clock.now = try Date("2027-07-03T00:00:00+02:00", strategy: .iso8601)
     map.update()
-    #expect(map.dayChoice?.title == "Heute")
+    #expect(map.shownDay?.title == "Heute")
 
     clock.now = try Date("2027-07-04T00:00:00+02:00", strategy: .iso8601)
     map.update()
-    #expect(map.dayChoice?.title == "Heute")
+    #expect(map.shownDay?.title == "Heute")
   }
 
   @Test func theAppOpensOnTodayAgain() throws {
@@ -688,7 +688,7 @@ struct PickedDayTests {
 
     let after = MapModel(launch: launch)
 
-    #expect(after.dayChoice?.title == "Heute")
+    #expect(after.shownDay?.title == "Heute")
     #expect(after.pins.map(\.look) == [.status(.open)])
   }
 
@@ -746,7 +746,7 @@ struct PickedDayTests {
     return try #require(map.openSheet).answer
   }
 
-  /// A moment of the day such as "2027-07-03" in Berlin, as the choice hands it over.
+  /// A moment of the day such as "2027-07-03" in Berlin, as the calendar hands it over.
   private func day(_ day: String, at time: String = "09:30") throws -> Date {
     var style = Date.ISO8601FormatStyle(
       timeZone: try #require(TimeZone(identifier: "Europe/Berlin")))
