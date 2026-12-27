@@ -41,10 +41,7 @@ public final class MapModel {
   private func update(at moment: Date) {
     guard let document else { return }
     let ruleBook = document.ruleBook(on: moment)
-    pins =
-      ruleBook.map { ruleBook in
-        ruleBook.waters.map { WaterPin($0, in: ruleBook, at: moment) }
-      } ?? []
+    pins = ruleBook?.waters(at: moment).map(WaterPin.init) ?? []
     let year = Day(of: moment).year
     notice = ruleBook?.season == year ? nil : Notice(noRulesFor: year)
     if let openSheet { open(openSheet.number, at: moment) }
@@ -67,13 +64,7 @@ public final class MapModel {
   public func open(_ number: Int) { open(number, at: now()) }
 
   private func open(_ number: Int, at moment: Date) {
-    guard let ruleBook = document?.ruleBook(on: moment),
-      let water = ruleBook.waters.first(where: { $0.number == number })
-    else {
-      openSheet = nil
-      return
-    }
-    openSheet = WaterSheet(water, in: ruleBook, at: moment)
+    openSheet = document?.ruleBook(on: moment)?.water(number, at: moment).map(WaterSheet.init)
   }
 
   /// Closes the Water that is open.

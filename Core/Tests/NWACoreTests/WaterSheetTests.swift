@@ -76,6 +76,15 @@ struct WaterSheetTests {
     #expect(sheet.rules == nil)
   }
 
+  /// The validation refuses a document that has some.
+  @Test func atACanalWaterItShowsNoRulesAlsoWhereSomeAreEntered() throws {
+    let sheet = try sheet(
+      of: InventedRuleBook.water(kind: "canal", rules: [InventedRuleBook.rule()]))
+
+    #expect(sheet.look == .canal)
+    #expect(sheet.rules == nil)
+  }
+
   // MARK: The Rules
 
   /// An On-site Rule is not among them, since no date decides whether it holds.
@@ -187,7 +196,7 @@ struct WaterSheetTests {
     of water: [String: Any], at moment: String = "2027-06-15T12:00:00+02:00"
   ) throws -> WaterSheet {
     let ruleBook = try InventedRuleBook.ruleBook(of: [water])
-    return WaterSheet(
-      ruleBook.waters[0], in: ruleBook, at: try Date(moment, strategy: .iso8601))
+    let now = try Date(moment, strategy: .iso8601)
+    return WaterSheet(try #require(ruleBook.water(ruleBook.waters[0].number, at: now)))
   }
 }

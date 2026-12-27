@@ -53,40 +53,64 @@ public struct NextChange: Equatable, Sendable {
   public let text: String
 }
 
-extension RuleBook {
-  /// The Status of one of its Waters at the moment, or none for a Canal Water.
-  /// It looks at no other day, unlike the report.
-  func status(of water: Water, at moment: Date) -> Status? {
-    guard water.kind.canHaveRules else { return nil }
-    guard let rules = rules(of: water, at: moment) else { return .unknown }
-    return Finding(of: rules, on: Day(of: moment)).status
+/// One of a Rule book's Waters at a moment, with what its Rules make of the day.
+/// Its pin and its sheet are made of it alone, so that both say the same.
+public struct WaterAtMoment: Sendable {
+  let water: Water
+  /// The Season of the Rule book.
+  let season: Int
+  let day: Day
+  /// None where the app has no Rules for the Water at the moment: nobody has
+  /// entered them, the day is outside the Season, or it is a Canal Water.
+  private let finding: Finding?
+
+  fileprivate init(_ water: Water, season: Int, on day: Day) {
+    self.water = water
+    self.season = season
+    self.day = day
+    let rules = water.kind.canHaveRules && day.year == season ? water.rules : nil
+    finding = rules.map { Finding(of: $0, on: day) }
   }
 
-  /// The Status of one of its Waters at the moment, with its reason and its next
-  /// change, or none for a Canal Water.
-  public func statusReport(of water: Water, at moment: Date) -> StatusReport? {
-    guard let status = status(of: water, at: moment) else { return nil }
-    let day = Day(of: moment)
-    guard let rules = rules(of: water, at: moment) else {
+  /// The Water's own Rules that count at the moment, or none where the app has
+  /// none.
+  var rules: [Rule]? { finding?.rules }
+
+  var hasOnSiteRule: Bool { finding?.hasOnSiteRule ?? false }
+
+  /// The Status, or none for a Canal Water. It looks at no other day, unlike the
+  /// report.
+  var status: Status? { water.kind.canHaveRules ? finding?.status ?? .unknown : nil }
+
+  /// The Status with its reason and its next change, or none for a Canal Water.
+  public var statusReport: StatusReport? {
+    guard let status else { return nil }
+    guard let finding else {
       let reason =
         day.year == season
         ? """
         Die Regeln dieses Gewässers sind in der App noch nicht eingetragen, \
         es gilt der Erlaubnisschein.
-        """ : Self.noRules(for: day.year)
+        """ : RuleBook.noRules(for: day.year)
       return StatusReport(status: status, reason: reason, nextChange: nil)
     }
-    let finding = Finding(of: rules, on: day)
     return StatusReport(
-      status: status,
-      reason: finding.reason(signsDecideToo: rules.contains { $0.isOnSite }),
-      nextChange: NextChange(after: finding, of: rules))
+      status: status, reason: finding.reason, nextChange: NextChange(after: finding))
+  }
+}
+
+extension RuleBook {
+  /// Its Water with that number at the moment, or none where it has no such
+  /// Water.
+  public func water(_ number: Int, at moment: Date) -> WaterAtMoment? {
+    waters.first { $0.number == number }
+      .map { WaterAtMoment($0, season: season, on: Day(of: moment)) }
   }
 
-  /// The Water's own Rules that count at the moment, or none where nobody has
-  /// entered them, and outside the Season.
-  func rules(of water: Water, at moment: Date) -> [Rule]? {
-    Day(of: moment).year == season ? water.rules : nil
+  /// All its Waters at the moment, in the document's order.
+  func waters(at moment: Date) -> [WaterAtMoment] {
+    let day = Day(of: moment)
+    return waters.map { WaterAtMoment($0, season: season, on: day) }
   }
 
   /// What the app says on a day of a year without a Rule book.
@@ -98,23 +122,23 @@ extension RuleBook {
 extension NextChange {
   /// Looks through the days of the Season after the one of the finding, or is
   /// none where the Status stays the same on all of them.
-  fileprivate init?(after finding: Finding, of rules: [Rule]) {
+  fileprivate init?(after finding: Finding) {
     var (before, after) = (finding, finding)
     repeat {
       before = after
-      after = Finding(of: rules, on: before.day.next)
+      after = Finding(of: finding.rules, on: before.day.next)
       guard after.day.year == finding.day.year else { return nil }
     } while after.status == before.status
 
     // The Rules of the stricter Status make the change: they begin or end.
     let begins = after.status == .closed || before.status == .open
     let stricter = begins ? after : before
-    let isByWeekday = stricter.rules.allSatisfy { rule in
+    let isByWeekday = stricter.deciding.allSatisfy { rule in
       rule.weekdays.contains(before.day.weekday) != rule.weekdays.contains(after.day.weekday)
     }
     var day = after.day.dayOfYear.text
     if isByWeekday {
-      let weekdays = Set(stricter.rules.flatMap(\.weekdays)).adverb
+      let weekdays = Set(stricter.deciding.flatMap(\.weekdays)).adverb
       let because =
         switch (begins, stricter.status) {
         case (true, .closed): "\(weekdays) gilt ein Verbot"
@@ -132,28 +156,33 @@ extension NextChange {
 
 /// What the Rules of a Water make of a day.
 private struct Finding {
+  /// All of the Water's own Rules.
+  let rules: [Rule]
   let day: Day
   let status: Status
   /// The Rules that decide the Status: none where it is open.
-  let rules: [Rule]
+  let deciding: [Rule]
 
   init(of rules: [Rule], on day: Day) {
+    self.rules = rules
     self.day = day
     let holding = rules.filter { $0.holds(on: day) }
     let bans = holding.filter { $0.kind == .ban }
     let limits = holding.filter { $0.kind == .rodsAndBait && !$0.holdsAllYear }
-    (status, self.rules) =
+    (status, deciding) =
       if !bans.isEmpty { (.closed, bans) } else { (limits.isEmpty ? .open : .limited, limits) }
   }
 
+  var hasOnSiteRule: Bool { rules.contains { $0.isOnSite } }
+
   /// Why the Status is what it is. Of several Rules it names the one that holds
   /// the longest from the day on.
-  func reason(signsDecideToo: Bool) -> String {
-    let longest = rules.max { $0.lastDay(from: day).start < $1.lastDay(from: day).start }
+  var reason: String {
+    let longest = deciding.max { $0.lastDay(from: day).start < $1.lastDay(from: day).start }
     guard let times = longest?.times(on: day) else {
       let open = "Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt"
       return open
-        + (signsDecideToo ? ", es sei denn, ein Schild am Gewässer sagt etwas anderes." : ".")
+        + (hasOnSiteRule ? ", es sei denn, ein Schild am Gewässer sagt etwas anderes." : ".")
     }
     return status == .closed
       ? "Angeln ist \(times) verboten." : "Ruten und Köder sind \(times) eingeschränkt."

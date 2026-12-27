@@ -130,7 +130,7 @@ struct ShippedRuleBookTests {
 
   private func report(on number: Int, at moment: String) throws -> StatusReport {
     try #require(
-      try ruleBook().statusReport(of: water(number), at: Date(moment, strategy: .iso8601)))
+      try ruleBook().water(number, at: Date(moment, strategy: .iso8601))?.statusReport)
   }
 
   private func water(_ number: Int) throws -> Water {

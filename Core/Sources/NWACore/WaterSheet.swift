@@ -50,16 +50,14 @@ public struct WaterSheet: Equatable, Sendable {
   /// The club's own page of the Water.
   public let clubsPage: URL
 
-  /// The sheet of one of the Rule book's Waters.
-  public init(_ water: Water, in ruleBook: RuleBook, at moment: Date) {
-    let report = ruleBook.statusReport(of: water, at: moment)
+  public init(_ now: WaterAtMoment) {
+    let (water, report) = (now.water, now.statusReport)
     number = water.number
     name = water.name
     numberAndKind = "Nr. \(water.number) · \(water.kind.name)"
     look = WaterPin.Look(report?.status)
-    answer = report.map { Answer($0, season: ruleBook.season) } ?? .avn
-    rules = ruleBook.rules(of: water, at: moment)
-      .map { RuleList($0, season: ruleBook.season, on: Day(of: moment)) }
+    answer = report.map { Answer($0, season: now.season) } ?? .avn
+    rules = now.rules.map { RuleList($0, season: now.season, on: now.day) }
     directions = Self.directions(to: water.place)
     clubsPage = water.page
   }

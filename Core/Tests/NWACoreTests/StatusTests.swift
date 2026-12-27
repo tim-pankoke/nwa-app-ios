@@ -113,7 +113,7 @@ struct StatusTests {
     let ruleBook = try InventedRuleBook.ruleBook(of: [water])
     let noon = try Date("2027-06-15T12:00:00+02:00", strategy: .iso8601)
 
-    #expect(ruleBook.statusReport(of: ruleBook.waters[0], at: noon) == nil)
+    #expect(try #require(ruleBook.water(300, at: noon)).statusReport == nil)
   }
 
   // MARK: Dates
@@ -407,6 +407,6 @@ struct StatusTests {
   private func report(for rules: [[String: Any]]?, at moment: String) throws -> StatusReport {
     let ruleBook = try InventedRuleBook.ruleBook(of: [InventedRuleBook.water(rules: rules)])
     let moment = try Date(moment, strategy: .iso8601)
-    return try #require(ruleBook.statusReport(of: ruleBook.waters[0], at: moment))
+    return try #require(ruleBook.water(505, at: moment)?.statusReport)
   }
 }
