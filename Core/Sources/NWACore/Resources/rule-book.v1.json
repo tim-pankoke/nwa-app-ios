@@ -388,7 +388,7 @@
             },
             {
               "name": "Am Reiterhof in Holzhausen",
-              "description": "Etwa 360 m am Reiterhof in Holzhausen, unterhalb der Von-Galen-Straße.",
+              "description": "Von etwa 260 m bis etwa 620 m unterhalb der Von-Galen-Straße, am Reiterhof in Holzhausen.",
               "banks": [
                 "left",
                 "right"
@@ -405,7 +405,7 @@
             },
             {
               "name": "Reiterhof in Holzhausen bis Im Dütetal",
-              "description": "Vom Reiterhof in Holzhausen bis zur Brücke der Straße Im Dütetal.",
+              "description": "Vom Reiterhof in Holzhausen, 620 m unterhalb der Von-Galen-Straße, bis zur Brücke der Straße Im Dütetal.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.22445,
@@ -548,7 +548,7 @@
             },
             {
               "name": "Vor dem Tecklenburger Fußweg",
-              "description": "Etwa 200 m vor dem Tecklenburger Fußweg.",
+              "description": "Die letzten etwa 200 m vor dem Tecklenburger Fußweg.",
               "banks": [
                 "left",
                 "right"
@@ -655,7 +655,7 @@
             },
             {
               "name": "Sohlgleite in Atter",
-              "description": "Die Sohlgleite, eine flache Rampe im Fluss, unter der Brücke eines Feldwegs in Atter, 250 m vor der Birkenallee, mit 50 m davor und dahinter.",
+              "description": "Von 50 m oberhalb bis 50 m unterhalb der Sohlgleite, einer flachen Rampe im Fluss unter der Brücke eines Feldwegs in Atter, 250 m vor der Birkenallee.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.28948,
@@ -1146,7 +1146,7 @@
             },
             {
               "name": "Schellenbergbrücke bis Wehr am Ringlokschuppen",
-              "description": "Entlang der Bahngleise von der Schellenbergbrücke bis zum Wehr am Ringlokschuppen (Hamburger Straße).",
+              "description": "Entlang der Bahngleise von der Schellenbergbrücke bis etwa 100 m unterhalb des Wehrs am Ringlokschuppen (Hamburger Straße).",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.26877,
@@ -1159,7 +1159,7 @@
             },
             {
               "name": "Wehr am Ringlokschuppen bis Brücke Halen/Hollage",
-              "description": "Vom Wehr am Ringlokschuppen (Hamburger Straße) durch Osnabrück bis zur Brücke zwischen Halen und Hollage.",
+              "description": "Von etwa 100 m unterhalb des Wehrs am Ringlokschuppen (Hamburger Straße) durch Osnabrück bis zur Brücke zwischen Halen und Hollage.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.27143,
@@ -1260,7 +1260,7 @@
             },
             {
               "name": "Oberer Seitenarm unterhalb der K 138",
-              "description": "Der Seitenarm am westlichen Ufer, der etwa 400 m hinter der Brücke der K 138 in die Hase mündet.",
+              "description": "Der ganze Seitenarm am westlichen Ufer, der etwa 400 m hinter der Brücke der K 138 in die Hase mündet.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.61012,
@@ -1273,7 +1273,7 @@
             },
             {
               "name": "Unterer Seitenarm unterhalb der K 138",
-              "description": "Der Seitenarm am westlichen Ufer mit seinen Teichen, der etwa 1,2 km hinter der Brücke der K 138 in die Hase mündet.",
+              "description": "Der ganze Seitenarm am westlichen Ufer mit seinen Teichen, der etwa 1,2 km hinter der Brücke der K 138 in die Hase mündet.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.61394,
@@ -1708,7 +1708,7 @@
             },
             {
               "name": "Hinter dem Gasthaus Zum alten Kloster",
-              "description": "Etwa 44 m hinter dem Gasthaus. Das linke Ufer gehört hier nicht zum Erlaubnisschein.",
+              "description": "Etwa 44 m auf der Rückseite des Gasthauses, die etwa 350 m unterhalb der Brücke der Klosterstraße anfangen. Das linke Ufer gehört hier nicht zum Erlaubnisschein.",
               "banks": [
                 "right"
               ],
@@ -1782,7 +1782,7 @@
             },
             {
               "name": "Am Haupthügel",
-              "description": "Etwa 25 m an der Straße Am Haupthügel, 240 m vor dem Haster Berg. Das linke Ufer gehört hier nicht zum Erlaubnisschein.",
+              "description": "Etwa 25 m an der Straße Am Haupthügel, die etwa 240 m vor dem Haster Berg enden. Das linke Ufer gehört hier nicht zum Erlaubnisschein.",
               "banks": [
                 "right"
               ],
@@ -1798,7 +1798,7 @@
             },
             {
               "name": "Am Haupthügel bis Niederrielager Bach",
-              "description": "Von der Straße Am Haupthügel bis zur Mündung des Niederrielager Bachs.",
+              "description": "Von etwa 240 m vor dem Haster Berg, an der Straße Am Haupthügel, bis zur Mündung des Niederrielager Bachs.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.3265,
@@ -1856,7 +1856,7 @@
             },
             {
               "name": "Östringer Esch, oberer Teil",
-              "description": "Etwa 120 m unterhalb der Forellenteiche. Nur das linke Ufer.",
+              "description": "Von etwa 650 m bis etwa 520 m vor der ersten Brücke am Kloster Nette, unterhalb der Forellenteiche. Nur das linke Ufer.",
               "banks": [
                 "left"
               ],
@@ -1872,7 +1872,7 @@
             },
             {
               "name": "Östringer Esch, mittlerer Teil",
-              "description": "Etwa 75 m, an denen beide Ufer zum Erlaubnisschein gehören.",
+              "description": "Von etwa 520 m bis etwa 450 m vor der ersten Brücke am Kloster Nette. Beide Ufer gehören hier zum Erlaubnisschein.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.31517,
@@ -1885,7 +1885,7 @@
             },
             {
               "name": "Östringer Esch, unterer Teil",
-              "description": "Etwa 200 m, die 250 m vor der ersten Brücke am Kloster Nette enden. Nur das rechte Ufer.",
+              "description": "Von etwa 450 m bis etwa 250 m vor der ersten Brücke am Kloster Nette. Nur das rechte Ufer.",
               "banks": [
                 "right"
               ],
@@ -1901,7 +1901,7 @@
             },
             {
               "name": "Vor dem Kloster Nette",
-              "description": "Die letzten etwa 25 m vor der ersten Brücke des Östringer Wegs. Nur das linke Ufer.",
+              "description": "Die letzten etwa 25 m vor der ersten Brücke am Kloster Nette, der des Östringer Wegs. Nur das linke Ufer.",
               "banks": [
                 "left"
               ],
@@ -1962,7 +1962,7 @@
             },
             {
               "name": "Umgehungsgerinne an der Nackten Mühle",
-              "description": "Die Kleine Nette, die südlich um Böhnes Mühlenteich und die Nackte Mühle herumführt.",
+              "description": "Die Kleine Nette, vom Abzweig an Böhnes Mühlenteich südlich um die Nackte Mühle herum bis zur Mündung unterhalb der Mühle.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.30849,
@@ -2071,7 +2071,7 @@
             },
             {
               "name": "Kloster St. Angela",
-              "description": "Etwa 210 m innerhalb des umfriedeten Geländes des Klosters.",
+              "description": "Etwa 210 m innerhalb der Umfriedung des Klosters, vom Anfang bis zum Ende seines Geländes.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.30078,

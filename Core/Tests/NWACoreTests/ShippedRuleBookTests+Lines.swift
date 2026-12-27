@@ -108,6 +108,59 @@ extension ShippedRuleBookTests {
     #expect(stretches.filter { !$0.hasApproximateEnd }.map(\.name) == exact)
   }
 
+  /// A length alone, such as "about 120 m below the ponds", reads as a distance and
+  /// names no end.
+  @Test func aDescriptionSaysWhereItsStretchBeginsAndEnds() throws {
+    let words = [" bis ", "Die letzten", "enden", "anfangen", "zwischen", "Zwischen", "Der ganze"]
+
+    for water in try waters() {
+      for stretch in water.stretches {
+        #expect(
+          words.contains { stretch.description.contains($0) },
+          "\(water.number), \(stretch.name): \(stretch.description)")
+      }
+    }
+  }
+
+  /// Where the description gives an end by its distance from a bridge or a weir, whose
+  /// place is OpenStreetMap's: how many metres below it the Stretch begins and ends,
+  /// and above it where negative. In their order the Von-Galen-Straße, the Tecklenburger
+  /// Fußweg, the weir at the Ringlokschuppen, the Klosterstraße, the Haster Berg, Am
+  /// Forellenteich and the two bridges of the Östringer Weg.
+  @Test(
+    arguments: [
+      (115, "Am Reiterhof in Holzhausen", [52.22065, 8.02549], [260, 620]),
+      (115, "Reiterhof in Holzhausen bis Im Dütetal", [52.22065, 8.02549], [620, nil]),
+      (115, "Vor dem Tecklenburger Fußweg", [52.25872, 7.97607], [-200, nil]),
+      (143, "Schellenbergbrücke bis Wehr am Ringlokschuppen", [52.27186, 8.06282], [nil, 100]),
+      (143, "Wehr am Ringlokschuppen bis Brücke Halen/Hollage", [52.27186, 8.06282], [100, nil]),
+      (171, "Hinter dem Gasthaus Zum alten Kloster", [52.33990, 8.05254], [350, nil]),
+      (171, "Erlengrund bis Am Haupthügel", [52.32541, 8.06578], [nil, -270]),
+      (171, "Am Haupthügel", [52.32541, 8.06578], [nil, -240]),
+      (171, "Am Haupthügel bis Niederrielager Bach", [52.32541, 8.06578], [-240, nil]),
+      (171, "Knollmeyers Mühle bis Stadtgrenze Osnabrück", [52.31592, 8.07981], [nil, -570]),
+      (171, "Stadtgrenze Osnabrück bis Forellenteiche", [52.31592, 8.07981], [nil, 230]),
+      (171, "Östringer Esch, oberer Teil", [52.31176, 8.06807], [-650, -520]),
+      (171, "Östringer Esch, mittlerer Teil", [52.31176, 8.06807], [-520, -450]),
+      (171, "Östringer Esch, unterer Teil", [52.31176, 8.06807], [-450, -250]),
+      (171, "Unterhalb des Klosters Nette", [52.31174, 8.06613], [60, 200]),
+    ] as [(Int, String, [Double], [Int?])])
+  func theDistancesInADescriptionAreThoseOnTheLine(
+    number: Int, name: String, landmark: [Double], metres: [Int?]
+  ) throws {
+    let stretch = try #require(try water(number).stretches.first { $0.name == name })
+    let ends = try #require(stretch.ends)
+    let river = FlatLine(try #require(try lines(of: number).first).points)
+    let there = river.position(of: FlatLine.point(landmark))
+
+    for (end, metres) in zip([ends.from, ends.to], metres) {
+      guard let metres else { continue }
+      let measured = river.position(of: FlatLine.point(end)) - there
+      #expect(abs(measured - Double(metres)) < 15, "\(measured) m")
+      #expect(stretch.description.contains("\(abs(metres)) m"), "\(stretch.description)")
+    }
+  }
+
   /// Downstream is north there, to the Dümmer, the Hase and the North Sea.
   @Test(arguments: [151, 152, 115, 118, 142, 143, 144, 145, 148, 504])
   func aLineRunsDownstream(number: Int) throws {
