@@ -27,24 +27,27 @@ import html
 import re
 import sys
 
+# The kinds of Waters, each with the name of its list.
+KINDS = {
+    "still": "The list of lakes and ponds",
+    "fliess": "The list of rivers and streams",
+    "kanal": "The list of Canal Waters",
+}
 # Each list: how the heading of its page starts, and the list's name. A Water's
 # page names itself in its heading, such as "[ GEWÄSSER / Stillgewässer / 505 Alfsee ]".
 LISTS = {
-    "still": (r"\[ ?GEWÄSSER ?/", "The list of lakes and ponds"),
-    "fliess": (r"\[ ?GEWÄSSER ?/", "The list of rivers and streams"),
-    "kanal": (r"\[ ?GEWÄSSER ?/", "The list of Canal Waters"),
+    **{kind: (r"\[ ?GEWÄSSER ?/", name) for kind, name in KINDS.items()},
     "normen": (r"\[ ?NORMEN ?/", "The list of the Permit's PDFs"),
     "weisu": (r"\[ ?HOME ?/ ?Weisungen ?/", "The list of the Board orders"),
 }
 WATER = r"\[ ?GEWÄSSER ?/[^]/]*/ ?([0-9]+) ([^]]*)\]"
-KINDS = ("still", "fliess", "kanal")
 
 
-def column(source, name):
+def column(source, side):
     """The part of the page between the marks of one of its two columns."""
-    found = re.search(f"<!--Anfang {name}Spalte-->(.*?)<!--Ende {name}Spalte-->", source, re.S)
+    found = re.search(f"<!--Anfang {side}Spalte-->(.*?)<!--Ende {side}Spalte-->", source, re.S)
     if not found:
-        sys.exit(f"the mark <!--Anfang {name}Spalte--> or <!--Ende {name}Spalte--> is not there")
+        sys.exit(f"the mark <!--Anfang {side}Spalte--> or <!--Ende {side}Spalte--> is not there")
     return found.group(1)
 
 
@@ -61,11 +64,11 @@ def text(source):
     return " ".join(html.unescape(source).split())
 
 
-def name(page, own):
-    """The page's name, or None where the own text is that of another page."""
+def find_name(page, own):
+    """The page's name, or None where the own text is not that of this page."""
     if page in LISTS:
-        heading, title = LISTS[page]
-        return title if re.search(heading, own) else None
+        heading, name = LISTS[page]
+        return name if re.search(heading, own) else None
     heading = re.search(WATER, own)
     if not heading or heading.group(1) != page.split("/")[1]:
         return None
@@ -94,9 +97,9 @@ own = text(column(source, "Linke"))
 if page == "weisu":
     # The list of the orders stands beside the newest order.
     own += text(column(source, "Rechte"))
-title = name(page, own)
-if title is None:
+name = find_name(page, own)
+if name is None:
     print("missing", "", sep="\t")
 else:
-    print(hashlib.sha256("".join(own.split()).encode()).hexdigest(), title, sep="\t")
+    print(hashlib.sha256("".join(own.split()).encode()).hexdigest(), name, sep="\t")
 print(*linked_waters(source), sep="\n")

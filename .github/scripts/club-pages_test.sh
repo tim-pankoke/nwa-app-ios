@@ -96,22 +96,22 @@ permit() { framed "<i>[ NORMEN / Musterverein / Index ]</i><table><tr><td><a hre
 orders() { framed "<i>[ HOME / Weisungen / ... ]</i><div>$1</div>" "$2" >"$SITE/weisu.html"; }
 
 # invented_site writes the whole site anew: five Waters, of which 903 is only
-# in the menu beside the other lakes, and on no list.
+# in the menu beside the other still Waters, and on no list.
 invented_site() {
   rm -rf "$SITE"
   mkdir -p "$SITE"
   ticker='Der Steg ist gesperrt'
   framed '<div>Weisungen</div><div>Neues vom Musterverein</div>' '<div>Termine</div>' >"$SITE/home.html"
   framed '<i>[ GEW&Auml;SSER /  Kind /  ]</i><b>Lage:</b><u>Beschr&auml;nkungen:</u>' '' >"$SITE/unknown-water.html"
-  lakes="$(link still 901 Mustersee)$(link still 902 Probeteich)$(link still 903 Beispielhafen)"
+  still_waters="$(link still 901 Mustersee)$(link still 902 Probeteich)$(link still 903 Beispielhafen)"
   list still "$(spot still 901 Mustersee)$(spot still 902 Probeteich)"
   list fliess "$(spot fliess 911 'M&uuml;hlbach (NDS)')"
   list kanal "$(spot kanal 921 Musterkanal)"
   permit 01.02.2025
   orders 'Am Mustersee sind Boote verboten.' '<div>[ 03.04.2025 ] <b>Boote</b></div>'
-  water still 901 Mustersee 'Kein Zelt.<br />Vom 01.05. bis 31.05. gesperrt.' "$lakes"
-  water still 902 Probeteich '' "$lakes"
-  water still 903 Beispielhafen 'Nur am Kai.' "$lakes"
+  water still 901 Mustersee 'Kein Zelt.<br />Vom 01.05. bis 31.05. gesperrt.' "$still_waters"
+  water still 902 Probeteich '' "$still_waters"
+  water still 903 Beispielhafen 'Nur am Kai.' "$still_waters"
   water fliess 911 'M&uuml;hlbach (NDS)' 'Nachts gesperrt.' "$(link fliess 911 'M&uuml;hlbach (NDS)')"
   water kanal 921 Musterkanal '' "$(link kanal 921 Musterkanal)"
 }
@@ -157,18 +157,18 @@ check "nor does another name in the menu beside a Water" unchanged
 # The same text in other markup, with other spaces.
 invented_site
 water still 901 Mustersee '  <p class="neu">Kein <em>Zelt</em>.</p><!-- neu -->
-  <style>p { color: red }</style>Vom&nbsp;01. 05. bis 31.05.  gesperrt.' "$lakes"
+  <style>p { color: red }</style>Vom&nbsp;01. 05. bis 31.05.  gesperrt.' "$still_waters"
 water fliess 911 'Mühlbach (NDS)' 'Nachts gesperrt.'
 check "other tags, comments, spaces and entities differ in nothing" unchanged
 
 # Each page's own part.
 invented_site
-water still 901 Mustersee 'Kein Zelt.<br />Vom 01.05. bis 30.06. gesperrt.' "$lakes"
+water still 901 Mustersee 'Kein Zelt.<br />Vom 01.05. bis 30.06. gesperrt.' "$still_waters"
 check "a changed text of a Water is a changed page" differs 'changed still/901 901 Mustersee'
 check "with the Water's address" \
   test "$(cut -f4 "$tmp/stdout")" = 'https://www.nwaev.de/index.php?section=gew_einz&nr=901&gewaess=still'
 invented_site
-water still 901 Mustersee 'Tiefe &lt; 3 m.<br />Kein Zelt.<br />Vom 01.05. bis 31.05. gesperrt.' "$lakes"
+water still 901 Mustersee 'Tiefe &lt; 3 m.<br />Kein Zelt.<br />Vom 01.05. bis 31.05. gesperrt.' "$still_waters"
 check "so is an added sentence with a character that also starts a tag" differs 'changed still/901 901 Mustersee'
 invented_site
 sed -i.bak 's/ title=" Skizze anzeigen"//' "$SITE/still/901.html"
@@ -268,8 +268,8 @@ check "but one Water that is left shows that the others are gone" \
 
 # Renewing some pages, as in a PR that updates the Rules of some Waters.
 invented_site
-water still 901 Mustersee 'Kein Zelt.' "$lakes"
-water still 902 Probeteich 'Nur mit einer Rute.' "$lakes"
+water still 901 Mustersee 'Kein Zelt.' "$still_waters"
+water still 902 Probeteich 'Nur mit einer Rute.' "$still_waters"
 permit 01.02.2026
 line() { grep "^$1$(printf '\t')" "$FINGERPRINTS"; }
 before=$(line still/902)
@@ -294,7 +294,8 @@ rm "$SITE/log"
 for page in 901 still/ still/90x normen/1 nachr 'still/901&section=log'; do
   check "$page names no page" refused renew normen "$page"
 done
-check "and says which pages there are" said 'usage: club-pages.sh'
+check "and says which pages there are" \
+  said 'usage: club-pages.sh compare | renew [still | fliess | kanal | normen | weisu | still/505 ...]'
 check "before it loads any" test ! -e "$SITE/log"
 check "an unknown command is refused" refused tidy
 check "and so is none" refused

@@ -25,6 +25,11 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 fingerprints=${FINGERPRINTS:-$here/../club-pages.tsv}
 site=https://www.nwaev.de/index.php
+# The kinds of Waters, each of which has a list, and all the lists, as
+# alternatives in a regular expression. lib/read-club-page.py knows how the
+# page of each reads, so a new one goes there too.
+kinds='still|fliess|kanal'
+lists="$kinds|normen|weisu"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -34,11 +39,13 @@ trap 'rm -rf "$work"' EXIT
 
 # address <page> prints where the page is.
 address() {
-  case $1 in
-    */*) echo "$site?section=gew_einz&nr=${1#*/}&gewaess=${1%/*}" ;;
-    normen | weisu) echo "$site?section=$1" ;;
-    *) echo "$site?section=gew&gewaess=$1" ;;
-  esac
+  if [[ $1 == */* ]]; then
+    echo "$site?section=gew_einz&nr=${1#*/}&gewaess=${1%/*}"
+  elif [[ $1 =~ ^($kinds)$ ]]; then
+    echo "$site?section=gew&gewaess=$1"
+  else
+    echo "$site?section=$1"
+  fi
 }
 
 fail() {
@@ -74,7 +81,7 @@ load() {
 # that has none of them is in trouble, and ends the run too.
 load_all() {
   local next=1 page
-  { printf '%s\n' still fliess kanal normen weisu; cut -f1 "$work/recorded"; } | awk '!seen[$0]++' >"$work/queue"
+  { tr '|' '\n' <<<"$lists"; cut -f1 "$work/recorded"; } | awk '!seen[$0]++' >"$work/queue"
   while page=$(sed -n "${next}p" "$work/queue") && [ -n "$page" ]; do
     load "$page"
     awk 'NR == FNR { queued[$0]; next } $0 != "" && !($0 in queued)' "$work/queue" "$work/links" >"$work/more"
@@ -86,14 +93,14 @@ load_all() {
 }
 
 usage() {
-  echo "usage: club-pages.sh compare | renew [still | fliess | kanal | normen | weisu | still/505 ...]" >&2
+  echo "usage: club-pages.sh compare | renew [${lists//|/ | } | still/505 ...]" >&2
   exit 2
 }
 
 command=${1:-}
 [ $# -eq 0 ] || shift
 for page; do
-  [[ $page =~ ^(still|fliess|kanal|normen|weisu)$ || $page =~ ^(still|fliess|kanal)/[0-9]+$ ]] || usage
+  [[ $page =~ ^($lists)$ || $page =~ ^($kinds)/[0-9]+$ ]] || usage
 done
 
 case $command in
