@@ -21,12 +21,7 @@ struct StatusByStretchTests {
       ("2027-12-31T23:59:59+01:00", [.closed, .open], .limited),
     ] as [(String, [Status], Status)])
   func twoBanksWithDifferentPeriods(moment: String, banks: [Status], status: Status) throws {
-    let water = try water(
-      of: [InventedRuleBook.stretch(banks: ["left", "right"])],
-      rules: [
-        InventedRuleBook.rule(periods: [("11-01", "06-30")], banks: ["left"]),
-        InventedRuleBook.rule(periods: [("01-01", "04-30")], banks: ["right"]),
-      ], at: moment)
+    let water = try waterWithTwoBanks(at: moment)
 
     #expect(water.partReports.map(\.bank) == [.left, .right])
     #expect(water.partReports.map(\.report.status) == banks)
@@ -185,7 +180,6 @@ struct StatusByStretchTests {
     #expect(try water(withStretches: stretches).statusReport?.reason == reason)
   }
 
-  /// Two Banks that are alike are the whole Stretch. One alone never is.
   @Test(
     "the reason names a Bank where the other one differs",
     arguments: [
@@ -200,23 +194,32 @@ struct StatusByStretchTests {
       (["west", "east"], "ban", ["west"], "Angeln ist nur hier erlaubt: Badeufer (Ostufer)."),
       (["west", "east"], "ban", ["east"], "Angeln ist nur hier erlaubt: Badeufer (Westufer)."),
       (["north", "south"], "ban", ["north"], "Angeln ist nur hier erlaubt: Badeufer (Südufer)."),
-      (["left", "right"], "boats", nil, "Angeln ist nur hier erlaubt: Badeufer."),
-      (["left"], "boats", nil, "Angeln ist nur hier erlaubt: Badeufer (linkes Ufer)."),
-    ] as [([String], String, [String]?, String)])
+    ] as [([String], String, [String], String)])
   func theReasonNamesABank(
-    banks: [String], kind: String, ofBanks: [String]?, reason: String
+    banks: [String], kind: String, ofBanks: [String], reason: String
   ) throws {
-    var stretches = [InventedRuleBook.stretch("Badeufer", banks: banks)]
-    var rules = [
-      InventedRuleBook.rule(
-        kind, periods: [("06-01", "06-30")], stretches: ["Badeufer"], banks: ofBanks)
-    ]
-    if kind == "boats" {
-      stretches.append(InventedRuleBook.stretch("Bucht"))
-      rules.append(InventedRuleBook.rule(periods: [("06-01", "06-30")], stretches: ["Bucht"]))
-    }
+    let water = try water(
+      of: [InventedRuleBook.stretch("Badeufer", banks: banks)],
+      rules: [InventedRuleBook.rule(kind, periods: [("06-01", "06-30")], banks: ofBanks)])
 
-    #expect(try water(of: stretches, rules: rules).statusReport?.reason == reason)
+    #expect(water.statusReport?.reason == reason)
+  }
+
+  /// No Rule tells the Banks apart. The reason names their Stretch because
+  /// another one is closed.
+  @Test(
+    "two Banks that are alike are the whole Stretch, but one alone never is",
+    arguments: [(["left", "right"], "Badeufer"), (["left"], "Badeufer (linkes Ufer)")])
+  func theReasonNamesAStretchWithoutItsBanksWhereTheyAreAlike(
+    banks: [String], name: String
+  ) throws {
+    let water = try water(
+      of: [
+        InventedRuleBook.stretch("Badeufer", banks: banks), InventedRuleBook.stretch("Bucht"),
+      ],
+      rules: [InventedRuleBook.rule(periods: [("06-01", "06-30")], stretches: ["Bucht"])])
+
+    #expect(water.statusReport?.reason == "Angeln ist nur hier erlaubt: \(name).")
   }
 
   @Test func whereBothBanksAreAllowedButOneIsLimitedTheReasonNamesEach() throws {
@@ -354,7 +357,6 @@ struct StatusByStretchTests {
 
   // MARK: The next change
 
-  /// The Banks are those of the first test.
   @Test(
     "the Water changes where its own Status does, and each Bank where its own does",
     arguments: [
@@ -372,12 +374,7 @@ struct StatusByStretchTests {
   func theWaterAndEachBankHaveANextChange(moment: String, ofWater: String?, ofBanks: [String?])
     throws
   {
-    let water = try water(
-      of: [InventedRuleBook.stretch(banks: ["left", "right"])],
-      rules: [
-        InventedRuleBook.rule(periods: [("11-01", "06-30")], banks: ["left"]),
-        InventedRuleBook.rule(periods: [("01-01", "04-30")], banks: ["right"]),
-      ], at: moment)
+    let water = try waterWithTwoBanks(at: moment)
 
     #expect(water.statusReport?.nextChange?.text == ofWater)
     #expect(water.partReports.map(\.report.nextChange?.text) == ofBanks)
@@ -453,7 +450,7 @@ struct StatusByStretchTests {
     }
   }
 
-  /// A Stretch closed all year is no part that the text would have to leave out.
+  /// A Stretch closed all year is no Part that the text would have to leave out.
   @Test func aWeekdayOfEachStretchThatCountsIsOneOfTheWholeWater() throws {
     let water = try water(
       of: ["Am Wehr", "Obere Strecke", "Untere Strecke"].map { InventedRuleBook.stretch($0) },
@@ -481,6 +478,17 @@ struct StatusByStretchTests {
         at: "2027-06-15T\(time):00+02:00")
       #expect(water.statusReport?.nextChange?.text == text)
     }
+  }
+
+  /// A Water whose left Bank is closed from 1 November to 30 June, and its right
+  /// one from 1 January to 30 April.
+  private func waterWithTwoBanks(at moment: String) throws -> WaterAtMoment {
+    try water(
+      of: [InventedRuleBook.stretch(banks: ["left", "right"])],
+      rules: [
+        InventedRuleBook.rule(periods: [("11-01", "06-30")], banks: ["left"]),
+        InventedRuleBook.rule(periods: [("01-01", "04-30")], banks: ["right"]),
+      ], at: moment)
   }
 
   /// A Water whose Stretches have the Status given on 15 June 2027 through Rules
