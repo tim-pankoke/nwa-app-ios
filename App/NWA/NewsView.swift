@@ -25,7 +25,7 @@ struct NewsView: View {
     case .items(let items, let asOf, let failure):
       List {
         Section {
-          ForEach(items) { NewsItemView(item: $0, listAsOf: asOf, model: model) }
+          ForEach(items) { NewsItemView(item: $0, model: model) }
         } header: {
           state(asOf: asOf, failure: failure)
         }
@@ -60,7 +60,6 @@ struct NewsView: View {
 /// picture where it has one.
 private struct NewsItemView: View {
   let item: NewsItem
-  let listAsOf: String
   let model: NewsModel
 
   @Environment(\.dynamicTypeSize) private var typeSize
@@ -82,7 +81,7 @@ private struct NewsItemView: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       if let address = item.picture {
-        NewsPictureView(item: item, listAsOf: listAsOf, model: model).id(address)
+        NewsPictureView(item: item, model: model).id(address)
       }
     }
     .padding(.vertical, 4)
@@ -93,9 +92,6 @@ private struct NewsItemView: View {
 /// The picture of a News item, or a grey area until it is there.
 private struct NewsPictureView: View {
   let item: NewsItem
-  /// The time of the list: once it changes, a picture that did not load is tried
-  /// again.
-  let listAsOf: String
   let model: NewsModel
 
   @State private var picture: CGImage?
@@ -110,7 +106,7 @@ private struct NewsPictureView: View {
       }
       .frame(width: side, height: side)
       .clipShape(.rect(cornerRadius: 10))
-      .task(id: listAsOf) {
+      .task(id: model.pictureRound) {
         if picture == nil { picture = await model.picture(of: item) }
       }
   }

@@ -53,6 +53,20 @@ struct NewsPicturesTests {
     #expect(await picture(0, of: news) != nil)
   }
 
+  /// The rows ask again for a picture that is not there once the round changes. It
+  /// does so with a list of the same minute and of the same items too.
+  @Test func eachListThatLoadsBeginsANewRoundForThePictures() async {
+    let news = news()
+    var rounds = [news.pictureRound]
+    for answer in [page(with: ["steg"]), page(with: ["steg"]), InventedNewsPage.page()] {
+      network.answer(list, with: answer)
+      await news.refresh()
+      rounds.append(news.pictureRound)
+    }
+
+    #expect(rounds == [0, 1, 2, 2])
+  }
+
   @Test(arguments: [UTType.jpeg, .png, .gif])
   func itReadsTheKindsOfPicturesOfTheWeb(type: UTType) async {
     let news = await news(with: ["steg"])

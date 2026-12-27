@@ -20,6 +20,9 @@ public final class NewsModel {
   private static let pause: TimeInterval = 15 * 60
 
   public private(set) var content = Content.loading
+  /// The round of tries for the pictures. Each list that loads begins the next one,
+  /// in which a picture that did not load is worth another try.
+  public private(set) var pictureRound = 0
 
   @ObservationIgnored private let seams: Seams
   @ObservationIgnored private let kept: KeptNews
@@ -84,6 +87,7 @@ public final class NewsModel {
       let list = NewsList(items: try await Self.items(in: page), loadedAt: arrival)
       self.list = list
       content = .items(list)
+      pictureRound += 1
       await kept.keep(list)
     } catch {
       if error is UnusableAnswer { lastAnswer = seams.now() }
