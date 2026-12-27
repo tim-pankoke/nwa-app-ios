@@ -101,8 +101,9 @@ public final class MapModel {
   public func open(_ number: Int) { open(number, at: shownMoment(at: now())) }
 
   private func open(_ number: Int, at shown: ShownMoment) {
-    openSheet = document?.ruleBook(on: shown.moment)?.water(number, at: shown)
-      .map(WaterSheet.init)
+    guard let document else { return }
+    openSheet = document.ruleBook(on: shown.moment)?
+      .water(number, at: shown, among: document.ruleBooks).map(WaterSheet.init)
   }
 
   /// Closes the Water that is open.

@@ -298,6 +298,95 @@ struct PickedDayTests {
     #expect(answer.nightBans == nights.map { "In der Nacht zum \($0) verboten." })
   }
 
+  /// In the night to 1 January the Rules of one Season follow those of another, if
+  /// the document has both. The times are published ones too.
+  @Test(
+    "a night at the turn of the year has the bans of both Seasons",
+    arguments: [
+      (.nightly, .nightly, "von Sonnenuntergang um 16:24 Uhr bis Sonnenaufgang um 8:38 Uhr"),
+      (.nightly, .none, "von Sonnenuntergang um 16:24 Uhr bis Mitternacht"),
+      (.none, .nightly, "von Mitternacht bis Sonnenaufgang um 8:38 Uhr"),
+      (.none, .none, nil), (.always, .always, nil),
+    ] as [(Bans, Bans, String?)])
+  func theTurnOfTheYearHasTheBansOfBothSeasons(
+    in2027: Bans, in2028: Bans, times: String?
+  ) throws {
+    for picked in ["2027-12-31", "2028-01-01"] {
+      let answer = try answer(
+        on: picked,
+        seasons: [
+          2027: InventedRuleBook.water(505, rules: in2027.rules),
+          2028: InventedRuleBook.water(505, rules: in2028.rules),
+        ])
+
+      let nights = answer.nightBans.filter { $0.hasPrefix("In der Nacht zum 1. Januar ") }
+      let night = times.map { "In der Nacht zum 1. Januar ist das Angeln \($0) verboten." }
+      #expect(nights == [night].compactMap(\.self), "\(picked)")
+    }
+  }
+
+  /// The app then knows nothing of the time from midnight on.
+  @Test func aSeasonWithoutRulesOfTheWaterEndsTheNightAtMidnight() throws {
+    let seasons = [
+      2027: InventedRuleBook.water(505, rules: Bans.nightly.rules),
+      2028: InventedRuleBook.water(505, rules: Bans.notEntered.rules),
+    ]
+
+    #expect(
+      try answer(on: "2027-12-31", seasons: seasons).nightBans.last
+        == "In der Nacht zum 1. Januar ist das Angeln von Sonnenuntergang um 16:24 Uhr bis "
+        + "Mitternacht verboten.")
+    let unknown = try answer(on: "2028-01-01", seasons: seasons)
+    #expect(unknown.title == "Status unbekannt")
+    #expect(unknown.nightBans == [])
+  }
+
+  /// Which bans a Season has.
+  enum Bans {
+    case nightly, always, none, notEntered
+
+    var rules: [[String: Any]]? {
+      switch self {
+      case .nightly: [InventedRuleBook.rule("ban", atNight: true)]
+      case .always: [InventedRuleBook.rule("ban")]
+      case .none: []
+      case .notEntered: nil
+      }
+    }
+  }
+
+  /// The next Season may split a Water into other Stretches and Banks. A ban at one
+  /// that is new says nothing about the others, nor about what it is a part of.
+  @Test(
+    arguments: [
+      (["Obere Strecke"], "ab Mitternacht"), (["Untere Strecke"], nil), ([], nil),
+    ] as [([String], String?)])
+  func aBanAtANewPartOfTheNextSeasonIsNotNamed(stretches: [String], times: String?) throws {
+    let answer = try answer(
+      on: "2027-12-31",
+      seasons: [
+        2027: InventedRuleBook.water(
+          505, kind: "river", stretches: stretches.map { InventedRuleBook.stretch($0) }, rules: []),
+        2028: InventedRuleBook.water(
+          505, kind: "river",
+          stretches: [
+            InventedRuleBook.stretch("Obere Strecke"), InventedRuleBook.stretch("Am Wehr"),
+            InventedRuleBook.stretch("Untere Strecke", banks: ["left", "right"]),
+          ],
+          rules: [
+            InventedRuleBook.rule("ban", stretches: ["Obere Strecke"]),
+            InventedRuleBook.rule("ban", atNight: true, stretches: ["Am Wehr"]),
+            InventedRuleBook.rule("ban", stretches: ["Untere Strecke"], banks: ["left"]),
+          ]),
+      ])
+
+    #expect(
+      answer.nightBans
+        == [times].compactMap(\.self).map {
+          "In der Nacht zum 1. Januar ist das Angeln \($0) verboten."
+        })
+  }
+
   /// Such a ban has no beginning or no end in the night.
   @Test(
     "a ban on the day before or after it is named with the part of the night it takes",
@@ -332,13 +421,47 @@ struct PickedDayTests {
     #expect(answer.nightBans == nights.map { "In der Nacht zum \($0) verboten." })
   }
 
-  /// The reason for a Status that is closed by day says it all.
+  /// 15 June 2027 is a Tuesday. Where the ban of the day goes on in the night, the
+  /// ban of the night has no end or no beginning there, and with two such days in a
+  /// row neither.
+  @Test(
+    "a night with a ban other than that of a closed day is named",
+    arguments: [
+      (
+        [nil], [["tuesday"]],
+        [
+          "15. Juni ist das Angeln ab Sonnenuntergang um 21:51 Uhr",
+          "16. Juni ist das Angeln bis Sonnenaufgang um 5:05 Uhr",
+        ]
+      ),
+      ([], [["monday"], ["tuesday"]], ["15. Juni ist das Angeln durchgehend"]),
+      ([["monday"]], [["tuesday"]], ["15. Juni ist das Angeln ab Sonnenuntergang um 21:51 Uhr"]),
+      ([["wednesday"]], [["tuesday"]], ["16. Juni ist das Angeln bis Sonnenaufgang um 5:05 Uhr"]),
+    ] as [(nights: [[String]?], days: [[String]], [String])])
+  func aNightBesideAClosedDayIsNamed(
+    nightBans: [[String]?], dayBans: [[String]], nights: [String]
+  ) throws {
+    let rules =
+      nightBans.map { InventedRuleBook.rule("ban", weekdays: $0, atNight: true) }
+      + dayBans.map { InventedRuleBook.rule("ban", weekdays: $0) }
+
+    let answer = try answer(on: "2027-06-15", rules: rules)
+
+    #expect(answer.title == "Gesperrt")
+    #expect(answer.nightBans == nights.map { "In der Nacht zum \($0) verboten." })
+  }
+
+  /// A ban of the day that goes on in the night needs no name of its own: the reason
+  /// and the next change say it all.
   @Test func noNightIsNamedWithoutABanOfItsOwn() throws {
     let everyNight = InventedRuleBook.rule("ban", atNight: true)
     for rules in [
       [],
       [InventedRuleBook.rule("ban")],
+      [InventedRuleBook.rule("ban", weekdays: ["tuesday"])],
+      [InventedRuleBook.rule("ban", weekdays: ["monday", "tuesday"])],
       [everyNight, InventedRuleBook.rule("ban")],
+      [everyNight, InventedRuleBook.rule("ban", periods: [("06-14", "06-16")])],
       [InventedRuleBook.rule("ban", atNight: true, onSite: true)],
       [InventedRuleBook.rule("rods-and-bait", periods: [("06-01", "06-30")], atNight: true)],
     ] {
@@ -371,6 +494,37 @@ struct PickedDayTests {
     }
     #expect(sheet.answer.nightBans == named(scope))
     #expect(sheet.stretches?.stretches.first?.parts.map(\.answer.nightBans) == [named(""), []])
+  }
+
+  /// Both Banks have the night ban, and the right one is closed on Tuesdays too,
+  /// such as on the day. The Water's ban ends where that of one Bank does.
+  @Test func aBankClosedOnTheDayNamesItsNightsToo() throws {
+    let water = InventedRuleBook.water(
+      505, kind: "river", stretches: [InventedRuleBook.stretch(banks: ["left", "right"])],
+      rules: [
+        InventedRuleBook.rule("ban", atNight: true),
+        InventedRuleBook.rule("ban", weekdays: ["tuesday"], banks: ["right"]),
+      ])
+    let map = try map(of: [water], at: "2027-07-20T12:00:00+02:00")
+
+    map.pick(try day("2027-06-15"))
+    map.open(505)
+
+    let sheet = try #require(map.openSheet)
+    func named(_ nights: [String]) -> [String] {
+      zip([15, 16], nights).map { "In der Nacht zum \($0). Juni ist das Angeln \($1) verboten." }
+    }
+    let ofTheOpenBank = named([
+      "von Sonnenuntergang um 21:51 Uhr bis Sonnenaufgang um 5:05 Uhr",
+      "von Sonnenuntergang um 21:52 Uhr bis Sonnenaufgang um 5:05 Uhr",
+    ])
+    let ofTheClosedBank = named([
+      "ab Sonnenuntergang um 21:51 Uhr", "bis Sonnenaufgang um 5:05 Uhr",
+    ])
+    #expect(sheet.answer.nightBans == ofTheOpenBank)
+    #expect(
+      sheet.stretches?.stretches.first?.parts.map(\.answer.nightBans)
+        == [ofTheOpenBank, ofTheClosedBank])
   }
 
   /// Today's Status turns with the night, and its next change says when.
@@ -560,8 +714,17 @@ struct PickedDayTests {
   private func answer(
     on picked: String, rules: [[String: Any]]
   ) throws -> WaterSheet.Answer {
-    let map = try map(
-      of: [InventedRuleBook.water(505, rules: rules)], at: "2027-07-20T12:00:00+02:00")
+    try answer(on: picked, seasons: [2027: InventedRuleBook.water(505, rules: rules)])
+  }
+
+  /// What the sheet of the Water 505, as each Season has it, says first on a Picked
+  /// day.
+  private func answer(
+    on picked: String, seasons: [Int: [String: Any]]
+  ) throws -> WaterSheet.Answer {
+    let now = try day("2027-07-20")
+    let document = try InventedRuleBook.document(seasons: seasons.mapValues { [$0] })
+    let map = MapModel(launch: .invented(with: document, now: { now }))
     map.pick(try day(picked))
     map.open(505)
     return try #require(map.openSheet).answer

@@ -32,8 +32,8 @@ public struct StatusReport: Equatable, Sendable {
   /// Why, in one German sentence.
   public let reason: String
   /// On a Picked day the bans in the nights before and after it, each in one German
-  /// sentence with its times. A day that is closed itself names none, and neither
-  /// does today, whose Status turns with the night.
+  /// sentence with its times. A ban that closes the day too is not among them, since
+  /// the reason names it. Today has none, since its Status turns with the night.
   public let nightBans: [String]
   /// The first later moment of the Season at which the Status is another one, or
   /// none where the Season has no such moment left.
@@ -83,6 +83,8 @@ public struct WaterAtMoment: Sendable {
   /// has none: nobody has entered them, the day is outside the Season, or it is a
   /// Canal Water.
   let rules: [Rule]?
+  /// The Parts that these Rules tell apart, and none without them.
+  private let parts: [WaterPart]?
   /// What these Rules make of the Water, and none without them.
   private let finding: Finding?
   /// The species with what holds for them there, also where nobody has entered the
@@ -91,7 +93,11 @@ public struct WaterAtMoment: Sendable {
   /// Says that a Predator Rule holds there on the day, or none where none does.
   let lureNotice: LureNotice?
 
-  fileprivate init(_ water: Water, of ruleBook: RuleBook, at shown: ShownMoment) {
+  /// The Rule books are those there are, its own among them: the night at the turn of
+  /// the year has the bans of two.
+  fileprivate init(
+    _ water: Water, of ruleBook: RuleBook, among ruleBooks: [RuleBook], at shown: ShownMoment
+  ) {
     self.water = water
     season = ruleBook.season
     isOfPickedDay = shown.isOfPickedDay
@@ -100,7 +106,15 @@ public struct WaterAtMoment: Sendable {
     // Whether the Rule book has a say there at the moment.
     let counts = water.kind.canHaveRules && dayPart.day.year == season
     rules = counts ? water.rules : nil
-    finding = rules.map { Finding(of: water.parts(with: $0), in: dayPart) }
+    let rulesBySeason = ruleBooks.compactMap { ruleBook in
+      ruleBook.water(water.number)?.rules.map { (ruleBook.season, $0) }
+    }
+    parts =
+      rules == nil
+      ? nil
+      : water.parts(
+        in: season, with: Dictionary(rulesBySeason, uniquingKeysWith: { first, _ in first }))
+    finding = parts.map { Finding(of: $0, in: dayPart) }
     species = counts ? ruleBook.fish?.species(in: water.state, replacedBy: water.fish) : nil
     let predatorRules = counts ? water.predatorRules ?? ruleBook.predatorRules : nil
     // It follows the reason for the Status, which speaks of the Water's own Rules.
@@ -132,8 +146,7 @@ public struct WaterAtMoment: Sendable {
   /// The Status of each Stretch, by its Banks where it has any, in the document's
   /// order. It is empty where the Water has no Stretches, or the app no Rules.
   public var partReports: [PartReport] {
-    guard let rules else { return [] }
-    return water.parts(with: rules).compactMap { waterPart in
+    (parts ?? []).compactMap { waterPart in
       waterPart.stretch.map {
         PartReport(
           stretch: $0, bank: waterPart.bank,
@@ -146,20 +159,24 @@ public struct WaterAtMoment: Sendable {
 extension RuleBook {
   /// Its Water with that number now, or none where it has no such Water.
   public func water(_ number: Int, at now: Date) -> WaterAtMoment? {
-    water(number, at: ShownMoment(now: now))
+    water(number, at: ShownMoment(now: now), among: [self])
   }
 
   /// Its Water with that number at the moment, or none where it has no such
-  /// Water.
-  func water(_ number: Int, at shown: ShownMoment) -> WaterAtMoment? {
-    waters.first { $0.number == number }
-      .map { WaterAtMoment($0, of: self, at: shown) }
+  /// Water. The Rule books are all those of the document.
+  func water(
+    _ number: Int, at shown: ShownMoment, among ruleBooks: [RuleBook]
+  ) -> WaterAtMoment? {
+    water(number).map { WaterAtMoment($0, of: self, among: ruleBooks, at: shown) }
   }
 
-  /// All its Waters at the moment, in the document's order.
+  /// All its Waters at the moment, in the document's order, for their pins, which
+  /// name no nights.
   func waters(at shown: ShownMoment) -> [WaterAtMoment] {
-    waters.map { WaterAtMoment($0, of: self, at: shown) }
+    waters.map { WaterAtMoment($0, of: self, among: [self], at: shown) }
   }
+
+  fileprivate func water(_ number: Int) -> Water? { waters.first { $0.number == number } }
 
   /// The first later moment at which a Water may have another Status or another
   /// sheet: the next midnight in Berlin or, at a Water with a Rule that holds at

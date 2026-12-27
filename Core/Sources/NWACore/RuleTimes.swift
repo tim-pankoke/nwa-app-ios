@@ -38,7 +38,7 @@ extension Rule {
     let holdsBeforeMidnight =
       untilMidnight.day.year == dayPart.day.year && holds(in: untilMidnight)
     let first = holdsBeforeMidnight ? untilMidnight : untilMidnight.next
-    return "von \(first.beginning()) bis \(end(from: first).beginning())"
+    return DayPart.times(from: first, until: end(from: first))
   }
 }
 
@@ -56,6 +56,18 @@ extension DayPart {
     case .midnight: "Mitternacht"
     case .sunrise: "Sonnenaufgang\(time)"
     case .sunset: "Sonnenuntergang\(time)"
+    }
+  }
+
+  /// The times in a night from what the first part of a day begins with to what the
+  /// last one does, such as "von Sonnenuntergang um 21:52 Uhr bis Mitternacht". They
+  /// are open to the side where one is missing, such as "ab Mitternacht".
+  static func times(from first: DayPart?, until end: DayPart?) -> String {
+    switch (first?.beginning(), end?.beginning()) {
+    case (let first?, let end?): "von \(first) bis \(end)"
+    case (let first?, nil): "ab \(first)"
+    case (nil, let end?): "bis \(end)"
+    case (nil, nil): "durchgehend"
     }
   }
 }
