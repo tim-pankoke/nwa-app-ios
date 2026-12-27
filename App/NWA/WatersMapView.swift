@@ -8,7 +8,7 @@ struct WatersMapView: View {
 
   /// The sheet that was open last, which still shows while it closes.
   @State private var lastOpenSheet: WaterSheet?
-  @State private var page: WebLink?
+  @State private var page: WebPage?
   @Environment(\.scenePhase) private var scenePhase
 
   var body: some View {

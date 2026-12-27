@@ -4,7 +4,7 @@ import SwiftUI
 /// A message on the map, above the pins, with its link.
 struct MapNoticeView: View {
   let notice: MapModel.Notice
-  @Binding var page: WebLink?
+  @Binding var page: WebPage?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {

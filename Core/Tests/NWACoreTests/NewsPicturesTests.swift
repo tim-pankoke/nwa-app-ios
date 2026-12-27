@@ -7,11 +7,13 @@ import UniformTypeIdentifiers
 @MainActor @Suite("The pictures of the News items")
 struct NewsPicturesTests {
   private let network = InventedNetwork()
-  private let storage = URL.temporaryDirectory.appending(path: "Storage \(UUID().uuidString)")
+  private let storage = InventedStorage.folder()
 
   @Test func aPictureLoadsFromTheClubsWebsite() async throws {
     let news = await news(with: ["steg"])
-    network.answer(address(of: "steg"), with: InventedPicture.data(width: 40, height: 30))
+    network.answer(
+      InventedNewsPage.address(ofPicture: "steg"), with: InventedPicture.data(width: 40, height: 30)
+    )
 
     let picture = try #require(await picture(0, of: news))
 
@@ -21,13 +23,13 @@ struct NewsPicturesTests {
 
   @Test func aPictureLoadedBeforeIsThereWithoutTheNetwork() async {
     let news = await news(with: ["steg"])
-    network.answer(address(of: "steg"), with: InventedPicture.data())
+    network.answer(InventedNewsPage.address(ofPicture: "steg"), with: InventedPicture.data())
     #expect(await picture(0, of: news) != nil)
-    network.answer(address(of: "steg"), with: nil)
+    network.answer(InventedNewsPage.address(ofPicture: "steg"), with: nil)
 
     #expect(await picture(0, of: news) != nil)
     #expect(await picture(0, of: self.news()) != nil)
-    #expect(network.asked.count { $0 == address(of: "steg") } == 1)
+    #expect(network.asked.count { $0 == InventedNewsPage.address(ofPicture: "steg") } == 1)
   }
 
   @Test func anItemWithoutAPictureAsksForNone() async {
@@ -46,9 +48,9 @@ struct NewsPicturesTests {
   ])
   func withoutAnAnswerThatIsAPictureThereIsNoneUntilTheNextTry(answer: Data?) async {
     let news = await news(with: ["steg"])
-    network.answer(address(of: "steg"), with: answer)
+    network.answer(InventedNewsPage.address(ofPicture: "steg"), with: answer)
     #expect(await picture(0, of: news) == nil)
-    network.answer(address(of: "steg"), with: InventedPicture.data())
+    network.answer(InventedNewsPage.address(ofPicture: "steg"), with: InventedPicture.data())
 
     #expect(await picture(0, of: news) != nil)
   }
@@ -70,7 +72,8 @@ struct NewsPicturesTests {
   @Test(arguments: [UTType.jpeg, .png, .gif])
   func itReadsTheKindsOfPicturesOfTheWeb(type: UTType) async {
     let news = await news(with: ["steg"])
-    network.answer(address(of: "steg"), with: InventedPicture.data(type: type))
+    network.answer(
+      InventedNewsPage.address(ofPicture: "steg"), with: InventedPicture.data(type: type))
 
     #expect(await picture(0, of: news) != nil)
   }
@@ -81,7 +84,9 @@ struct NewsPicturesTests {
     async throws
   {
     let news = await news(with: ["steg"])
-    network.answer(address(of: "steg"), with: InventedPicture.data(width: width, height: height))
+    network.answer(
+      InventedNewsPage.address(ofPicture: "steg"),
+      with: InventedPicture.data(width: width, height: height))
 
     let picture = try #require(await picture(0, of: news))
 
@@ -94,9 +99,11 @@ struct NewsPicturesTests {
   @Test func aPictureOfMoreThan50MegapixelsIsNone() async {
     let news = await news(with: ["largest", "too-large"])
     network.answer(
-      address(of: "largest"), with: InventedPicture.data(width: 10_000, height: 5_000))
+      InventedNewsPage.address(ofPicture: "largest"),
+      with: InventedPicture.data(width: 10_000, height: 5_000))
     network.answer(
-      address(of: "too-large"), with: InventedPicture.data(width: 10_000, height: 5_001))
+      InventedNewsPage.address(ofPicture: "too-large"),
+      with: InventedPicture.data(width: 10_000, height: 5_001))
 
     #expect(await picture(0, of: news) != nil)
     #expect(await picture(1, of: news) == nil)
@@ -105,15 +112,15 @@ struct NewsPicturesTests {
   @Test func whatLeavesTheListIsDeleted() async {
     let (stays, leaves) = (InventedPicture.data(shade: 0.2), InventedPicture.data(shade: 0.8))
     let news = await news(with: ["stays", "leaves"])
-    network.answer(address(of: "stays"), with: stays)
-    network.answer(address(of: "leaves"), with: leaves)
+    network.answer(InventedNewsPage.address(ofPicture: "stays"), with: stays)
+    network.answer(InventedNewsPage.address(ofPicture: "leaves"), with: leaves)
     for index in 0...1 { #expect(await picture(index, of: news) != nil) }
-    #expect(keptFiles().contains(leaves))
+    #expect(InventedStorage.files(in: storage).contains(leaves))
 
     network.answer(list, with: page(with: ["new", "stays"]))
     await news.refresh()
 
-    let kept = keptFiles()
+    let kept = InventedStorage.files(in: storage)
     #expect(kept.contains(stays))
     #expect(!kept.contains(leaves))
     #expect(!kept.contains { $0.contains(Data("leaves".utf8)) })
@@ -122,19 +129,19 @@ struct NewsPicturesTests {
   @Test func aListThatDoesNotLoadDeletesNothing() async {
     let picture = InventedPicture.data()
     let news = await news(with: ["steg"])
-    network.answer(address(of: "steg"), with: picture)
+    network.answer(InventedNewsPage.address(ofPicture: "steg"), with: picture)
     #expect(await self.picture(0, of: news) != nil)
     network.answer(list, with: InventedNewsPage.page())
 
     await news.refresh()
 
-    #expect(keptFiles().contains(picture))
+    #expect(InventedStorage.files(in: storage).contains(picture))
   }
 
   @Test func aPictureWhoseItemLeavesTheListWhileItLoadsIsNotKept() async {
     let picture = InventedPicture.data()
     let news = await news(with: ["leaves"])
-    network.answer(address(of: "leaves"), with: picture)
+    network.answer(InventedNewsPage.address(ofPicture: "leaves"), with: picture)
     let (network, list, page) = (network, list, page(with: ["new"]))
     network.duringTheNextLoad {
       network.answer(list, with: page)
@@ -143,14 +150,10 @@ struct NewsPicturesTests {
 
     #expect(await self.picture(0, of: news) != nil)
 
-    #expect(!keptFiles().contains(picture))
+    #expect(!InventedStorage.files(in: storage).contains(picture))
   }
 
-  private let list = URL(string: "https://www.nwaev.de/index.php?section=nachr")!
-
-  private func address(of picture: String) -> URL {
-    URL(string: "https://www.nwaev.de/" + InventedNewsPage.picture(picture))!
-  }
+  private let list = InventedNewsPage.address
 
   private func page(with pictures: [String?]) -> Data {
     InventedNewsPage.page(
@@ -175,11 +178,5 @@ struct NewsPicturesTests {
   private func picture(_ index: Int, of news: NewsModel) async -> CGImage? {
     guard case .items(let items, _, _) = news.content else { return nil }
     return await news.picture(of: items[index])
-  }
-
-  /// The content of every file in the storage.
-  private func keptFiles() -> [Data] {
-    let files = FileManager.default.enumerator(at: storage, includingPropertiesForKeys: nil)
-    return (files?.allObjects as? [URL] ?? []).compactMap { try? Data(contentsOf: $0) }
   }
 }

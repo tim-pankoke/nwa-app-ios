@@ -1,6 +1,6 @@
 # nwa-app-ios
 
-"NWA", an unofficial iPhone app, in German, for members of the angling club NWA (nwaev.de). It has two tabs: "Karte", a map with the club's 60 Waters, each in the colour of its Status, where a tap on one opens its sheet, with the Status, the Rules of the year, directions and the club's page; and "News", the list of the club's News items. The first Waters have their Rules. Those of the others, and the articles of the news, follow with the tickets of its first spec, `docs/specs/0001-waters-map-and-news.md`. An earlier Expo app, `tim-pankoke/nwa-app`, is a reference, not a specification.
+"NWA", an unofficial iPhone app, in German, for members of the angling club NWA (nwaev.de). It has two tabs: "Karte", a map with the club's 60 Waters, each in the colour of its Status, where a tap on one opens its sheet, with the Status, the Rules of the year, directions and the club's page; and "News", the list of the club's News items, where a tap on one opens its Article. The first Waters have their Rules. Those of the others follow with the tickets of its first spec, `docs/specs/0001-waters-map-and-news.md`. An earlier Expo app, `tim-pankoke/nwa-app`, is a reference, not a specification.
 
 The repo is public. Write code, docs, issues, PRs and commit messages for the public.
 
@@ -60,7 +60,7 @@ The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and 
 
 - No secret, API key, signing certificate, provisioning profile or App Store Connect key in the repo.
 - No personal data in fixtures, logs, issues or PRs. Tests use invented names and addresses at `example.com`.
-- No news, picture or text of the club in the repo, in tests or in screenshots. Tests read invented pages in the structure of the club's (`InventedNewsPage.swift`) and draw their pictures by code.
+- No news, picture or text of the club in the repo, in tests or in screenshots. Tests read invented pages in the structure of the club's (`InventedNewsPage.swift`, `InventedArticlePage.swift`) and draw their pictures by code.
 - Screenshots come only from a simulator, never from a device.
 
 ## Pipeline

@@ -3,6 +3,8 @@ import Foundation
 /// The club's list of News items in the structure of its website, with invented
 /// news.
 enum InventedNewsPage {
+  static let address = URL(string: "https://www.nwaev.de/index.php?section=nachr")!
+
   /// One item, as a row of the page's table. A part that is nil is not there.
   static func row(
     id: Int? = 7, title: String? = "Neuer Steg am Mustersee", date: String? = "24.12.2026",
@@ -26,6 +28,11 @@ enum InventedNewsPage {
   /// The address of a picture, as an item's `src` has it.
   static func picture(_ name: String) -> String {
     "00/script_bild.php?schub=10&verz=nwaev&bild=\(name).jpg"
+  }
+
+  /// The address at which the app loads that picture.
+  static func address(ofPicture name: String) -> URL {
+    URL(string: "https://www.nwaev.de/" + picture(name))!
   }
 
   /// The whole page, with its menus around the items.

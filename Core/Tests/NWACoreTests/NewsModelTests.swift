@@ -7,9 +7,8 @@ import Testing
 struct NewsModelTests {
   private let network = InventedNetwork()
   private let clock = InventedClock()
-  /// With a space in its path, as the app's own has one.
-  private let storage = URL.temporaryDirectory.appending(path: "Storage \(UUID().uuidString)")
-  private let list = URL(string: "https://www.nwaev.de/index.php?section=nachr")!
+  private let storage = InventedStorage.folder()
+  private let list = InventedNewsPage.address
 
   @Test func itLoadsTheListWhenItOpens() async {
     network.answer(list, with: page(3, 1))

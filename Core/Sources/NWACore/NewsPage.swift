@@ -1,4 +1,5 @@
 import Foundation
+import RegexBuilder
 
 /// The page of the club's website that lists its latest News items, newest first.
 public enum NewsPage {
@@ -8,7 +9,7 @@ public enum NewsPage {
   static let address = ClubsWebsite.page(["section": "nachr"])
 
   /// Reads the News items out of the page, in its order. Each is a row of a
-  /// table. A row without a title or without the link to its one article is no
+  /// table. A row without a title or without the link to its one Article is no
   /// News item and is skipped, and so is what else the page has.
   public static func items(in page: Data) throws(Unreadable) -> [NewsItem] {
     var items: [NewsItem] = []
@@ -50,7 +51,7 @@ private struct Row {
       isInArticleLink = true
     case .closing("a"): isInArticleLink = false
     case .opening("img", let attributes):
-      picture = picture ?? Self.picture(at: attributes["src"])
+      picture = picture ?? attributes["src"].flatMap(ClubsWebsite.picture(at:))
     case .opening("b", _) where part == .beforeTitle: part = .title
     case .closing("b") where part == .title: part = title.isBlank ? .beforeTitle : .text
     case .opening(let name, _), .closing(let name):
@@ -59,7 +60,7 @@ private struct Row {
     }
   }
 
-  /// The words of the link to the article, "mehr", are not the News item's.
+  /// The words of the link to the Article, "mehr", are not the News item's.
   private mutating func add(_ words: String) {
     switch part {
     case .beforeTitle: break
@@ -72,20 +73,19 @@ private struct Row {
     guard part == .text, articles.count == 1, let id = articles.first else { return nil }
     var excerpt = text.withSingleSpaces
     var day: Date?
-    if let date = excerpt.prefixMatch(of: /\[ ?(\d{1,2})\.(\d{1,2})\.(\d{4}) ?\] ?/) {
-      day = Self.day(date.1, date.2, date.3)
-      excerpt.removeSubrange(date.range)
+    let bracket = Regex {
+      #/\[ ?/#
+      Date.clubsDay
+      #/ ?\] ?/#
+    }
+    if let match = excerpt.prefixMatch(of: bracket) {
+      day = match.1
+      excerpt.removeSubrange(match.range)
     }
     // The brackets that stood around "mehr".
     excerpt.replace(/\s?\[ ?\]$/, with: "")
     return NewsItem(
       id: id, title: title.withSingleSpaces, day: day, excerpt: excerpt, picture: picture)
-  }
-
-  private static func day(_ day: Substring, _ month: Substring, _ year: Substring) -> Date? {
-    let date = DateComponents(
-      calendar: .berlin, year: Int(year), month: Int(month), day: Int(day))
-    return date.isValidDate ? date.date : nil
   }
 
   private static func article(at link: String?) -> Int? {
@@ -94,32 +94,5 @@ private struct Row {
       query.contains(URLQueryItem(name: "section", value: "artikel"))
     else { return nil }
     return query.first { $0.name == "id" }?.value.flatMap(Int.init)
-  }
-
-  /// The address of a picture of the news. The page's others are its layout's.
-  private static func picture(at source: String?) -> URL? {
-    guard let address = source.flatMap(ClubsWebsite.address(of:)),
-      address.lastPathComponent == "script_bild.php"
-    else { return nil }
-    return address
-  }
-}
-
-extension HTMLTokens.Token {
-  /// Whether it is the opening or the closing tag of that name.
-  fileprivate func isTag(_ name: String) -> Bool {
-    switch self {
-    case .opening(name, _), .closing(name): true
-    default: false
-    }
-  }
-}
-
-extension String {
-  fileprivate var isBlank: Bool { allSatisfy(\.isWhitespace) }
-
-  /// With one space for each run of spaces and line breaks, and none at the ends.
-  fileprivate var withSingleSpaces: String {
-    split(whereSeparator: \.isWhitespace).joined(separator: " ")
   }
 }

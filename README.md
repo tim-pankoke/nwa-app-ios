@@ -2,7 +2,7 @@
 
 An unofficial iPhone app, in German, for members of the angling club [NWA](https://www.nwaev.de): the club's 60 waters on a map, and its news.
 
-Each water has a pin in the colour of what is allowed there right now: closed, limited or open. A tap on it says why and until when, and lists the rules of the year, with directions in Apple Maps and the club's own page. For the canals, where the regional association AVN makes the rules, the app says so and links to them. The tab "News" lists the club's news, read directly from its website and kept for use without a network. The app is at its start: only the first waters have their rules, and the pins of the others are grey. Theirs, and the articles of the news, come next, as [its first spec](docs/specs/0001-waters-map-and-news.md) describes. Until then, and wherever the app differs from it, the club's permit counts.
+Each water has a pin in the colour of what is allowed there right now: closed, limited or open. A tap on it says why and until when, and lists the rules of the year, with directions in Apple Maps and the club's own page. For the canals, where the regional association AVN makes the rules, the app says so and links to them. The tab "News" lists the club's news, read directly from its website, and opens each article in a layout for the phone. What it has loaded is kept for use without a network. The app is at its start: only the first waters have their rules, and the pins of the others are grey. Theirs come next, as [its first spec](docs/specs/0001-waters-map-and-news.md) describes. Until then, and wherever the app differs from it, the club's permit counts.
 
 ## Development
 

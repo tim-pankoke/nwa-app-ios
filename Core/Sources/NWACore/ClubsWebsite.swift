@@ -10,12 +10,35 @@ enum ClubsWebsite {
       .appending(queryItems: query.map { URLQueryItem(name: $0, value: $1) })
   }
 
+  /// The web page that a link in one of its pages leads to, there or elsewhere,
+  /// or none where it leads to something else, such as an e-mail address or a
+  /// place in the same page.
+  static func webPage(of link: String) -> URL? {
+    let link = link.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !link.isEmpty, !link.hasPrefix("#"),
+      let target = URL(string: link, relativeTo: address)?.absoluteURL,
+      var parts = URLComponents(url: target, resolvingAgainstBaseURL: false),
+      let scheme = parts.scheme?.lowercased(), ["https", "http"].contains(scheme),
+      parts.host?.isEmpty == false
+    else { return nil }
+    parts.scheme = scheme
+    return parts.url
+  }
+
   /// The address that a link or a picture in one of its pages names, or none
   /// where it lies elsewhere.
   static func address(of link: String) -> URL? {
-    guard let target = URL(string: link, relativeTo: address)?.absoluteURL,
+    guard let target = webPage(of: link),
       target.scheme == address.scheme, target.host() == address.host()
     else { return nil }
     return target
+  }
+
+  /// The address of a picture of the news, by its `src`, or none where it is
+  /// another one. The pages' others are their layout's.
+  static func picture(at source: String) -> URL? {
+    guard let address = address(of: source), address.lastPathComponent == "script_bild.php"
+    else { return nil }
+    return address
   }
 }
