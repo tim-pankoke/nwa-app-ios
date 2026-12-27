@@ -1,6 +1,5 @@
 import Foundation
 import NWACore
-import Synchronization
 import Testing
 
 @MainActor @Suite("The map")
@@ -184,7 +183,7 @@ struct MapModelTests {
   /// At the turn of the year the Season ends, and an open Water stays open.
   @Test func atTheEndOfTheLastSeasonThePinsTurnGrey() throws {
     let clock = Clock(try date("2028-12-31T23:59:59+01:00"))
-    let map = MapModel(launch: launch(with: try twoSeasons(), now: { clock.now }))
+    let map = MapModel(launch: .invented(with: try twoSeasons(), now: { clock.now }))
     map.open(2)
     #expect(map.notice == nil)
 
@@ -261,7 +260,7 @@ struct MapModelTests {
     let start = try date(turn) - 0.1
     let launched = Date.now
     let map = MapModel(
-      launch: launch(with: document, now: { start + Date.now.timeIntervalSince(launched) }))
+      launch: .invented(with: document, now: { start + Date.now.timeIntervalSince(launched) }))
     #expect(
       map.pins.map(\.look) == [
         .status(before), .status(before), .status(.closed), .status(.open),
@@ -292,7 +291,7 @@ struct MapModelTests {
     let ban = InventedRuleBook.rule("ban", periods: [("06-01", "06-30")])
     let document = try InventedRuleBook.document(
       seasons: [2027: [InventedRuleBook.water(505, rules: [ban])]])
-    return MapModel(launch: launch(with: document, now: now))
+    return MapModel(launch: .invented(with: document, now: now))
   }
 
   /// Two Rule books, of 2027 and 2028, with one closed Water each.
@@ -312,37 +311,10 @@ struct MapModelTests {
   }
 
   private func launch(with document: Data, at moment: Date = .now) -> Launch {
-    launch(with: document, now: { moment })
-  }
-
-  private func launch(with document: Data, now: @escaping @Sendable () -> Date) -> Launch {
-    Launch(
-      seams: Seams(now: now, network: NoNetwork(), storage: .temporaryDirectory),
-      documentData: document)
+    .invented(with: document, now: { moment })
   }
 
   private func date(_ text: String) throws -> Date {
     try Date(text, strategy: .iso8601)
-  }
-}
-
-/// A clock that a test sets, and that each look at it moves on by a step.
-private final class Clock: Sendable {
-  private let moment: Mutex<Date>
-  private let step: TimeInterval
-
-  init(_ moment: Date, step: TimeInterval = 0) {
-    self.moment = Mutex(moment)
-    self.step = step
-  }
-
-  var now: Date {
-    get {
-      moment.withLock { moment in
-        defer { moment += step }
-        return moment
-      }
-    }
-    set { moment.withLock { $0 = newValue } }
   }
 }

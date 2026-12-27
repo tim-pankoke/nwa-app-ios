@@ -111,6 +111,17 @@ public struct WaterAtMoment: Sendable {
     return finding.report
   }
 
+  /// Each Part with its Status, which looks at no later moment. Where the app has
+  /// no Rules, nothing tells the Banks of a Stretch apart. A Canal Water has no
+  /// Status.
+  var partStatuses: [(part: WaterPart, status: Status?)] {
+    guard let rules else {
+      let parts = water.stretches.map { WaterPart(stretch: $0, rules: []) }
+      return (parts.isEmpty ? [WaterPart(rules: [])] : parts).map { ($0, status) }
+    }
+    return water.parts(with: rules).map { ($0, Finding(of: [$0], in: dayPart).status) }
+  }
+
   /// The Status of each Stretch, by its Banks where it has any, in the document's
   /// order. It is empty where the Water has no Stretches, or the app no Rules.
   public var partReports: [PartReport] {
