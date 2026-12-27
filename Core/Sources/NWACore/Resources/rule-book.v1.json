@@ -1,9 +1,223 @@
 {
   "format": 1,
-  "version": 3,
+  "version": 4,
   "ruleBooks": [
     {
       "season": 2027,
+      "fish": {
+        "species": [
+          {
+            "name": "Aal",
+            "minimumSize": 50
+          },
+          {
+            "name": "Aland",
+            "minimumSize": 25
+          },
+          {
+            "name": "Äsche",
+            "closedSeason": {
+              "from": "03-01",
+              "to": "05-15"
+            },
+            "minimumSize": 30
+          },
+          {
+            "name": "Bachforelle",
+            "minimumSize": 28
+          },
+          {
+            "name": "Barbe",
+            "minimumSize": 40
+          },
+          {
+            "name": "Barsch",
+            "minimumSize": 20,
+            "noMinimumSizeAsBait": true,
+            "dailyLimit": 10
+          },
+          {
+            "name": "Blaubandbärbling",
+            "keeping": "required"
+          },
+          {
+            "name": "Brassen",
+            "minimumSize": 30
+          },
+          {
+            "name": "Döbel",
+            "minimumSize": 40
+          },
+          {
+            "name": "Edelkrebs",
+            "closedSeason": {
+              "from": "01-01",
+              "to": "12-31"
+            }
+          },
+          {
+            "name": "Forellen",
+            "closedSeason": {
+              "from": "10-15",
+              "to": "03-15"
+            }
+          },
+          {
+            "name": "Forellenbarsch",
+            "keeping": "required"
+          },
+          {
+            "name": "Große Teichmaräne",
+            "minimumSize": 35
+          },
+          {
+            "name": "Güster",
+            "minimumSize": 20,
+            "noMinimumSizeAsBait": true
+          },
+          {
+            "name": "Hecht",
+            "closedSeason": {
+              "from": "02-01",
+              "to": "05-15"
+            },
+            "minimumSize": 50,
+            "dailyLimit": 2
+          },
+          {
+            "name": "Kamberkrebs",
+            "keeping": "required"
+          },
+          {
+            "name": "Karausche",
+            "closedSeason": {
+              "from": "01-01",
+              "to": "12-31"
+            }
+          },
+          {
+            "name": "Karpfen",
+            "minimumSize": 40,
+            "dailyLimit": 2
+          },
+          {
+            "name": "Köderfische",
+            "dailyLimit": 10
+          },
+          {
+            "name": "Maränen",
+            "closedSeason": {
+              "from": "12-01",
+              "to": "01-31"
+            }
+          },
+          {
+            "name": "Plötze",
+            "minimumSize": 20,
+            "noMinimumSizeAsBait": true
+          },
+          {
+            "name": "Quappe",
+            "minimumSize": 40,
+            "inStates": {
+              "lower-saxony": {
+                "dailyLimit": 2
+              },
+              "north-rhine-westphalia": {
+                "closedSeason": {
+                  "from": "01-01",
+                  "to": "12-31"
+                }
+              }
+            }
+          },
+          {
+            "name": "Rapfen",
+            "minimumSize": 40
+          },
+          {
+            "name": "Regenbogenforelle",
+            "minimumSize": 28
+          },
+          {
+            "name": "Rotfeder",
+            "minimumSize": 20,
+            "noMinimumSizeAsBait": true
+          },
+          {
+            "name": "Salmoniden wie Forellen und Äschen",
+            "dailyLimit": 2
+          },
+          {
+            "name": "Schleie",
+            "minimumSize": 30,
+            "dailyLimit": 2
+          },
+          {
+            "name": "Schwarzmundgrundel",
+            "keeping": "required"
+          },
+          {
+            "name": "Signalkrebs",
+            "keeping": "required"
+          },
+          {
+            "name": "Sonnenbarsch",
+            "keeping": "required"
+          },
+          {
+            "name": "Weißfische wie Brassen, Plötze, Güster und Rotfeder",
+            "dailyLimit": 10
+          },
+          {
+            "name": "Wels",
+            "minimumSize": 50
+          },
+          {
+            "name": "Wolgazander",
+            "keeping": "required"
+          },
+          {
+            "name": "Zander",
+            "minimumSize": 45,
+            "dailyLimit": 3,
+            "inStates": {
+              "lower-saxony": {
+                "closedSeason": {
+                  "from": "03-15",
+                  "to": "05-15"
+                }
+              },
+              "north-rhine-westphalia": {
+                "closedSeason": {
+                  "from": "04-01",
+                  "to": "05-31"
+                }
+              }
+            }
+          }
+        ],
+        "sources": [
+          "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512schonzeiten.pdf",
+          "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512mindestmasse.pdf",
+          "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512fangbeschraenkung.pdf",
+          "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf",
+          "https://www.nwaev.de/index.php?section=weisu&id=92"
+        ]
+      },
+      "predatorRules": [
+        {
+          "text": "Kein Angeln auf Raubfische, keine Kunstköder (auch keine Fliegen) und keine toten Köderfische.",
+          "kind": "rods-and-bait",
+          "periods": [
+            {
+              "from": "02-01",
+              "to": "05-15"
+            }
+          ],
+          "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf"
+        }
+      ],
       "waters": [
         {
           "number": 101,
@@ -109,7 +323,8 @@
             "latitude": 52.22251,
             "longitude": 8.02403
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=115&gewaess=fliess"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=115&gewaess=fliess",
+          "predatorRules": []
         },
         {
           "number": 118,
@@ -120,7 +335,8 @@
             "latitude": 52.31749,
             "longitude": 7.94579
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=118&gewaess=fliess"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=118&gewaess=fliess",
+          "predatorRules": []
         },
         {
           "number": 120,
@@ -257,7 +473,31 @@
             "latitude": 52.412,
             "longitude": 8.29861
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=151&gewaess=fliess"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=151&gewaess=fliess",
+          "fish": {
+            "species": [
+              {
+                "name": "Barsch",
+                "minimumSize": 20,
+                "maximumSize": 40
+              },
+              {
+                "name": "Hecht",
+                "minimumSize": 50,
+                "maximumSize": 85
+              },
+              {
+                "name": "Zander",
+                "minimumSize": 45,
+                "maximumSize": 75
+              }
+            ],
+            "sources": [
+              "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512entnahmefenster.pdf",
+              "https://www.nwaev.de/index.php?section=artikel&id=401"
+            ],
+            "note": "Der Erlaubnisschein vom Dezember 2025 begrenzt den Fang hier im ersten Halbjahr noch auf insgesamt 10 Fische pro Tag. Die App folgt der neueren Nachricht der NWA vom 14. Dezember 2026: 2027 entfällt diese Grenze."
+          }
         },
         {
           "number": 152,
@@ -268,7 +508,31 @@
             "latitude": 52.4779,
             "longitude": 8.30589
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=152&gewaess=fliess"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=152&gewaess=fliess",
+          "fish": {
+            "species": [
+              {
+                "name": "Barsch",
+                "minimumSize": 20,
+                "maximumSize": 40
+              },
+              {
+                "name": "Hecht",
+                "minimumSize": 50,
+                "maximumSize": 85
+              },
+              {
+                "name": "Zander",
+                "minimumSize": 45,
+                "maximumSize": 75
+              }
+            ],
+            "sources": [
+              "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512entnahmefenster.pdf",
+              "https://www.nwaev.de/index.php?section=artikel&id=401"
+            ],
+            "note": "Der Erlaubnisschein vom Dezember 2025 begrenzt den Fang hier im ersten Halbjahr noch auf insgesamt 10 Fische pro Tag. Die App folgt der neueren Nachricht der NWA vom 14. Dezember 2026: 2027 entfällt diese Grenze."
+          }
         },
         {
           "number": 171,
@@ -279,7 +543,8 @@
             "latitude": 52.32933,
             "longitude": 8.05928
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=171&gewaess=fliess"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=171&gewaess=fliess",
+          "predatorRules": []
         },
         {
           "number": 172,
@@ -290,7 +555,8 @@
             "latitude": 52.29831,
             "longitude": 8.04023
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=172&gewaess=fliess"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=172&gewaess=fliess",
+          "predatorRules": []
         },
         {
           "number": 180,
@@ -400,7 +666,48 @@
             "latitude": 52.48597,
             "longitude": 7.97292
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still",
+          "predatorRules": [
+            {
+              "text": "Kein Angeln auf Raubfische, keine Kunstköder (auch keine Fliegen) und keine toten Köderfische.",
+              "kind": "rods-and-bait",
+              "periods": [
+                {
+                  "from": "01-01",
+                  "to": "04-30"
+                }
+              ],
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            }
+          ],
+          "fish": {
+            "species": [
+              {
+                "name": "Hecht",
+                "closedSeason": {
+                  "from": "01-01",
+                  "to": "04-30"
+                },
+                "minimumSize": 60
+              },
+              {
+                "name": "Karpfen",
+                "minimumSize": 50
+              },
+              {
+                "name": "Zander",
+                "closedSeason": {
+                  "from": "01-01",
+                  "to": "04-30"
+                },
+                "minimumSize": 50
+              }
+            ],
+            "sources": [
+              "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512schonzeiten.pdf",
+              "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512mindestmasse.pdf"
+            ]
+          }
         },
         {
           "number": 506,
@@ -477,7 +784,23 @@
             "latitude": 52.53483,
             "longitude": 7.90284
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=540&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=540&gewaess=still",
+          "fish": {
+            "species": [
+              {
+                "name": "Karpfen",
+                "keeping": "forbidden"
+              },
+              {
+                "name": "Wels",
+                "keeping": "required"
+              }
+            ],
+            "sources": [
+              "https://www.nwaev.de/index.php?section=gew_einz&nr=540&gewaess=still",
+              "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            ]
+          }
         },
         {
           "number": 550,
@@ -532,7 +855,29 @@
             "latitude": 52.09621,
             "longitude": 8.03425
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=720&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=720&gewaess=still",
+          "fish": {
+            "species": [
+              {
+                "name": "Barsch",
+                "minimumSize": 20,
+                "maximumSize": 40
+              },
+              {
+                "name": "Hecht",
+                "minimumSize": 50,
+                "maximumSize": 85
+              },
+              {
+                "name": "Zander",
+                "minimumSize": 45,
+                "maximumSize": 75
+              }
+            ],
+            "sources": [
+              "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512entnahmefenster.pdf"
+            ]
+          }
         },
         {
           "number": 721,
@@ -543,7 +888,29 @@
             "latitude": 52.0978,
             "longitude": 8.04158
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still",
+          "fish": {
+            "species": [
+              {
+                "name": "Barsch",
+                "minimumSize": 20,
+                "maximumSize": 40
+              },
+              {
+                "name": "Hecht",
+                "minimumSize": 50,
+                "maximumSize": 85
+              },
+              {
+                "name": "Zander",
+                "minimumSize": 45,
+                "maximumSize": 75
+              }
+            ],
+            "sources": [
+              "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512entnahmefenster.pdf"
+            ]
+          }
         },
         {
           "number": 725,
@@ -754,7 +1121,29 @@
             "latitude": 52.37089,
             "longitude": 8.23676
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=740&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=740&gewaess=still",
+          "fish": {
+            "species": [
+              {
+                "name": "Barsch",
+                "minimumSize": 20,
+                "maximumSize": 40
+              },
+              {
+                "name": "Hecht",
+                "minimumSize": 50,
+                "maximumSize": 85
+              },
+              {
+                "name": "Zander",
+                "minimumSize": 45,
+                "maximumSize": 75
+              }
+            ],
+            "sources": [
+              "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512entnahmefenster.pdf"
+            ]
+          }
         },
         {
           "number": 745,
@@ -776,7 +1165,29 @@
             "latitude": 52.25926,
             "longitude": 8.22853
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=748&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=748&gewaess=still",
+          "fish": {
+            "species": [
+              {
+                "name": "Barsch",
+                "minimumSize": 20,
+                "maximumSize": 40
+              },
+              {
+                "name": "Hecht",
+                "minimumSize": 50,
+                "maximumSize": 85
+              },
+              {
+                "name": "Zander",
+                "minimumSize": 45,
+                "maximumSize": 75
+              }
+            ],
+            "sources": [
+              "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512entnahmefenster.pdf"
+            ]
+          }
         },
         {
           "number": 755,
@@ -787,7 +1198,29 @@
             "latitude": 52.3332,
             "longitude": 7.91325
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=755&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=755&gewaess=still",
+          "fish": {
+            "species": [
+              {
+                "name": "Barsch",
+                "minimumSize": 20,
+                "maximumSize": 40
+              },
+              {
+                "name": "Hecht",
+                "minimumSize": 50,
+                "maximumSize": 85
+              },
+              {
+                "name": "Zander",
+                "minimumSize": 45,
+                "maximumSize": 75
+              }
+            ],
+            "sources": [
+              "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512entnahmefenster.pdf"
+            ]
+          }
         },
         {
           "number": 760,
@@ -831,7 +1264,23 @@
             "latitude": 52.40681,
             "longitude": 8.4763
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=775&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=775&gewaess=still",
+          "fish": {
+            "species": [
+              {
+                "name": "Karpfen",
+                "dailyLimit": 1
+              },
+              {
+                "name": "Schleie",
+                "dailyLimit": 1
+              }
+            ],
+            "sources": [
+              "https://www.nwaev.de/index.php?section=gew_einz&nr=775&gewaess=still",
+              "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            ]
+          }
         },
         {
           "number": 780,

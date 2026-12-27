@@ -46,8 +46,12 @@ public struct WaterSheet: Equatable, Sendable {
   /// The colour and the symbol beside the answer: those of the Water's pin.
   public let look: WaterPin.Look
   public let answer: Answer
+  /// Says that a Predator Rule holds on the day, and until when.
+  public let lureNotice: String?
   /// None where the app has no Rules for the Water at the moment.
   public let rules: RuleList?
+  /// None where the app has no Rules for the day's year, and at a Canal Water.
+  public let fish: FishList?
   /// The way to the Water by car, in Apple Maps.
   public let directions: URL
   /// The club's own page of the Water.
@@ -60,7 +64,9 @@ public struct WaterSheet: Equatable, Sendable {
     numberAndKind = "Nr. \(water.number) · \(water.kind.name)"
     look = WaterPin.Look(report?.status)
     answer = report.map { Answer($0, season: now.season) } ?? .avn
+    lureNotice = now.lureNotice
     rules = now.rules.map { RuleList($0, season: now.season, in: now.part) }
+    fish = FishList(now)
     directions = Self.directions(to: water.place)
     clubsPage = WebLink(title: "Seite der NWA zu diesem Gewässer", address: water.page)
   }

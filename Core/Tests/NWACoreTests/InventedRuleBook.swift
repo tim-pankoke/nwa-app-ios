@@ -10,7 +10,8 @@ enum InventedRuleBook {
   static func water(
     _ number: Int = 505, name: String = "Mustersee", kind: String = "still",
     state: String = "lower-saxony", latitude: Double = 52.4, longitude: Double = 8.0,
-    page: String? = nil, rules: [[String: Any]]? = nil
+    page: String? = nil, rules: [[String: Any]]? = nil, predatorRules: [[String: Any]]? = nil,
+    fish: [String: Any]? = nil
   ) -> [String: Any] {
     let list = ["still": "still", "river": "fliess", "canal": "kanal"][kind] ?? kind
     var water: [String: Any] = [
@@ -20,6 +21,8 @@ enum InventedRuleBook {
         ?? "https://www.nwaev.de/index.php?section=gew_einz&nr=\(number)&gewaess=\(list)",
     ]
     water["rules"] = rules
+    water["predatorRules"] = predatorRules
+    water["fish"] = fish
     return water
   }
 
@@ -41,6 +44,32 @@ enum InventedRuleBook {
     return rule
   }
 
+  /// What holds for the species, everywhere or at one Water.
+  static func fish(
+    _ species: [[String: Any]] = [species("Zander", ["minimumSize": 45])],
+    sources: [String] = ["https://www.example.com/fische"], note: String? = nil
+  ) -> [String: Any] {
+    var fish: [String: Any] = ["species": species, "sources": sources]
+    fish["note"] = note
+    return fish
+  }
+
+  /// One species, with its values by their names in the document, and those that
+  /// hold in one state only.
+  static func species(
+    _ name: String, _ values: [String: Any] = [:], inStates states: [String: [String: Any]]? = nil
+  ) -> [String: Any] {
+    var species = values
+    species["name"] = name
+    species["inStates"] = states
+    return species
+  }
+
+  /// A Closed season, or any other part of the year.
+  static func period(_ from: String, _ to: String) -> [String: String] {
+    ["from": from, "to": to]
+  }
+
   /// A Water for each number of the club's list, with the one given in the place
   /// of its number's.
   static func clubsWaters(replacing replacement: [String: Any]? = nil) -> [[String: Any]] {
@@ -51,16 +80,27 @@ enum InventedRuleBook {
   }
 
   /// The Rule book of the Season 2027 with these Waters.
-  static func ruleBook(of waters: [[String: Any]]) throws -> RuleBook {
-    try #require(try RuleBookDocument(data: document(seasons: [2027: waters])).ruleBooks.first)
+  static func ruleBook(
+    of waters: [[String: Any]], fish: [String: Any]? = fish()
+  ) throws -> RuleBook {
+    let document = try document(seasons: [2027: waters], fish: fish)
+    return try #require(try RuleBookDocument(data: document).ruleBooks.first)
   }
 
-  /// A document with one Rule book per Season given.
+  /// A document with one Rule book per Season given, all with the same fish and
+  /// Predator Rules.
   static func document(
-    format: Int = 1, version: Int = 1, seasons: [Int: [[String: Any]]] = [2027: [water()]]
+    format: Int = 1, version: Int = 1, seasons: [Int: [[String: Any]]] = [2027: [water()]],
+    fish: [String: Any]? = fish(),
+    predatorRules: [[String: Any]]? = [rule("rods-and-bait", periods: [("02-01", "05-15")])]
   ) throws -> Data {
     let ruleBooks = seasons.sorted { $0.key < $1.key }
-      .map { ["season": $0.key, "waters": $0.value] as [String: Any] }
+      .map { season, waters in
+        var ruleBook: [String: Any] = ["season": season, "waters": waters]
+        ruleBook["fish"] = fish
+        ruleBook["predatorRules"] = predatorRules
+        return ruleBook
+      }
     return try JSONSerialization.data(
       withJSONObject: ["format": format, "version": version, "ruleBooks": ruleBooks])
   }

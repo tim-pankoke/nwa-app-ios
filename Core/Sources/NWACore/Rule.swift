@@ -92,6 +92,9 @@ public struct Period: Decodable, Equatable, Sendable {
   func contains(_ day: DayOfYear) -> Bool {
     from <= to ? (from...to).contains(day) : day >= from || day <= to
   }
+
+  /// Whether each day of the year lies in it.
+  var isTheWholeYear: Bool { DayOfYear.inEveryYear.allSatisfy(contains) }
 }
 
 /// A day of the year, such as 15 February, which a document writes as `02-15`.

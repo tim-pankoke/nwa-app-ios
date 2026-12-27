@@ -129,8 +129,8 @@ struct MapModelTests {
     #expect(map.pins.map(\.hasOnSiteRule) == [false])
     #expect(
       map.notice?.text == "Die App hat für \(year) keine Regeln, es gilt der Erlaubnisschein.")
-    #expect(map.notice?.link.title == "Website der NWA")
-    #expect(map.notice?.link.address.absoluteString == "https://www.nwaev.de/")
+    #expect(map.notice?.link?.title == "Website der NWA")
+    #expect(map.notice?.link?.address.absoluteString == "https://www.nwaev.de/")
   }
 
   @Test(arguments: ["", #"{"format": 2}"#])

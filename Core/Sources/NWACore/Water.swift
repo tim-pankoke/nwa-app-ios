@@ -14,6 +14,12 @@ public struct Water: Decodable, Equatable, Sendable {
   /// The Water's own Rules, in the document's order: empty where it has none,
   /// and nil where nobody has entered them yet.
   public let rules: [Rule]?
+  /// The Water's own Predator Rules, in the place of the general one: empty where
+  /// none holds there, and nil where the general one does.
+  public let predatorRules: [Rule]?
+  /// What the Water has of its own on some species, in the place of the General
+  /// Rules, or none where these hold for each.
+  public let fish: FishRules?
 
   public init(from decoder: any Decoder) throws {
     let content = try decoder.container(keyedBy: CodingKeys.self)
@@ -25,6 +31,8 @@ public struct Water: Decodable, Equatable, Sendable {
     do {
       page = try content.decodeWebAddress(forKey: .page)
       rules = try content.decodeIfPresent([Rule].self, forKey: .rules)
+      predatorRules = try content.decodeIfPresent([Rule].self, forKey: .predatorRules)
+      fish = try content.decodeIfPresent(FishRules.self, forKey: .fish)
     } catch {
       // The error alone names a Water by its place in the document.
       throw DecodingError.dataCorrupted(
@@ -33,7 +41,7 @@ public struct Water: Decodable, Equatable, Sendable {
   }
 
   private enum CodingKeys: CodingKey {
-    case number, name, kind, state, place, page, rules
+    case number, name, kind, state, place, page, rules, predatorRules, fish
   }
 }
 
@@ -42,11 +50,26 @@ extension KeyedDecodingContainer {
   /// one that is not over HTTPS.
   func decodeWebAddress(forKey key: Key) throws -> URL {
     let address = try decode(URL.self, forKey: key)
+    try requireWebAddress(address, forKey: key)
+    return address
+  }
+
+  /// Decodes the addresses of one web page or more.
+  func decodeWebAddresses(forKey key: Key) throws -> [URL] {
+    let addresses = try decode([URL].self, forKey: key)
+    guard !addresses.isEmpty else {
+      throw DecodingError.dataCorruptedError(
+        forKey: key, in: self, debugDescription: "there is no address")
+    }
+    for address in addresses { try requireWebAddress(address, forKey: key) }
+    return addresses
+  }
+
+  private func requireWebAddress(_ address: URL, forKey key: Key) throws {
     guard address.scheme == "https", address.host() != nil else {
       throw DecodingError.dataCorruptedError(
         forKey: key, in: self, debugDescription: "\(address) is no HTTPS address")
     }
-    return address
   }
 }
 
@@ -72,7 +95,7 @@ public enum WaterKind: String, Decodable, Sendable {
 }
 
 /// The two states the club's Waters lie in.
-public enum FederalState: String, Decodable, Sendable {
+public enum FederalState: String, Decodable, CaseIterable, CodingKeyRepresentable, Sendable {
   case lowerSaxony = "lower-saxony"
   case northRhineWestphalia = "north-rhine-westphalia"
 }
