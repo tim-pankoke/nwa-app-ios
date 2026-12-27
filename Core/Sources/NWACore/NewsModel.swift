@@ -15,7 +15,8 @@ public final class NewsModel {
     case nothing(title: String, text: String)
   }
 
-  /// How old the last page has to be, in seconds, before the tab loads a new one.
+  /// How long ago the last answer has to be, in seconds, before the tab loads the
+  /// list again.
   private static let pause: TimeInterval = 15 * 60
 
   public private(set) var content = Content.loading
@@ -23,9 +24,10 @@ public final class NewsModel {
   @ObservationIgnored private let seams: Seams
   @ObservationIgnored private let kept: KeptNews
   @ObservationIgnored private var list: NewsList?
-  /// When the last page arrived. A load that brought none does not count, so that
-  /// the tab tries again as soon as it opens the next time.
-  @ObservationIgnored private var lastArrival: Date?
+  /// When the club's website last answered, be it without a list. A load without an
+  /// answer does not count, so that the tab tries again as soon as it opens the
+  /// next time.
+  @ObservationIgnored private var lastAnswer: Date?
   @ObservationIgnored private var load: Task<Void, Never>?
 
   /// Starts with the list that is kept.
@@ -33,15 +35,15 @@ public final class NewsModel {
     seams = launch.seams
     kept = KeptNews(in: launch.seams.storage)
     list = kept.listAtLaunch
-    lastArrival = list?.loadedAt
+    lastAnswer = list?.loadedAt
     if let list { content = .items(list) }
   }
 
-  /// Loads the list where the last one is old enough, as each time the tab opens.
+  /// Loads the list where the last answer is old enough, as each time the tab opens.
   public func open() async {
-    if let lastArrival {
+    if let lastAnswer {
       // Less than none where the clock was set back since.
-      let age = seams.now().timeIntervalSince(lastArrival)
+      let age = seams.now().timeIntervalSince(lastAnswer)
       if (0..<Self.pause).contains(age) { return }
     }
     await refresh()
@@ -78,12 +80,13 @@ public final class NewsModel {
     do {
       let page = try await seams.network.data(from: NewsPage.address)
       let arrival = seams.now()
-      lastArrival = arrival
+      lastAnswer = arrival
       let list = NewsList(items: try await Self.items(in: page), loadedAt: arrival)
       self.list = list
       content = .items(list)
       await kept.keep(list)
     } catch {
+      if error is UnusableAnswer { lastAnswer = seams.now() }
       content = list.map { .items($0, failure: Self.failure) } ?? Self.nothing
     }
   }

@@ -148,8 +148,12 @@ struct NewsModelTests {
   }
 
   /// The website is asked at most every 15 minutes, whatever it answers.
-  @Test func anAnswerItCannotReadHoldsTheNextLoadUp() async {
-    network.answer(list, with: Data("Wartungsarbeiten".utf8))
+  @Test(arguments: [
+    Result<Data, UnusableAnswer>.success(Data("Wartungsarbeiten".utf8)),
+    .failure(.status(503)), .failure(.size),
+  ])
+  func anAnswerWithoutAListHoldsTheNextLoadUp(answer: Result<Data, UnusableAnswer>) async {
+    network.answer(list, with: answer)
     let news = news()
     await news.open()
 

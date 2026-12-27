@@ -6,7 +6,7 @@ import Synchronization
 /// notes what it was asked for.
 final class InventedNetwork: Network {
   private struct State {
-    var answers: [URL: Data] = [:]
+    var answers: [URL: Result<Data, UnusableAnswer>] = [:]
     var asked: [URL] = []
     var underWay: (@MainActor @Sendable () async -> Void)?
   }
@@ -18,7 +18,12 @@ final class InventedNetwork: Network {
 
   /// Answers the address from now on, or no longer reaches it.
   func answer(_ address: URL, with data: Data?) {
-    state.withLock { $0.answers[address] = data }
+    state.withLock { $0.answers[address] = data.map(Result.success) }
+  }
+
+  /// Answers the address from now on, with its content or without it.
+  func answer(_ address: URL, with answer: Result<Data, UnusableAnswer>) {
+    state.withLock { $0.answers[address] = answer }
   }
 
   /// Runs the action once, while the next load is under way.
@@ -36,6 +41,6 @@ final class InventedNetwork: Network {
     guard let answer = state.withLock({ $0.answers[address] }) else {
       throw URLError(.notConnectedToInternet)
     }
-    return answer
+    return try answer.get()
   }
 }

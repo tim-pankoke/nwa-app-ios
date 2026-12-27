@@ -23,7 +23,7 @@ struct WebNetworkTests {
     let address = try #require(URL(string: address)).appending(path: UUID().uuidString)
     InventedWeb.answer(address, with: .data(Data("answer".utf8)))
 
-    await #expect(throws: WebNetwork.Refusal.address) { try await network.data(from: address) }
+    await #expect(throws: WebNetwork.RefusedAddress.self) { try await network.data(from: address) }
     #expect(InventedWeb.requests(for: address).isEmpty)
   }
 
@@ -42,7 +42,7 @@ struct WebNetworkTests {
     InventedWeb.answer(address, with: .redirect(to: target))
     InventedWeb.answer(target, with: .data(Data("answer".utf8)))
 
-    await #expect(throws: WebNetwork.Refusal.status(302)) {
+    await #expect(throws: UnusableAnswer.status(302)) {
       try await network.data(from: address)
     }
     #expect(InventedWeb.requests(for: target).isEmpty)
@@ -78,7 +78,7 @@ struct WebNetworkTests {
     let address = address()
     InventedWeb.answer(address, with: .data(Data("sorry".utf8), status: status))
 
-    await #expect(throws: WebNetwork.Refusal.status(status)) {
+    await #expect(throws: UnusableAnswer.status(status)) {
       try await network.data(from: address)
     }
   }
@@ -89,7 +89,7 @@ struct WebNetworkTests {
     InventedWeb.answer(tooLarge, with: .data(Data(count: 5_000_001)))
 
     #expect(try await network.data(from: largest).count == 5_000_000)
-    await #expect(throws: WebNetwork.Refusal.size) { try await network.data(from: tooLarge) }
+    await #expect(throws: UnusableAnswer.size) { try await network.data(from: tooLarge) }
   }
 
   /// It does not wait for the end of an answer that announces its size.
@@ -98,7 +98,7 @@ struct WebNetworkTests {
     InventedWeb.answer(
       address, with: .data(Data("start".utf8), headers: ["Content-Length": "5000001"]))
 
-    await #expect(throws: WebNetwork.Refusal.size) { try await network.data(from: address) }
+    await #expect(throws: UnusableAnswer.size) { try await network.data(from: address) }
   }
 
   @Test(arguments: [nil, Data("start".utf8)])
