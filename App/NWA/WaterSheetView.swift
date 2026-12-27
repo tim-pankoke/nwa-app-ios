@@ -16,10 +16,10 @@ struct WaterSheetView: View {
         header
         rules
         VStack(alignment: .leading, spacing: 0) {
-          action("Route in Apple Karten", systemImage: "arrow.triangle.turn.up.right.diamond") {
+          LineButton("Route in Apple Karten", systemImage: "arrow.triangle.turn.up.right.diamond") {
             openURL(sheet.directions)
           }
-          action("Seite der NWA zu diesem Gewässer", systemImage: "safari") {
+          LineButton("Seite der NWA zu diesem Gewässer", systemImage: "safari") {
             page = WebPage(address: sheet.clubsPage)
           }
         }
@@ -34,7 +34,7 @@ struct WaterSheetView: View {
     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
     // Opaque, so that the pins behind it leave the text readable in the sun.
     .presentationBackground(Color(.systemBackground))
-    .fullScreenCover(item: $page) { SafariView(address: $0.address).ignoresSafeArea() }
+    .webPage($page)
   }
 
   private var header: some View {
@@ -62,26 +62,8 @@ struct WaterSheetView: View {
         .accessibilityAddTraits(.isHeader)
       Text(sheet.rules.text)
       if let link = sheet.rules.link {
-        action(link.title, systemImage: "safari") { page = WebPage(address: link.address) }
+        LineButton(link.title, systemImage: "safari") { page = WebPage(address: link.address) }
       }
     }
   }
-
-  /// A button in a line of its own, high enough for the finger.
-  private func action(
-    _ title: String, systemImage: String, perform: @escaping () -> Void
-  ) -> some View {
-    Button(action: perform) {
-      Label(title, systemImage: systemImage)
-        .multilineTextAlignment(.leading)
-        .frame(minHeight: 44)
-        .contentShape(.rect)
-    }
-  }
-}
-
-/// The web page that is open over the sheet.
-private struct WebPage: Identifiable {
-  let address: URL
-  var id: URL { address }
 }

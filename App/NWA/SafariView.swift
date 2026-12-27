@@ -1,8 +1,23 @@
 import SafariServices
 import SwiftUI
 
+/// A web page to open in Safari's view.
+struct WebPage: Identifiable {
+  let address: URL
+  var id: URL { address }
+}
+
+extension View {
+  /// Opens the web page in Safari's view over the app, where there is one.
+  func webPage(_ page: Binding<WebPage?>, onClose: (() -> Void)? = nil) -> some View {
+    fullScreenCover(item: page, onDismiss: onClose) {
+      SafariView(address: $0.address).ignoresSafeArea()
+    }
+  }
+}
+
 /// Safari's view of a web page, within the app.
-struct SafariView: UIViewControllerRepresentable {
+private struct SafariView: UIViewControllerRepresentable {
   let address: URL
 
   func makeUIViewController(context: Context) -> SFSafariViewController {

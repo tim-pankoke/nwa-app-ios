@@ -9,7 +9,9 @@ struct NewsView: View {
 
   var body: some View {
     NavigationStack {
-      content.navigationTitle("News")
+      content
+        .navigationTitle("News")
+        .navigationDestination(for: NewsItem.self) { ArticleView(model: model.article(of: $0)) }
     }
     // Also where the app comes back to the front with this tab open.
     .task(id: scenePhase) {
@@ -25,7 +27,9 @@ struct NewsView: View {
     case .items(let items, let asOf, let failure):
       List {
         Section {
-          ForEach(items) { NewsItemView(item: $0, model: model) }
+          ForEach(items) { item in
+            NavigationLink(value: item) { NewsItemView(item: item, model: model) }
+          }
         } header: {
           state(asOf: asOf, failure: failure)
         }
@@ -33,14 +37,7 @@ struct NewsView: View {
       .listStyle(.plain)
       .refreshable { await model.refresh() }
     case .nothing(let title, let text):
-      ContentUnavailableView {
-        Label(title, systemImage: "newspaper")
-      } description: {
-        Text(text)
-      } actions: {
-        Button("Erneut versuchen") { Task { await model.refresh() } }
-          .buttonStyle(.borderedProminent)
-      }
+      NothingLoadedView(title: title, text: text) { await model.refresh() }
     }
   }
 
@@ -63,6 +60,7 @@ private struct NewsItemView: View {
   let model: NewsModel
 
   @Environment(\.dynamicTypeSize) private var typeSize
+  @ScaledMetric private var side = 88
 
   var body: some View {
     let layout =
@@ -81,33 +79,11 @@ private struct NewsItemView: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       if let address = item.picture {
-        NewsPictureView(item: item, model: model).id(address)
+        NewsPictureView(side: side, round: model.pictureRound) { await model.picture(of: item) }
+          .id(address)
       }
     }
     .padding(.vertical, 4)
     .accessibilityElement(children: .combine)
-  }
-}
-
-/// The picture of a News item, or a grey area until it is there.
-private struct NewsPictureView: View {
-  let item: NewsItem
-  let model: NewsModel
-
-  @State private var picture: CGImage?
-  @ScaledMetric private var side = 88
-
-  var body: some View {
-    Color(.secondarySystemFill)
-      .overlay {
-        if let picture {
-          Image(decorative: picture, scale: 1).resizable().scaledToFill()
-        }
-      }
-      .frame(width: side, height: side)
-      .clipShape(.rect(cornerRadius: 10))
-      .task(id: model.pictureRound) {
-        if picture == nil { picture = await model.picture(of: item) }
-      }
   }
 }
