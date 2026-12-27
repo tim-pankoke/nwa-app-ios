@@ -1,12 +1,12 @@
 # nwa-app-ios
 
-"NWA", an iOS app for the anglers of the NWA (nwaev.de) and its waters. So far it is a scaffold: one screen with the app's name, and the development workflow around it. What the app does is decided in its first spec, through `/feature`. An earlier Expo app, `tim-pankoke/nwa-app`, is a reference for that, not a specification.
+"NWA", an unofficial iPhone app, in German, for members of the angling club NWA (nwaev.de). It opens on a map with the club's 60 Waters; a tap on one opens its sheet, with directions and the club's page. What is allowed at each Water, and the club's news, follow with the tickets of its first spec, `docs/specs/0001-waters-map-and-news.md`. An earlier Expo app, `tim-pankoke/nwa-app`, is a reference, not a specification.
 
 The repo is public. Write code, docs, issues, PRs and commit messages for the public.
 
 ## Docs
 
-- `GLOSSARY.md`: the app's language, once its first term is settled. Use its terms in code, tests, issues and PRs.
+- `GLOSSARY.md`: the app's language. Use its terms in code, tests, issues and PRs.
 - `docs/adr/`: decisions that are hard to reverse.
 - `docs/specs/`: approved specs, one per feature.
 - `docs/grilling/`: the interview that produced each spec.
@@ -18,7 +18,7 @@ The repo is public. Write code, docs, issues, PRs and commit messages for the pu
 
 The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and gh for the scripts. The one Python script among them needs only the `python3` that comes with Xcode. `make check` and `make e2e` fail on another Xcode and say which to select.
 
-- `make check`: every static check and unit test: `swift format lint --strict` on `App/` and `Core/`, `swift test` in `Core/`, the build of the app and its UI tests for the simulator with warnings as errors, and the `*_test.sh` in `.github/scripts/`. It needs no simulator device.
+- `make check`: every static check and unit test: `swift format lint --strict` on `App/` and `Core/`, `swift test` in `Core/`, which also validates the Rule book's document, the build of the app and its UI tests for the simulator with warnings as errors, and the `*_test.sh` in `.github/scripts/`. It needs no simulator device.
 - `make e2e`: the UI tests in `App/NWAUITests/`, on the simulator `DEVICE` (default `iPhone 17`) at the newest iOS it is installed with.
   - A full run tests on `WORKERS` (default 4) clones of it at once, which xcodebuild makes, boots and removes. A run with `ONLY=NWAUITests/<class>[/<method>]`, which runs only those tests and takes several, separated by spaces, or with `WORKERS=1`, tests on `DEVICE` itself, which `.github/scripts/boot-simulator.sh` boots after the build.
   - A test that runs longer than 2 minutes fails. A failed test runs once more, and passes when its retry does. `.github/scripts/retried-tests.sh` then names it: it depends on timing, the date or the order of the tests, a bug in the test to fix at its source.
@@ -33,8 +33,10 @@ The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and 
 ## Code layout
 
 - `Core/`: the Swift package `NWACore`, which holds the app's logic, with Swift Testing tests in `Tests/`. It builds for iOS and macOS, so `swift test` runs it on the Mac without a simulator (ADR 0002).
+  - **The Rule book's document** is `Core/Sources/NWACore/Resources/rule-book.v1.json`: the Rule books by Season, with their Waters. It is part of the app, and installed apps will download it from that very path on `main` (ADR 0003), so it never moves; an incompatible format gets a file of its own, `rule-book.v<format>.json`. Every change raises its `version` by one. `RuleBookValidation` finds its faults, and `make check` fails with each of them, by Season, number and name of the Water.
+  - **The seams**, `Seams.swift`: the clock, the network and the folder the app stores in. Tests replace these three and nothing else. A UI test does it with launch arguments, which can also bring an invented Rule book: `--now <moment>`, `--without-network`, `--empty-storage` and `--rule-book <JSON>` (`Launch.swift`). They exist in debug builds only.
 - `App/`: the Xcode project. `NWA/` is the app target: SwiftUI views and what binds them to the package. `NWAUITests/` holds the XCUITests and `Screenshot.swift`. Both folders are synchronized with their targets, so a new file needs no change to `project.pbxproj`, which was written by hand and lists no source file. The shared scheme `NWA` builds the app and tests the UI tests.
-- `.github/workflows/`: CI, Dependabot's auto-merge, and the weekly check of the club's pages (`club-pages.yml`), which opens an issue where a page differs from its fingerprint in `.github/club-pages.tsv`. `.github/scripts/`: the scripts CI, the pipeline, the Makefile and the git hooks in `.githooks/` run, each with a `*_test.sh`, and the `*_test.sh` with no script beside them, which check the repo itself: the workflows' pinned Actions, the budget of UI tests, and the build settings and docs for building to the iPhone.
+- `.github/workflows/`: CI, Dependabot's auto-merge, and the weekly check of the club's pages (`club-pages.yml`), which opens an issue where a page differs from its fingerprint in `.github/club-pages.tsv`. `.github/scripts/`: the scripts CI, the pipeline, the Makefile and the git hooks in `.githooks/` run, each with a `*_test.sh`, and the `*_test.sh` with no script beside them, which check the repo itself: the workflows' pinned Actions, the budget of UI tests, what the app is built as, and the build settings and docs for building to the iPhone.
 - `.claude/`: the pipeline's skills, agents and the `ship-tickets` workflow.
 - `artifacts/` and `.build/`: screenshots, and the builds and result bundles. Both are ignored by git.
 
@@ -47,7 +49,7 @@ The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and 
 - Conventional Commits, one subject line per commit. Commit messages and PR bodies end with their own content: no Co-Authored-By trailer, no "Generated with Claude Code" footer. The `commit-msg` hook in `.githooks/` strips every `Co-Authored-By` and `Claude-Session` trailer from a commit's message, and the blank lines they leave at its end. `.github/scripts/install-hooks.sh` switches it on: it sets `core.hooksPath` to `.githooks` in the repo's config, which every worktree shares.
 - One branch `ticket/<issue>-<slug>` and one PR per ticket into `main`, squash-merged; the PR body says `Closes #<issue>`.
 - `main` is the only long-lived branch, and a release is a tag on it, which only the User pushes (ADR 0001). It changes only through a PR with `make check` and `make e2e` green, never by a force push; `docs/setup.md` says how GitHub enforces that. For now CI skips its `make e2e` job (`if: false` in `.github/workflows/ci.yml`), whose check then counts as passed, so on CI only `make check` tests a PR. Never push to `main` directly.
-- Code, comments, docs, issues, PRs and commits are in English, and so is the app's text until a spec decides its languages.
+- Code, comments, docs, issues, PRs and commits are in English. The app's text is in German, in the words `GLOSSARY.md` gives in brackets.
 - The bundle ID is `de.tim-pankoke.NWA`, a placeholder until the first release. The project sets no development team, since the simulator needs none. To build to the iPhone, the User sets theirs in `App/Local.xcconfig`, which git ignores and `App/Project.xcconfig` includes where it exists.
 
 ## Data and secrets

@@ -1,0 +1,110 @@
+import Foundation
+import NWACore
+import Testing
+
+@Suite("The validation of the document")
+struct RuleBookValidationTests {
+  @Test func aDocumentWithTheClubsListHasNoFault() throws {
+    #expect(try faults(in: InventedRuleBook.clubsWaters()) == [])
+  }
+
+  @Test func aMissingWaterIsNamed() throws {
+    let waters = InventedRuleBook.clubsWaters().filter { $0["number"] as? Int != 505 }
+
+    #expect(try faults(in: waters) == ["2027: 505: is missing"])
+  }
+
+  @Test func aRuleBookWithoutWatersMissesAll60() throws {
+    let faults = try faults(in: [])
+
+    #expect(faults.count == 60)
+    #expect(faults.first == "2027: 101: is missing")
+  }
+
+  @Test func aWaterListedTwiceIsNamedOnce() throws {
+    let waters = InventedRuleBook.clubsWaters() + [InventedRuleBook.water(505)]
+
+    #expect(try faults(in: waters) == ["2027: 505 Muster 505: is there 2 times"])
+  }
+
+  @Test func aNumberThatIsNotTheClubsIsNamed() throws {
+    let waters = InventedRuleBook.clubsWaters() + [InventedRuleBook.water(999, name: "Fremdsee")]
+
+    #expect(try faults(in: waters) == ["2027: 999 Fremdsee: is no number of the club's list"])
+  }
+
+  /// Each Water with the kind of the club's list gives the counts of the list:
+  /// 30 still waters, 23 rivers and 7 Canal Waters.
+  @Test func aWaterOfAnotherKindThanOnTheClubsListIsNamed() throws {
+    let waters = InventedRuleBook.clubsWaters(
+      replacing: InventedRuleBook.water(504, name: "Zuleiter", kind: "still"))
+
+    #expect(
+      try faults(in: waters) == [
+        "2027: 504 Zuleiter: is of the kind still, on the club's list river"
+      ])
+  }
+
+  @Test(arguments: [(51.999, 8.0), (52.801, 8.0), (52.4, 7.299), (52.4, 8.701), (8.0, 52.4)])
+  func aPlaceOutsideTheClubsRegionIsNamed(latitude: Double, longitude: Double) throws {
+    let waters = InventedRuleBook.clubsWaters(
+      replacing: InventedRuleBook.water(505, latitude: latitude, longitude: longitude))
+
+    #expect(
+      try faults(in: waters) == [
+        "2027: 505 Mustersee: has its place at \(latitude), \(longitude), outside the club's region"
+      ])
+  }
+
+  @Test(arguments: [(52.0, 7.3), (52.8, 8.7)])
+  func aPlaceAtTheEdgeOfTheClubsRegionIsNone(latitude: Double, longitude: Double) throws {
+    let waters = InventedRuleBook.clubsWaters(
+      replacing: InventedRuleBook.water(505, latitude: latitude, longitude: longitude))
+
+    #expect(try faults(in: waters) == [])
+  }
+
+  @Test(
+    "a link to another page than the Water's own is named",
+    arguments: [
+      "https://www.nwaev.de/index.php?section=gew_einz&nr=506&gewaess=still",
+      "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=fliess",
+      "https://www.nwaev.de/index.php?section=nachr&nr=505&gewaess=still",
+      "https://www.nwaev.de/index.php",
+      "https://www.example.com/index.php?section=gew_einz&nr=505&gewaess=still",
+    ])
+  func aLinkToAnotherPageIsNamed(page: String) throws {
+    let waters = InventedRuleBook.clubsWaters(replacing: InventedRuleBook.water(505, page: page))
+
+    #expect(
+      try faults(in: waters) == ["2027: 505 Mustersee: links to \(page), not to its own page"])
+  }
+
+  @Test func aDocumentMustStayBelow1MB() throws {
+    let document = try InventedRuleBook.document(
+      seasons: [2027: InventedRuleBook.clubsWaters()])
+    let largest = document + Data(repeating: 0x20, count: 999_999 - document.count)
+    let tooLarge = largest + Data([0x20])
+
+    #expect(try RuleBookValidation.faults(in: largest) == [])
+    #expect(
+      try RuleBookValidation.faults(in: tooLarge)
+        == ["The document has 1000000 bytes, and must stay below 1000000"])
+  }
+
+  @Test func aDocumentWithoutARuleBookIsAFault() throws {
+    let empty = try InventedRuleBook.document(seasons: [:])
+
+    #expect(try RuleBookValidation.faults(in: empty) == ["The document holds no Rule book"])
+  }
+
+  @Test func aDocumentThatCannotBeReadIsAnError() {
+    #expect(throws: RuleBookDocumentError.self) {
+      try RuleBookValidation.faults(in: Data())
+    }
+  }
+
+  private func faults(in waters: [[String: Any]]) throws -> [String] {
+    try RuleBookValidation.faults(in: InventedRuleBook.document(seasons: [2027: waters]))
+  }
+}

@@ -1,0 +1,71 @@
+import Foundation
+
+/// What the app starts with: its seams, and the document of the Rule book.
+public struct Launch: Sendable {
+  public let seams: Seams
+  /// The document to use in place of the one that ships with the app.
+  private let documentData: Data?
+
+  public init(seams: Seams, documentData: Data? = nil) {
+    self.seams = seams
+    self.documentData = documentData
+  }
+
+  /// The app's own launch: the real clock and storage, the network given, and
+  /// the Rule book that ships with the app. In a debug build, the arguments of
+  /// the process replace each of them (`LaunchArguments`).
+  public init(arguments: [String], network: any Network) {
+    let own = Seams(now: { .now }, network: network, storage: .applicationSupportDirectory)
+    #if DEBUG
+      let replacements = LaunchArguments(arguments)
+      self.init(seams: replacements.seams(in: own), documentData: replacements.ruleBook)
+    #else
+      self.init(seams: own)
+    #endif
+  }
+
+  /// Reads the document the app starts with.
+  public func document() throws(RuleBookDocumentError) -> RuleBookDocument {
+    if let documentData { return try RuleBookDocument(data: documentData) }
+    return try RuleBookDocument(data: RuleBookDocument.shippedData())
+  }
+}
+
+#if DEBUG
+  /// The launch arguments by which a UI test replaces the app's seams and its
+  /// Rule book. They exist in debug builds only. One without its value stops the
+  /// app, so that no test runs on what it meant to replace.
+  private struct LaunchArguments {
+    private let arguments: [String]
+
+    init(_ arguments: [String]) { self.arguments = arguments }
+
+    /// `--now <moment>` stops the clock at a moment such as
+    /// `2027-07-01T12:00:00+02:00`, `--without-network` lets the app reach
+    /// nothing, and `--empty-storage` gives it a new folder to store in.
+    func seams(in own: Seams) -> Seams {
+      let ownFolder = arguments.contains("--empty-storage")
+      return Seams(
+        now: now.map { moment in { @Sendable in moment } } ?? own.now,
+        network: arguments.contains("--without-network") ? NoNetwork() : own.network,
+        storage: ownFolder ? .temporaryDirectory.appending(path: UUID().uuidString) : own.storage)
+    }
+
+    private var now: Date? {
+      guard let value = value(of: "--now") else { return nil }
+      guard let moment = try? Date(value, strategy: .iso8601) else {
+        fatalError("--now needs a moment such as 2027-07-01T12:00:00+02:00, not \(value)")
+      }
+      return moment
+    }
+
+    /// `--rule-book <JSON>` gives the document in place of the shipped one.
+    var ruleBook: Data? { value(of: "--rule-book").map { Data($0.utf8) } }
+
+    private func value(of name: String) -> String? {
+      guard let index = arguments.firstIndex(of: name) else { return nil }
+      guard index + 1 < arguments.count else { fatalError("\(name) needs a value") }
+      return arguments[index + 1]
+    }
+  }
+#endif

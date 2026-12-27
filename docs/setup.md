@@ -4,10 +4,10 @@ The steps only the User can do, or approve. Each says when it is due.
 
 ## 1. Branch protection and labels
 
-Due right after the repo's first push, before the first `/ship-spec` run:
+Done, and nothing is due here unless one of them changes:
 
 - `main` is the default branch, and protected: a PR, with the checks `make check` and `make e2e` green, no force push, and no exception for admins.
-- The labels of `docs/agents/triage-labels.md` exist.
+- The labels of `docs/agents/triage-labels.md` are in place.
 
 When a CI job is renamed, the required checks in the repo's settings (Branches → `main`) need the new name, or no PR can merge.
 

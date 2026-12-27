@@ -5,12 +5,12 @@ Read on 2026-12-27 from nwaev.de: the three lists of waters, all 60 water pages,
 ## The waters
 
 - 60 waters, each with a number: 30 still waters, 23 river stretches, 7 canal stretches. The old Expo app (`tim-pankoke/nwa-app`, `data/waters.json`, last changed in August 2023) lists the same 60 numbers.
+- The site has a page for a 61st water that none of the three lists has: 785, "Hafenbecken Osnabrück", under the still waters (`section=gew_einz&nr=785&gewaess=still`), with where it lies, its permitted stretches, and restrictions of its own: closed parts, a limit of 15 anglers in the harbour area, and parking. Only the menu beside the pages of the other still waters links to it. An order of the board of 14 June 2026 is about it too, and the old app does not have it. The app follows the lists and leaves it out, as spec 0001 counts 60 Waters without it, until the User decides whether it belongs to the Rule book. The weekly check of the club's pages watches it all the same.
 - A river is split into several numbered waters: the Hase is 142, 143, 144, 145 and 148, the Hunte 151 and 152, the Düte 115 (Lower Saxony) and 118 (North Rhine-Westphalia).
 - A water page has: number and name, where it lies, whether guest cards cover it, the club group that looks after it, an address for navigation, a link to Google Maps (on all but the canals), the restrictions as free text, and mostly a map sketch, a depth map or a portrait as a picture or PDF.
 - About a third of the pages list no restriction. The general rules hold there all the same.
 - The 7 canal pages are empty. The permit for the canals comes from the Anglerverband Niedersachsen (AVN), with its own rules at av-nds.de.
 - Water 736 (the small Dalumer Teich) is listed, and closed all year.
-- There is a 61st water, 785 (Hafenbecken Osnabrück), with restrictions of its own on its page: closed parts, a limit of 15 anglers in the harbour area, and parking. None of the three lists links to it; only the menu beside the pages of the other still waters does. An order of the board of 14 June 2026 is about it too. The weekly check of the club's pages watches it, though spec 0001 counts 60 Waters without it.
 
 ## How the pages answer
 
@@ -59,6 +59,8 @@ The last kind cannot be computed from a date. The exact ends of closed sections 
 - It has no left and right bank of these rivers as lines of their own. A line beside the river can be drawn from the river's line and its direction.
 - Where a stretch begins and ends is in the club's text and sketches, by bridges, streets and distances. It has to be placed by hand, once per stretch.
 - The old app has a point for each water, and lines only for 6 canal stretches.
+- Compared with OpenStreetMap on 2026-12-27, all but 4 of these points lie on their water. 149 lies in the Hase beside the pond, 180 below the end of its 650 m, 303 and 304 beside the canal. The club's page of 560 links to the point of 506.
+- Two waters cross the state border: 144 begins in North Rhine-Westphalia and ends in Lower Saxony, where its point is, and 301, whose point is in North Rhine-Westphalia, continues into Lower Saxony.
 
 ## The news
 

@@ -1,0 +1,671 @@
+{
+  "format": 1,
+  "version": 1,
+  "ruleBooks": [
+    {
+      "season": 2027,
+      "waters": [
+        {
+          "number": 101,
+          "name": "Deeper Aa",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.485,
+            "longitude": 7.5749
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=101&gewaess=fliess"
+        },
+        {
+          "number": 102,
+          "name": "Große Aa",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.46428,
+            "longitude": 7.55182
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=102&gewaess=fliess"
+        },
+        {
+          "number": 103,
+          "name": "Schaler Aa",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.46865,
+            "longitude": 7.57542
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=103&gewaess=fliess"
+        },
+        {
+          "number": 104,
+          "name": "Die Ahe",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.47519,
+            "longitude": 7.57592
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=104&gewaess=fliess"
+        },
+        {
+          "number": 110,
+          "name": "Bühner Bach",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.39796,
+            "longitude": 7.95675
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=110&gewaess=fliess"
+        },
+        {
+          "number": 112,
+          "name": "Recker Aa",
+          "kind": "river",
+          "state": "north-rhine-westphalia",
+          "place": {
+            "latitude": 52.36781,
+            "longitude": 7.69397
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=112&gewaess=fliess"
+        },
+        {
+          "number": 115,
+          "name": "Düte (NDS)",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.22251,
+            "longitude": 8.02403
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=115&gewaess=fliess"
+        },
+        {
+          "number": 118,
+          "name": "Düte (NRW)",
+          "kind": "river",
+          "state": "north-rhine-westphalia",
+          "place": {
+            "latitude": 52.31749,
+            "longitude": 7.94579
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=118&gewaess=fliess"
+        },
+        {
+          "number": 120,
+          "name": "Elze",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.45342,
+            "longitude": 8.2764
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=120&gewaess=fliess"
+        },
+        {
+          "number": 125,
+          "name": "Flöte",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.47837,
+            "longitude": 8.07265
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=125&gewaess=fliess"
+        },
+        {
+          "number": 130,
+          "name": "Großer Dieckfluss",
+          "kind": "river",
+          "state": "north-rhine-westphalia",
+          "place": {
+            "latitude": 52.41315,
+            "longitude": 8.451
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=130&gewaess=fliess"
+        },
+        {
+          "number": 131,
+          "name": "Twiehauser Bach",
+          "kind": "river",
+          "state": "north-rhine-westphalia",
+          "place": {
+            "latitude": 52.41842,
+            "longitude": 8.52523
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=131&gewaess=fliess"
+        },
+        {
+          "number": 142,
+          "name": "Hase",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.26184,
+            "longitude": 8.11305
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=142&gewaess=fliess"
+        },
+        {
+          "number": 143,
+          "name": "Hase",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.30978,
+            "longitude": 7.99509
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=143&gewaess=fliess"
+        },
+        {
+          "number": 144,
+          "name": "Hase Halener Feld",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.38043,
+            "longitude": 7.94224
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=144&gewaess=fliess"
+        },
+        {
+          "number": 145,
+          "name": "Tiefe Hase",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.44474,
+            "longitude": 8.01489
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=145&gewaess=fliess"
+        },
+        {
+          "number": 148,
+          "name": "Hase",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.6396,
+            "longitude": 8.00304
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=148&gewaess=fliess"
+        },
+        {
+          "number": 149,
+          "name": "Haseteich Gehrde",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.60825,
+            "longitude": 7.99347
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=149&gewaess=still"
+        },
+        {
+          "number": 151,
+          "name": "Hunte",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.412,
+            "longitude": 8.29861
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=151&gewaess=fliess"
+        },
+        {
+          "number": 152,
+          "name": "Hunte",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.4779,
+            "longitude": 8.30589
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=152&gewaess=fliess"
+        },
+        {
+          "number": 171,
+          "name": "Nette (Ruller Flut)",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.32933,
+            "longitude": 8.05928
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=171&gewaess=fliess"
+        },
+        {
+          "number": 172,
+          "name": "Nette",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.29831,
+            "longitude": 8.04023
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=172&gewaess=fliess"
+        },
+        {
+          "number": 180,
+          "name": "Nonnenbach",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.44753,
+            "longitude": 8.03457
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=180&gewaess=fliess"
+        },
+        {
+          "number": 300,
+          "name": "Mittellandkanal",
+          "kind": "canal",
+          "state": "north-rhine-westphalia",
+          "place": {
+            "latitude": 52.35538,
+            "longitude": 7.71345
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=300&gewaess=kanal"
+        },
+        {
+          "number": 301,
+          "name": "Mittellandkanal",
+          "kind": "canal",
+          "state": "north-rhine-westphalia",
+          "place": {
+            "latitude": 52.3679,
+            "longitude": 7.853
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=301&gewaess=kanal"
+        },
+        {
+          "number": 302,
+          "name": "Mittellandkanal",
+          "kind": "canal",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.39184,
+            "longitude": 7.95563
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=302&gewaess=kanal"
+        },
+        {
+          "number": 303,
+          "name": "Mittellandkanal",
+          "kind": "canal",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.39184,
+            "longitude": 8.1869
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=303&gewaess=kanal"
+        },
+        {
+          "number": 304,
+          "name": "Mittellandkanal",
+          "kind": "canal",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.32434,
+            "longitude": 8.3748
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=304&gewaess=kanal"
+        },
+        {
+          "number": 400,
+          "name": "Zweigkanal",
+          "kind": "canal",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.30992,
+            "longitude": 8.00731
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=400&gewaess=kanal"
+        },
+        {
+          "number": 401,
+          "name": "Zweigkanal",
+          "kind": "canal",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.35759,
+            "longitude": 7.95699
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=401&gewaess=kanal"
+        },
+        {
+          "number": 504,
+          "name": "Alfsee-Zuleiter",
+          "kind": "river",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.44276,
+            "longitude": 7.98377
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=504&gewaess=fliess"
+        },
+        {
+          "number": 505,
+          "name": "Alfsee",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.48597,
+            "longitude": 7.97292
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+        },
+        {
+          "number": 506,
+          "name": "Riesenfoot",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.44867,
+            "longitude": 7.9685
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=506&gewaess=still"
+        },
+        {
+          "number": 520,
+          "name": "Holstenteich bei Ankum",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.55582,
+            "longitude": 7.8363
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=520&gewaess=still"
+        },
+        {
+          "number": 530,
+          "name": "Kiesekampsee",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.42935,
+            "longitude": 8.03412
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=530&gewaess=still"
+        },
+        {
+          "number": 540,
+          "name": "Lordsee",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.53483,
+            "longitude": 7.90284
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=540&gewaess=still"
+        },
+        {
+          "number": 550,
+          "name": "Mammutsee",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.48611,
+            "longitude": 8.06411
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=550&gewaess=still"
+        },
+        {
+          "number": 560,
+          "name": "Rubbenbruchsee in Osnabrück",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.28649,
+            "longitude": 7.98914
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=560&gewaess=still"
+        },
+        {
+          "number": 710,
+          "name": "Buschmannsee mit Insel",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.68755,
+            "longitude": 8.16268
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=710&gewaess=still"
+        },
+        {
+          "number": 711,
+          "name": "Buschmannsee ohne Insel",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.68766,
+            "longitude": 8.16948
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=711&gewaess=still"
+        },
+        {
+          "number": 720,
+          "name": "Heidesee (kleiner)",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.09621,
+            "longitude": 8.03425
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=720&gewaess=still"
+        },
+        {
+          "number": 721,
+          "name": "Heidesee (großer)",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.0978,
+            "longitude": 8.04158
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still"
+        },
+        {
+          "number": 725,
+          "name": "Hengemühlensee",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.31299,
+            "longitude": 7.41647
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=725&gewaess=still"
+        },
+        {
+          "number": 727,
+          "name": "Horstmerschsee (NRW)",
+          "kind": "still",
+          "state": "north-rhine-westphalia",
+          "place": {
+            "latitude": 52.20547,
+            "longitude": 7.70831
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=727&gewaess=still"
+        },
+        {
+          "number": 728,
+          "name": "Knippenbergsee (NRW)",
+          "kind": "still",
+          "state": "north-rhine-westphalia",
+          "place": {
+            "latitude": 52.1766,
+            "longitude": 7.73983
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=728&gewaess=still"
+        },
+        {
+          "number": 730,
+          "name": "Kellinghaussee",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.50546,
+            "longitude": 7.73115
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=730&gewaess=still"
+        },
+        {
+          "number": 731,
+          "name": "Hollesee",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.48246,
+            "longitude": 7.66105
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=731&gewaess=still"
+        },
+        {
+          "number": 732,
+          "name": "Schlichthorster Teich 1",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.49426,
+            "longitude": 7.74108
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=732&gewaess=still"
+        },
+        {
+          "number": 734,
+          "name": "Dalumer Teich 1 (großer)",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.56047,
+            "longitude": 7.73167
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=734&gewaess=still"
+        },
+        {
+          "number": 735,
+          "name": "Dalumer Teich 2 (mittlerer)",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.55964,
+            "longitude": 7.73224
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=735&gewaess=still"
+        },
+        {
+          "number": 736,
+          "name": "Dalumer Teich 3 (kleiner)",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.55903,
+            "longitude": 7.73233
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=736&gewaess=still"
+        },
+        {
+          "number": 740,
+          "name": "Kronensee",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.37089,
+            "longitude": 8.23676
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=740&gewaess=still"
+        },
+        {
+          "number": 745,
+          "name": "Larbergsee",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.38759,
+            "longitude": 7.90815
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=745&gewaess=still"
+        },
+        {
+          "number": 748,
+          "name": "Linner See",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.25926,
+            "longitude": 8.22853
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=748&gewaess=still"
+        },
+        {
+          "number": 755,
+          "name": "Niedringhaussee (NRW)",
+          "kind": "still",
+          "state": "north-rhine-westphalia",
+          "place": {
+            "latitude": 52.3332,
+            "longitude": 7.91325
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=755&gewaess=still"
+        },
+        {
+          "number": 760,
+          "name": "Großer und kleiner Recker Teich (NRW)",
+          "kind": "still",
+          "state": "north-rhine-westphalia",
+          "place": {
+            "latitude": 52.35345,
+            "longitude": 7.70906
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=760&gewaess=still"
+        },
+        {
+          "number": 765,
+          "name": "Schleptruper See",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.39396,
+            "longitude": 8.03558
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=765&gewaess=still"
+        },
+        {
+          "number": 770,
+          "name": "Stockumer See",
+          "kind": "still",
+          "state": "lower-saxony",
+          "place": {
+            "latitude": 52.25959,
+            "longitude": 8.1573
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=770&gewaess=still"
+        },
+        {
+          "number": 775,
+          "name": "Mehner Teich (NRW)",
+          "kind": "still",
+          "state": "north-rhine-westphalia",
+          "place": {
+            "latitude": 52.40681,
+            "longitude": 8.4763
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=775&gewaess=still"
+        },
+        {
+          "number": 780,
+          "name": "Niedermarker See (NRW)",
+          "kind": "still",
+          "state": "north-rhine-westphalia",
+          "place": {
+            "latitude": 52.16076,
+            "longitude": 7.88095
+          },
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=780&gewaess=still"
+        }
+      ]
+    }
+  ]
+}
