@@ -30,7 +30,7 @@ What holds at a water on a day is put together from up to four places:
 
 The tables of closed seasons, sizes and catch limits are scanned pictures in the PDFs, without text.
 
-The PDF of the still waters also marks some waters with symbols, which a text export of it leaves out. A key stands for one that the club's office hands out, says the PDF "Gewässerordnung". The three Dalumer Teiche (734, 735, 736) have it, and their pages do not mention it.
+The PDF of the still waters also marks some waters with symbols, which a text export of it leaves out. A key stands for one that the club's office hands out, says the PDF "Gewässerordnung". The three Dalumer Teiche (734, 735, 736) have it, and their pages do not mention it. So have 721, 740, 748, 755 and 770, whose pages do not mention it either. Where bait boats are allowed, a water has the symbol of one: of the eight lakes below, 721, 740, 748, 755, 765 and 770.
 
 ## The fish
 
@@ -52,11 +52,13 @@ Read again on 2026-12-27: the scanned tables of the four PDFs "Schonzeiten", "Mi
 | Closed for part of the year | Düte and Nette (172): 15 October to 15 March |
 | Other bait and rods for part of the year | Düte: 16 March to 15 May one rod, artificial lures only |
 | A weekday | Hase 145 and 148: no fishing on Tuesdays in November and December |
-| Night, from sunset to sunrise | Riesenfoot (506), Lordsee (540), Schlichthorster Teich (732), the larger two Dalumer Teiche (734, 735): never at night; Alfsee: depends on section and month; Hunte 152: a part of the west bank in May and June |
+| Night, from sunset to sunrise | Riesenfoot (506), Lordsee (540), Schlichthorster Teich (732), the larger two Dalumer Teiche (734, 735): never at night; Alfsee: Stretches 1 and 5 never, the others not from 1 October to 31 March; Hunte 152: a part of the west bank in May and June |
 | One bank of the river | Hunte 152: the east bank from 1 July to 31 October, the west bank in three sections with three periods; Nette 171: the left bank between two points closed from 15 October to 1 June; Hase 142: the bank on the side of the manor, which its sketch names as the left one, closed from October to December; Nonnenbach 180: the right bank alone, which only the PDF says |
 | A closed section | Hunte: around the weir "An der Oelmühle"; Hase 143: along the railway; Recker Aa 112: several, which only its sketch and the signs show, with fishing from the north bank alone at one place |
 | Numbered sections | Alfsee: sections 1 to 6 |
-| A part of a lake for part of the year | Kronensee: the bathing bay from 15 May to 15 September; Linner See: boats in its right-hand part |
+| Marked parts of the shore alone | both Heideseen (720, 721); Stockumer See: on the east and south shore |
+| A part of a lake for part of the year | Kronensee: the bathing bay from 15 May to 15 September; Linner See: no boats in its right-hand part until 30 June |
+| A season for boats | Kronensee, Linner See and Niedringhaussee: 16 May to 31 January; Schleptruper See: belly boats alone |
 | Gear, bait, tents, boats, parking | many still waters |
 | Only a sign on site says so | hunting days at the Stockumer See, folding signs at the Kronensee, "note the signs" |
 
@@ -79,7 +81,7 @@ The last kind cannot be computed from a date. The exact ends of closed sections 
 - Where a stretch begins and ends is in the club's text and sketches, by bridges, streets and distances. It has to be placed by hand, once per stretch.
 - How the stretches were placed is below.
 - The old app has a point for each water, and lines only for 6 canal stretches.
-- Compared with OpenStreetMap on 2026-12-27, all but 4 of these points lie on their water. 149 lies in the Hase beside the pond, 180 below the end of its 650 m, 303 and 304 beside the canal. That of 125 lies on it, but in the part that the app closes all year, so the app has the bridge of the K 149 below the Mammutsee instead. The club's page of 560 links to the point of 506.
+- Compared with OpenStreetMap on 2026-12-27, all but 4 of these points lie on their water. 149 lies in the Hase beside the pond, 180 below the end of its 650 m, 303 and 304 beside the canal. That of 125 lies on it, but in the part that the app closes all year, so the app has the bridge of the K 149 below the Mammutsee instead. Those of 505, 721 and 770 lie on their lake, but nearest to a shore that is closed all year, so the app has a point off the open one: Abschnitt 4 at the Alfsee, the south-western shore at the large Heidesee, and the eastern shore at the Stockumer See. The club's page of 560 links to the point of 506.
 - Two waters cross the state border: 144 begins in North Rhine-Westphalia and ends in Lower Saxony, where its point is, and 301, whose point is in North Rhine-Westphalia, continues into Lower Saxony.
 
 ### The ends of the stretches
@@ -255,7 +257,7 @@ Where an end is only in a sketch, the sketch was fitted to OpenStreetMap's cours
 
 An end is marked as approximate where only a sketch, OpenStreetMap or an aerial image shows it, where the text gives it as "about" so many metres or doesn't say from where, and where the sources differ on it. A stretch with such an end is approximate in the Rule book, also where the end is at a bridge or where the river parts: no text confirms it, so the signs count there. The descriptions in the Rule book give some of these ends by their distance from a bridge or a weir, measured along the river's line.
 
-Their rules, as version 8 of the Rule book has them, with "none of its own" as at the streams. "General rules" are the [PDF of the permit's general rules](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf) of December 2025. All were compared with the pages and the PDFs on 2026-12-27.
+Their rules, as version 9 of the Rule book has them, with "none of its own" as at the streams. "General rules" are the [PDF of the permit's general rules](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf) of December 2025. All were compared with the pages and the PDFs on 2026-12-27.
 
 | Water | Rules | From |
 | --- | --- | --- |
@@ -302,7 +304,7 @@ Their rules, as version 8 of the Rule book has them, with "none of its own" as a
 
 What the sources leave open there, and what the app does:
 
-- **The ramp of 115.** The club closes 50 m above and below "the ramp" (Sohlgleite) without saying which. The app closes the one in Atter, 250 m above the Birkenallee: the state's terrain model has the river fall by 1.3 m there, and the aerial image shows rough water on both sides of the bridge of a track. That it is the one the club means is an assumption. The model has more such steps outside the closed parts, which the app doesn't mark: 1.5 m about 550 m below the start of 115, where trees hide the river in the image, 0.9 m at the Von-Galen-Straße and in the wood 1.05 km above the Lengericher Landstraße, and 0.7 m about 480 m above the ramp in Atter. The note of the Rule says to keep the distance at every other ramp too.
+- **The ramp of 115.** The club closes 50 m above and below "the ramp" (Sohlgleite) without saying which. The app closes the one in Atter, 250 m above the Birkenallee: the state's terrain model has the river fall by 1.3 m there, and the aerial image shows rough water on both sides of the bridge of a track. That it is the one the club means is an assumption. The model has more such steps outside the closed parts, which the app doesn't mark: 1.5 m about 550 m below the start of 115, where trees hide the river in the image, 0.9 m at the Von-Galen-Straße and in the wood 1.05 km above the Lengericher Landstraße, and 0.7 m about 480 m above the ramp in Atter. The text of the Rule says to keep the distance at every other ramp too.
 - **The end of 115.** The page and the PDF of December 2025 have 115 end, and 118 begin, at the border of the states. The sketches of both change from 115 to 118 at the bridge of the Birkenallee, 1.9 km above. The app follows the page and the PDF, which agree and of which the PDF is the newest source. The part between is a stretch of its own at 115, and its description says that the sketches count it to 118, as that of the first stretch of 118 does. It has no ban, since fishing is allowed there by each source, in the same periods and with the same limits on rods. Only the fish differ, by the state: the zander has its closed season from 15 March to 15 May in Lower Saxony, where this part lies, and from 1 April to 31 May in North Rhine-Westphalia.
 - **The side arm of 148.** The club closes a fenced side arm on the west bank of the Hase without its place. Between the two ends of 148, two arms open into the river on that bank, 400 m and 1.2 km below the K 138. The aerial image shows no fence, so the app closes both until somebody has seen it. Their lines are drawn by hand through OpenStreetMap's outlines, the ways 241667986 and 1357157069: the upper one from the northern end of its outline, and the lower one from the south-eastern end, each down to its mouth.
 - **Two arms at Wersen (118).** Below the Eversburger Straße the Düte parts. Tüchters Mühle is on the eastern arm, which the app follows. The club doesn't name the western one, at the Mühle Kluth, so the app has no line there.
@@ -312,6 +314,59 @@ What the sources leave open there, and what the app does:
 - **Rods from 16 May to 14 October.** At 115, 118 and 172 two rods are allowed then, or one of several other things. That limits rods for a part of the year, so these waters are limited in that time and never open.
 - **The crayfish net of 172.** The page and the Permit allow one from 16 May. The board's order of 26 November 2025 forbids to catch crayfish that are not native there, so the app leaves the net out and says so in a note.
 - **The service road of 504.** From the Dreihorstbrücke to the south, the page allows it with the badge west of the railway side, and the PDF on the side of the railway. In the sketch the railway runs west of the feeder, so the app has the road on the west bank.
+
+## The rules of eight lakes
+
+These are the lakes with parts of their own, with seasons for boats or with hunting days, as version 8 of the Rule book has them. All were compared on 2026-12-27 with their pages, their sketches, and three PDFs of December 2025: the entries of the [still waters](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf) ("PDF" below), the [use of boats](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512bootsbenutzung.pdf) ("boats PDF") and the ["Gewässerordnung"](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf). The other sources are the board's orders [19](https://www.nwaev.de/index.php?section=weisu&id=19) and [52](https://www.nwaev.de/index.php?section=weisu&id=52), the news items [369](https://www.nwaev.de/index.php?section=artikel&id=369) and [400](https://www.nwaev.de/index.php?section=artikel&id=400), and the ticker's notice [253](https://www.nwaev.de/index.php?section=tick&id=253).
+
+| Water | Rules | From |
+| --- | --- | --- |
+| 505 Alfsee | Stretches 1 and 5: closed from 1 October to 31 March, and at night all year | page |
+| 505 | Stretches 2, 3, 4 and 6: closed at night from 1 October to 31 March | page |
+| 505 | The rest of the shore: closed all year | page |
+| 505 | At the Reservebecken, a basin beside the lake, fishing is forbidden | page |
+| 505 | From the shore alone, no bait boats; no groundbait in advance; no jetties; spare the plants; bring in no plants and no foreign fish | page |
+| 505 | Access: do not enter or wade in the lake, keep off the overflow sill and the Ausgleichsbauwerk, and off unpaved ground outside the Stretches | page |
+| 505 | On site: signs at the ends of the Stretches and on the way in | page |
+| 505 | On site: changing areas with dogs that guard sheep are closed | ticker 253, of 30 August 2026 |
+| 720 Heidesee (kleiner) | Marked parts of the shore alone; the rest is closed all year and not to be entered | page, which refers to that of 721 |
+| 720 | Maggots and worms alone, as bait and as groundbait | page |
+| 720 | No bait boats | PDF, by the symbol it does not have |
+| 721 Heidesee (großer) | Marked parts of the shore alone; the rest is closed all year and not to be entered | page and sketch |
+| 721 | Bait boats are allowed | page |
+| 721 | A key for some of the car parks | PDF and sketch |
+| 721 | A new car park on the south shore, opposite the Wiemannsweg, behind a locked barrier; the key has to be ordered from the office, against a deposit; drive no farther than that | news 400, of 2 December 2026 |
+| 720, 721 | Access over the Schierloher Weg alone; park on signed car parks alone, with the club's badge; keep off the premises of the sand works; no fire and no grill; the banks can break off | page of 721 and PDF |
+| 720, 721 | On site: signs at the ends of the marked parts and on the way in | page |
+| 740 Kronensee | The bathing bay is closed from 15 May to 15 September | page and PDF |
+| 740 | On site: from May to September, folding signs close the shore at the campsite and the restaurant | page and PDF |
+| 740 | From May to September the campsite is open to members alone, and only to fish | page |
+| 740 | Boats and belly boats from 16 May to 31 January; from 15 May to 15 September only east of the buoys, bait boats too; otherwise bait boats are allowed | page, boats PDF, sketch and news 369 |
+| 740 | Access over the Langelager Straße alone; a key | PDF |
+| 748 Linner See | The planted shallow zone south of the peninsula is closed all year, not to be entered, and closed to boats | order 52, with the "Gewässerordnung" on spawning grounds |
+| 748 | Boats and belly boats from 16 May to 31 January, until 30 June not in the right-hand part as seen from the clubhouse; bait boats are allowed | page and boats PDF |
+| 748 | The small pond in the north-east is not part of the lake | sketch |
+| 755 Niedringhaussee | Boats and belly boats from 16 May to 31 January; bait boats are allowed | page and boats PDF |
+| 755 | Access: drive up to the barrier sign alone | page |
+| 765 Schleptruper See | Belly boats from 16 June to 31 January, and no other boats; bait boats are allowed | page; the PDFs for the other boats |
+| 770 Stockumer See | The marked part of the east and south shore alone; the rest is closed all year | page, PDF and sketch |
+| 770 | On site: closed on hunting days, which only the signs tell; signs at the ends of the marked part | page and PDF |
+| 770 | Access through the eastern gate alone; bait boats are allowed | page and PDF |
+| 740, 748, 755 | On a boat: at most 2 persons, members alone fish, the member's number on both sides, a white light in the dark, no alcohol | order 19, of 11 May 2012 |
+| 748, 755, 770 | A key | PDF |
+
+What the sources leave open, or say differently:
+
+- **505**: the page describes the Stretches in words and the sketch shows them. A portrait of the lake of 2008 has other ones and is out of date. The banks of the feeder above the Dreihorstbrücke are the water 504.
+- **720**: the page says that the rules of 721 hold here too, so fishing is allowed on marked parts alone. No sketch shows them, so the ends are approximate in the app, and only the signs tell them. The page of 721 allows bait boats, while the PDF gives 720 no symbol of one, without which they are forbidden. The app follows the PDF, the stricter source.
+- **720, 721**: the page allows the Schierloher Weg alone, the sketch of February 2026 the Eckholtweg too. The news of December 2026 adds the car park on the south shore, which has a way in of its own. The app follows the page, and a note names the others.
+- **721, the car park on the south shore**: the sketch of February 2026 already marks one at this spot, in the colour for those that need no key. The news of 2 December 2026 has a barrier there with the club's lock, whose key the office hands out. The app follows the news, the newer source, with a note.
+- **740, the signs**: page and PDF have them from May to September, the sketch from 15 May to 15 September. The app has the longer time. The news 369, of 25 May 2025, says that the permit forbids fishing at the campsite for the whole bathing season. The PDF of December 2025, which is newer, forbids it only while the signs say so, and the app follows it, with a note.
+- **740, the way in**: the PDF allows the Langelager Straße alone, while the page names a car park there and two at other streets. The app follows the PDF, with a note.
+- **740, 748, 755**: an older [leaflet on boats](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/nwa-bootsangeln.pdf) still has the season from 1 September to 31 December. Pages and PDFs agree on the newer one.
+- **748**: the page does not mention the shallow zone. The board's order of 30 April 2018 makes it a spawning ground and forbids to enter it, and the "Gewässerordnung" forbids fishing at such a place.
+- **765**: the page starts the season on 16 June, both PDFs of December 2025 on 16 May. The page has no date. The Web Archive's copies have 1 July to 31 December until May 2024, and the present dates by 17 June 2026, so it is open which one is newer. The app follows the page, the stricter source, until the User or the Permit of 2027 settles it.
+- **770**: the sketch forbids the north shore. How far the marked part reaches, only the signs tell, so its ends are approximate.
 
 ## The news
 

@@ -109,11 +109,12 @@ extension ShippedRuleBookTests {
   }
 
   /// A length alone, such as "about 120 m below the ponds", reads as a distance and
-  /// names no end.
+  /// names no end. At a lake, a Stretch is a part of its shore, which the description
+  /// names.
   @Test func aDescriptionSaysWhereItsStretchBeginsAndEnds() throws {
     let words = [" bis ", "Die letzten", "enden", "anfangen", "zwischen", "Zwischen", "Der ganze"]
 
-    for water in try waters() {
+    for water in try waters() where water.kind == .river {
       for stretch in water.stretches {
         #expect(
           words.contains { stretch.description.contains($0) },

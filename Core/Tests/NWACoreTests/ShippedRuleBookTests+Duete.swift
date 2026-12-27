@@ -69,15 +69,19 @@ extension ShippedRuleBookTests {
   }
 
   /// The club closes one without saying which. The app has it where the river falls
-  /// over one, and says so.
-  @Test func atTheRampTheBankIsClosedTooAndANoteSaysThatTheClubDoesNotNameIt() throws {
+  /// over one, says so where it describes the Stretch, and asks for the same distance
+  /// at every other.
+  @Test func atTheRampTheBankIsClosedTooAndItsStretchSaysThatTheClubDoesNotNameIt() throws {
     let rule = try #require(
       try water(115).rules?.first { $0.stretches == ["Sohlgleite in Atter"] })
 
     #expect(rule.kind == .ban)
-    #expect(rule.text.contains("Ufer"))
-    let note = try #require(rule.note)
-    for word in ["50 m", "nennt", "Schilder"] { #expect(note.contains(word)) }
+    for words in ["Ufer", "jeder anderen Sohlgleite", "50 m", "Schilder"] {
+      #expect(rule.text.contains(words), "\(words)")
+    }
+    let ramp = try #require(
+      try water(115).stretches.first { $0.name == "Sohlgleite in Atter" })
+    #expect(ramp.description.contains("nennt keinen Ort"))
   }
 
   @Test func atTheDuete115ASignClosesTheRightBankWhileThereIsHunting() throws {

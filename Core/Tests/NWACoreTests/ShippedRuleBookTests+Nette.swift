@@ -104,12 +104,13 @@ extension ShippedRuleBookTests {
   }
 
   /// The club closes every bypass, and names none of them.
-  @Test func atTheBypassANoteSaysThatTheOthersAreClosedToo() throws {
-    let rule = try #require(
-      try water(171).rules?.first { $0.stretches == ["Umgehungsgerinne an der Nackten Mühle"] })
+  @Test func theStretchOfTheBypassSaysThatTheOthersAreClosedToo() throws {
+    let name = "Umgehungsgerinne an der Nackten Mühle"
+    let rule = try #require(try water(171).rules?.first { $0.stretches == [name] })
+    let bypass = try #require(try water(171).stretches.first { $0.name == name })
 
     #expect(rule.kind == .ban)
-    #expect(rule.note?.contains("alle Umgehungsgerinne") ?? false)
+    #expect(bypass.description.contains("alle Umgehungsgerinne"))
   }
 
   // MARK: The Nette 172

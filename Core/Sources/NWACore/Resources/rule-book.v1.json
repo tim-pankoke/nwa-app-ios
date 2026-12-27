@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": 8,
+  "version": 9,
   "ruleBooks": [
     {
       "season": 2027,
@@ -655,7 +655,7 @@
             },
             {
               "name": "Sohlgleite in Atter",
-              "description": "Von 50 m oberhalb bis 50 m unterhalb der Sohlgleite, einer flachen Rampe im Fluss unter der Brücke eines Feldwegs in Atter, 250 m vor der Birkenallee.",
+              "description": "Von 50 m oberhalb bis 50 m unterhalb der Sohlgleite, einer flachen Rampe im Fluss unter der Brücke eines Feldwegs in Atter, 250 m vor der Birkenallee. Die NWA sperrt „die Sohlgleite“ und nennt keinen Ort. Eingezeichnet ist die in Atter.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.28948,
@@ -715,7 +715,7 @@
                 }
               ],
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=115&gewaess=fliess",
-              "note": "Die Seite der NWA verlangt nur Kunstköder und verbietet diese Nachbildungen. Der Erlaubnisschein vom Dezember 2025 erlaubt nur das Spinnfischen und das Fliegenfischen. Die App nennt beides."
+              "note": "Die Seite der NWA verlangt nur Kunstköder und verbietet diese Nachbildungen. Der Erlaubnisschein vom Dezember 2025 erlaubt nur das Spinnfischen und das Fliegenfischen. Die App folgt beiden."
             },
             {
               "text": "Höchstens 2 Ruten mit beliebigem Köder, oder stattdessen 1 Spinnrute, 1 Senke oder 1 Krebsteller.",
@@ -772,13 +772,12 @@
               "note": "Am Wilkenbach sperrt die NWA im Text ihrer Skizze nur etwa 100 m und zeichnet 280 m ein. Die App folgt der längeren Strecke."
             },
             {
-              "text": "Angeln verboten. Auch das Ufer und das Wasser nicht betreten.",
+              "text": "Angeln verboten. Auch das Ufer und das Wasser nicht betreten. An jeder anderen Sohlgleite der Düte ebenso 50 m Abstand halten und auf Schilder achten.",
               "kind": "ban",
               "stretches": [
                 "Sohlgleite in Atter"
               ],
-              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=115&gewaess=fliess",
-              "note": "Die NWA sperrt 50 m oberhalb und 50 m unterhalb „der Sohlgleite“ und nennt keinen Ort. Eingezeichnet ist die in Atter. An jeder anderen Sohlgleite der Düte denselben Abstand halten und auf Schilder achten."
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=115&gewaess=fliess"
             },
             {
               "text": "Angeln verboten, solange dort gejagt wird. Schilder am Ufer weisen darauf hin.",
@@ -899,7 +898,7 @@
                 }
               ],
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=118&gewaess=fliess",
-              "note": "Die Seite der NWA verlangt nur Kunstköder und verbietet diese Nachbildungen. Der Erlaubnisschein vom Dezember 2025 erlaubt nur das Spinnfischen und das Fliegenfischen. Die App nennt beides."
+              "note": "Die Seite der NWA verlangt nur Kunstköder und verbietet diese Nachbildungen. Der Erlaubnisschein vom Dezember 2025 erlaubt nur das Spinnfischen und das Fliegenfischen. Die App folgt beiden."
             },
             {
               "text": "Höchstens 2 Ruten mit beliebigem Köder, oder stattdessen 1 Spinnrute, 1 Senke oder 1 Krebsteller.",
@@ -1260,7 +1259,7 @@
             },
             {
               "name": "Oberer Seitenarm unterhalb der K 138",
-              "description": "Der ganze Seitenarm am westlichen Ufer, der etwa 400 m hinter der Brücke der K 138 in die Hase mündet.",
+              "description": "Der ganze Seitenarm am westlichen Ufer, der etwa 400 m hinter der Brücke der K 138 in die Hase mündet. Die NWA sperrt einen eingezäunten Seitenarm an diesem Ufer und nennt keinen Ort. Dort liegen zwei. Die App sperrt beide, bis geklärt ist, an welchem der Zaun steht.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.61012,
@@ -1273,7 +1272,7 @@
             },
             {
               "name": "Unterer Seitenarm unterhalb der K 138",
-              "description": "Der ganze Seitenarm am westlichen Ufer mit seinen Teichen, der etwa 1,2 km hinter der Brücke der K 138 in die Hase mündet.",
+              "description": "Der ganze Seitenarm am westlichen Ufer mit seinen Teichen, der etwa 1,2 km hinter der Brücke der K 138 in die Hase mündet. Die NWA sperrt einen eingezäunten Seitenarm an diesem Ufer und nennt keinen Ort. Dort liegen zwei. Die App sperrt beide, bis geklärt ist, an welchem der Zaun steht.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.61394,
@@ -1307,8 +1306,7 @@
                 "Oberer Seitenarm unterhalb der K 138",
                 "Unterer Seitenarm unterhalb der K 138"
               ],
-              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=148&gewaess=fliess",
-              "note": "Die NWA sperrt einen eingezäunten Seitenarm am westlichen Ufer der Hase und nennt keinen Ort. Dort liegen zwei. Die App sperrt beide, bis geklärt ist, an welchem der Zaun steht."
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=148&gewaess=fliess"
             },
             {
               "text": "Schwarzmundgrundeln sind als tote Köderfische erlaubt.",
@@ -1962,7 +1960,7 @@
             },
             {
               "name": "Umgehungsgerinne an der Nackten Mühle",
-              "description": "Die Kleine Nette, vom Abzweig an Böhnes Mühlenteich südlich um die Nackte Mühle herum bis zur Mündung unterhalb der Mühle.",
+              "description": "Die Kleine Nette, vom Abzweig an Böhnes Mühlenteich südlich um die Nackte Mühle herum bis zur Mündung unterhalb der Mühle. Die NWA sperrt alle Umgehungsgerinne der Nette und benennt sie nicht. Eingezeichnet ist nur dieses. In OpenStreetMap fängt es weiter unten an als in der Skizze der NWA.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.30849,
@@ -2009,14 +2007,13 @@
               "stretches": [
                 "Umgehungsgerinne an der Nackten Mühle"
               ],
-              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=171&gewaess=fliess",
-              "note": "Die NWA sperrt alle Umgehungsgerinne der Nette und benennt sie nicht. Eingezeichnet ist nur dieses. In OpenStreetMap fängt es weiter unten an als in der Skizze der NWA."
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=171&gewaess=fliess"
             },
             {
               "text": "Höchstens 1 Rute, nur zum Spinnfischen oder Fliegenfischen und nur mit Kunstködern. Nachbildungen von Maden oder Würmern sind nicht erlaubt.",
               "kind": "rods-and-bait",
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=171&gewaess=fliess",
-              "note": "Die Seite der NWA verlangt nur Kunstköder und verbietet diese Nachbildungen. Der Erlaubnisschein vom Dezember 2025 erlaubt nur das Spinnfischen und das Fliegenfischen. Die App nennt beides."
+              "note": "Die Seite der NWA verlangt nur Kunstköder und verbietet diese Nachbildungen. Der Erlaubnisschein vom Dezember 2025 erlaubt nur das Spinnfischen und das Fliegenfischen. Die App folgt beiden."
             },
             {
               "text": "Nur Schonhaken oder Haken mit angedrücktem Widerhaken.",
@@ -2024,10 +2021,10 @@
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=171&gewaess=fliess"
             },
             {
-              "text": "Der Erlaubnisschein gilt nur an den eingezeichneten Ufern. Auch an Knollmeyers Mühle gilt er nicht, 50 m davor bis 50 m dahinter.",
+              "text": "Der Erlaubnisschein gilt nur an den eingezeichneten Ufern. Auch an Knollmeyers Mühle gilt er nicht, 50 m davor bis 50 m dahinter. Wo die kurzen Stücke enden, zeigen nur die Skizzen der NWA.",
               "kind": "other",
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=171&gewaess=fliess",
-              "note": "Oberhalb der Mühle nennt nur der Erlaubnisschein die 50 m, die Seite der NWA keinen Abstand. Wo die kurzen Stücke enden, zeigen nur die Skizzen der NWA."
+              "note": "Oberhalb der Mühle nennt nur der Erlaubnisschein vom Dezember 2025 die 50 m, die Seite der NWA keinen Abstand. Die App folgt dem Erlaubnisschein, der strengeren Angabe."
             },
             {
               "text": "Die Schilder am Wasser beachten.",
@@ -2071,7 +2068,7 @@
             },
             {
               "name": "Kloster St. Angela",
-              "description": "Etwa 210 m innerhalb der Umfriedung des Klosters, vom Anfang bis zum Ende seines Geländes.",
+              "description": "Etwa 210 m innerhalb der Umfriedung des Klosters, vom Anfang bis zum Ende seines Geländes. Wo sie anfängt und endet, zeigt nur die Skizze der NWA.",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.30078,
@@ -2118,7 +2115,7 @@
                 }
               ],
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=172&gewaess=fliess",
-              "note": "Die Seite der NWA verlangt nur Kunstköder und verbietet diese Nachbildungen. Der Erlaubnisschein vom Dezember 2025 erlaubt nur das Spinnfischen und das Fliegenfischen. Die App nennt beides."
+              "note": "Die Seite der NWA verlangt nur Kunstköder und verbietet diese Nachbildungen. Der Erlaubnisschein vom Dezember 2025 erlaubt nur das Spinnfischen und das Fliegenfischen. Die App folgt beiden."
             },
             {
               "text": "Höchstens 2 Ruten mit beliebigem Köder, oder stattdessen 1 Spinnrute oder 1 Senke.",
@@ -2143,8 +2140,7 @@
               "stretches": [
                 "Kloster St. Angela"
               ],
-              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=172&gewaess=fliess",
-              "note": "Die NWA sperrt den Fluss innerhalb der Umfriedung. Wo sie anfängt und endet, zeigt nur ihre Skizze."
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=172&gewaess=fliess"
             }
           ],
           "predatorRules": [],
@@ -2310,10 +2306,151 @@
           "kind": "still",
           "state": "lower-saxony",
           "place": {
-            "latitude": 52.48597,
-            "longitude": 7.97292
+            "latitude": 52.4895,
+            "longitude": 7.9835
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still",
+          "stretches": [
+            {
+              "name": "Abschnitt 1",
+              "description": "15 m am Nordufer, in der Bucht nahe der Nordwestecke."
+            },
+            {
+              "name": "Abschnitt 2",
+              "description": "Am Nordufer, von der Landspitze östlich von Abschnitt 1 bis vor das Ausgleichsbauwerk."
+            },
+            {
+              "name": "Abschnitt 3",
+              "description": "Am Nordostufer, vom Ausgleichsbauwerk bis vor die Vorschüttinsel."
+            },
+            {
+              "name": "Abschnitt 4",
+              "description": "Am Ostufer, von der Vorschüttinsel bis um den Riester Bootshafen herum."
+            },
+            {
+              "name": "Abschnitt 5",
+              "description": "200 m am Ostufer, von der Unterkante der Überlaufschwelle nach Norden."
+            },
+            {
+              "name": "Abschnitt 6",
+              "description": "Beide Ufer des Zuleiters, von der Dreihorstbrücke bis vor das Absetzbecken. Oberhalb der Brücke ist er das Gewässer Nr. 504."
+            },
+            {
+              "name": "Übriges Ufer",
+              "description": "Alles außerhalb der Abschnitte 1 bis 6, so das ganze Westufer, die Überlaufschwelle und das Absetzbecken."
+            }
+          ],
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "periods": [
+                {
+                  "from": "10-01",
+                  "to": "03-31"
+                }
+              ],
+              "stretches": [
+                "Abschnitt 1",
+                "Abschnitt 5"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+            },
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "atNight": true,
+              "stretches": [
+                "Abschnitt 1",
+                "Abschnitt 5"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+            },
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "periods": [
+                {
+                  "from": "10-01",
+                  "to": "03-31"
+                }
+              ],
+              "atNight": true,
+              "stretches": [
+                "Abschnitt 2",
+                "Abschnitt 3",
+                "Abschnitt 4",
+                "Abschnitt 6"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+            },
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "stretches": [
+                "Übriges Ufer"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+            },
+            {
+              "text": "Am Reservebecken neben dem Alfsee ist das Angeln verboten, auch am Durchleiter und an den anderen Wasserstellen. Es liegt nördlich der Straße von Alfhausen nach Rieste.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+            },
+            {
+              "text": "Schilder zeigen, wo die Abschnitte anfangen und enden. Außerhalb davon nicht angeln.",
+              "kind": "other",
+              "onSite": true,
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+            },
+            {
+              "text": "Nicht vorfüttern: vor dem Angeltag keine Futterplätze anlegen.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+            },
+            {
+              "text": "Nur vom Ufer aus angeln. Keine Köder- und Futterboote.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+            },
+            {
+              "text": "Den See nicht betreten und nicht durchwaten.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+            },
+            {
+              "text": "Überlaufschwelle und Ausgleichsbauwerk zum Angeln nicht betreten.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+            },
+            {
+              "text": "Unbefestigte Flächen außerhalb der Abschnitte weder betreten noch befahren.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+            },
+            {
+              "text": "Für die Zufahrt gelten eigene Schilder.",
+              "kind": "access",
+              "onSite": true,
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+            },
+            {
+              "text": "Auf den Dämmen und Weiden sind zeitweise wechselnde Bereiche gesperrt, in denen Herdenschutzhunde Schafe bewachen. Dort nicht hineingehen.",
+              "kind": "access",
+              "onSite": true,
+              "source": "https://www.nwaev.de/index.php?section=tick&id=253"
+            },
+            {
+              "text": "Den Bewuchs am Ufer schonen: keine Pflanzen entfernen oder zurückschneiden, auch nicht im Wasser. Keine Angelstege anlegen.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+            },
+            {
+              "text": "Keine Pflanzen und keine gebietsfremden Fische wie Graskarpfen einsetzen.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still"
+            }
+          ],
           "predatorRules": [
             {
               "text": "Kein Angeln auf Raubfische, keine Kunstköder (auch keine Fliegen) und keine toten Köderfische.",
@@ -2503,6 +2640,88 @@
             "longitude": 8.03425
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=720&gewaess=still",
+          "stretches": [
+            {
+              "name": "Markierte Angelstrecken",
+              "description": "Die Teile des Ufers, die Schilder als Angelstrecke ausweisen. Keine Skizze der NWA zeigt, wo sie liegen.",
+              "approximateEnd": true
+            },
+            {
+              "name": "Übriges Ufer",
+              "description": "Alles, was nicht als Angelstrecke markiert ist.",
+              "approximateEnd": true
+            }
+          ],
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "stretches": [
+                "Übriges Ufer"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=720&gewaess=still"
+            },
+            {
+              "text": "Dieses Ufer nicht betreten.",
+              "kind": "access",
+              "stretches": [
+                "Übriges Ufer"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still"
+            },
+            {
+              "text": "Schilder zeigen, wo die erlaubten Strecken anfangen und enden. Dahinter nicht angeln.",
+              "kind": "other",
+              "onSite": true,
+              "stretches": [
+                "Markierte Angelstrecken"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still"
+            },
+            {
+              "text": "Nur mit Maden und Würmern angeln und anfüttern.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=720&gewaess=still"
+            },
+            {
+              "text": "Keine Köder- und Futterboote.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf",
+              "note": "Im Erlaubnisschein vom Dezember 2025 fehlt bei diesem See das Zeichen für Köder- und Futterboote, ohne das sie verboten sind. Die Seite der NWA überträgt dagegen die Regeln des großen Heidesees, der sie erlaubt. Die App folgt der strengeren Angabe."
+            },
+            {
+              "text": "Zufahrt nur über den Schierloher Weg, der in Schierloh von der Glandorfer Straße nach Norden zum See führt. Nicht über die Heideringsiedlung fahren.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still",
+              "note": "Die Skizze der NWA erlaubt auch die Zufahrt über den Eckholtweg. Die App folgt dem Text ihrer Seite, der strengeren Angabe."
+            },
+            {
+              "text": "Für die Zufahrt gelten eigene Schilder.",
+              "kind": "access",
+              "onSite": true,
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=720&gewaess=still"
+            },
+            {
+              "text": "Nur auf den ausgeschilderten Parkplätzen parken, nur zum Angeln und mit gültiger Parkplakette der NWA. Sonst wird der Erlaubnisschein entzogen.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still"
+            },
+            {
+              "text": "Das Betriebsgelände der Firma Niehaus nicht betreten.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            },
+            {
+              "text": "Kein offenes Feuer und kein Grillen. Auch keinen Grill mitbringen.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            },
+            {
+              "text": "Vorsicht, Lebensgefahr: Das Ufer kann stellenweise abbrechen.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            }
+          ],
           "fish": {
             "species": [
               {
@@ -2535,10 +2754,95 @@
           "kind": "still",
           "state": "lower-saxony",
           "place": {
-            "latitude": 52.0978,
-            "longitude": 8.04158
+            "latitude": 52.0962,
+            "longitude": 8.0375
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still",
+          "stretches": [
+            {
+              "name": "Markierte Angelstrecken",
+              "description": "Nach der Skizze der NWA: das Nordufer bis vor den Sandabbau im Osten, der größte Teil der Ufer im Westen und die Bucht im Süden."
+            },
+            {
+              "name": "Übriges Ufer",
+              "description": "Nach der Skizze der NWA: das Westufer der Bucht im Nordwesten, das Laichschongebiet am Ostufer der Bucht im Südwesten mit dem kleinen Teich nördlich davon, das Südufer in der Seemitte und der ganze Osten mit dem Sandabbau."
+            }
+          ],
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "stretches": [
+                "Übriges Ufer"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still"
+            },
+            {
+              "text": "Dieses Ufer nicht betreten.",
+              "kind": "access",
+              "stretches": [
+                "Übriges Ufer"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still"
+            },
+            {
+              "text": "Schilder zeigen, wo die erlaubten Strecken anfangen und enden. Dahinter nicht angeln.",
+              "kind": "other",
+              "onSite": true,
+              "stretches": [
+                "Markierte Angelstrecken"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still"
+            },
+            {
+              "text": "Köder- und Futterboote sind erlaubt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still"
+            },
+            {
+              "text": "Zufahrt nur über den Schierloher Weg, der in Schierloh von der Glandorfer Straße nach Norden zum See führt. Nicht über die Heideringsiedlung fahren.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still",
+              "note": "Die Skizze der NWA erlaubt auch die Zufahrt über den Eckholtweg. Die App folgt dem Text ihrer Seite, der strengeren Angabe. Eine Nachricht der NWA vom 2. Dezember 2026 nennt zudem den neuen Stellplatz am Südufer, der einen eigenen Zugang hat."
+            },
+            {
+              "text": "Für die Zufahrt gelten eigene Schilder.",
+              "kind": "access",
+              "onSite": true,
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still"
+            },
+            {
+              "text": "Nur auf den ausgeschilderten Parkplätzen parken, nur zum Angeln und mit gültiger Parkplakette der NWA. Sonst wird der Erlaubnisschein entzogen.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=721&gewaess=still"
+            },
+            {
+              "text": "Für einige Parkplätze wird ein Schlüssel gebraucht. Es gibt ihn in der Geschäftsstelle der NWA.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            },
+            {
+              "text": "Der Stellplatz am Südufer liegt gegenüber dem Wiemannsweg hinter einer verschlossenen Schranke. Den Schlüssel gibt es auf Bestellung und gegen Pfand in der Geschäftsstelle der NWA. Nicht über den Stellplatz hinaus fahren.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=artikel&id=400",
+              "note": "Die Skizze der NWA vom Februar 2026 zeigt an dieser Stelle einen Parkplatz, für den man keinen Schlüssel braucht. Die App folgt der neueren Nachricht der NWA vom 2. Dezember 2026."
+            },
+            {
+              "text": "Das Betriebsgelände der Firma Niehaus nicht betreten.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            },
+            {
+              "text": "Kein offenes Feuer und kein Grillen. Auch keinen Grill mitbringen.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            },
+            {
+              "text": "Vorsicht, Lebensgefahr: Das Ufer kann stellenweise abbrechen.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            }
+          ],
           "fish": {
             "species": [
               {
@@ -2796,6 +3100,110 @@
             "longitude": 8.23676
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=740&gewaess=still",
+          "stretches": [
+            {
+              "name": "Badebucht",
+              "description": "Die Bucht im Südwesten mit dem Naturfreibad."
+            },
+            {
+              "name": "Campingplatz und Gaststätte",
+              "description": "Die Ufer am Campingplatz, an der Gaststätte und am FKK- und Hundestrand, auf beiden Seiten der Badebucht."
+            },
+            {
+              "name": "Übriges Ufer",
+              "description": "Vom östlichen Ende des Campingplatzes am Nordufer über das ganze Ostufer bis zum Parkplatz an der Straße Zum Kronensee im Süden."
+            }
+          ],
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "periods": [
+                {
+                  "from": "05-15",
+                  "to": "09-15"
+                }
+              ],
+              "stretches": [
+                "Badebucht"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=740&gewaess=still"
+            },
+            {
+              "text": "Wenn Schilder mit einem Angelverbot aufgeklappt sind, ist das Angeln verboten. Die Verwaltung des Kronensees sperrt das Ufer damit zeitweise für den Badebetrieb.",
+              "kind": "ban",
+              "periods": [
+                {
+                  "from": "05-01",
+                  "to": "09-30"
+                }
+              ],
+              "onSite": true,
+              "stretches": [
+                "Campingplatz und Gaststätte"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=740&gewaess=still",
+              "note": "Die Seite der NWA und der Erlaubnisschein vom Dezember 2025 nennen die Zeit von Mai bis September, die Skizze der NWA nur den 15. Mai bis 15. September. Die App folgt der strengeren Angabe. Eine Nachricht der NWA vom 25. Mai 2025 spricht am Campingplatz sogar von einem Angelverbot für die ganze Badesaison. Der neuere Erlaubnisschein nennt es nur zeitweise."
+            },
+            {
+              "text": "Nur Mitglieder der NWA dürfen das Gelände betreten, und nur zum Angeln. Baden und Zelten sind hier nicht erlaubt, auch nicht für ihre Familien.",
+              "kind": "access",
+              "periods": [
+                {
+                  "from": "05-01",
+                  "to": "09-30"
+                }
+              ],
+              "stretches": [
+                "Campingplatz und Gaststätte"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=740&gewaess=still"
+            },
+            {
+              "text": "Boote und Belly-Boote sind nur in dieser Zeit erlaubt, nur zum Angeln und ohne Motor. Vorher in der Geschäftsstelle der NWA anmelden und sich über die aktuellen Bootsregeln informieren.",
+              "kind": "boats",
+              "periods": [
+                {
+                  "from": "05-16",
+                  "to": "01-31"
+                }
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=740&gewaess=still",
+              "note": "Ein Merkblatt der NWA von 2012 nennt für Boote nur die Zeit vom 1. September bis 31. Dezember. Die App folgt der Seite des Gewässers und dem neueren Erlaubnisschein vom Dezember 2025."
+            },
+            {
+              "text": "Nur östlich der Bojenkette fahren: Vor der Badebucht, der Gaststätte und dem Campingplatz sind Boote, Belly-Boote, Köder- und Futterboote verboten.",
+              "kind": "boats",
+              "periods": [
+                {
+                  "from": "05-15",
+                  "to": "09-15"
+                }
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=740&gewaess=still"
+            },
+            {
+              "text": "Köder- und Futterboote sind erlaubt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=740&gewaess=still"
+            },
+            {
+              "text": "Auf einem Boot sind höchstens 2 Personen, und nur Mitglieder der NWA angeln. Die Mitgliedsnummer steht auf beiden Seiten so groß, dass man sie vom Ufer aus mit einem Fernglas lesen kann. In der Dämmerung und im Dunkeln ein weißes Licht führen, das von allen Seiten zu sehen ist. Kein Alkohol und keine anderen Rauschmittel. Es gelten sinngemäß die Regeln der Binnenschifffahrt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=weisu&id=19"
+            },
+            {
+              "text": "Zufahrt nur über die Langelager Straße.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf",
+              "note": "Die Seite der NWA nennt neben dem Parkplatz an der Langelager Straße je einen an der Felsener Straße und an der Straße Zum Kronensee. Die App folgt dem Erlaubnisschein vom Dezember 2025, der strengeren Angabe."
+            },
+            {
+              "text": "Für den Zugang wird ein Schlüssel gebraucht. Es gibt ihn in der Geschäftsstelle der NWA.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            }
+          ],
           "fish": {
             "species": [
               {
@@ -2843,6 +3251,86 @@
             "longitude": 8.22853
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=748&gewaess=still",
+          "stretches": [
+            {
+              "name": "Flachwasserzone",
+              "description": "Der bepflanzte, flache Bereich an der Südseite der Halbinsel, westlich des Vereinshauses. Er ist Laichschonbezirk."
+            },
+            {
+              "name": "Übriger See",
+              "description": "Alle Ufer und das Wasser außerhalb der Flachwasserzone."
+            }
+          ],
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "stretches": [
+                "Flachwasserzone"
+              ],
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf",
+              "note": "Eine Weisung der NWA vom 30. April 2018 hat diesen Teil zum Laichschonbezirk erklärt, und an einem solchen verbietet der Erlaubnisschein das Angeln. Die Seite des Sees erwähnt ihn nicht. Die App folgt der strengeren Weisung."
+            },
+            {
+              "text": "Die Flachwasserzone nicht betreten und nicht durchwaten.",
+              "kind": "access",
+              "stretches": [
+                "Flachwasserzone"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=weisu&id=52"
+            },
+            {
+              "text": "Boote und Belly-Boote dürfen nicht in die Flachwasserzone.",
+              "kind": "boats",
+              "stretches": [
+                "Flachwasserzone"
+              ],
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf"
+            },
+            {
+              "text": "Boote und Belly-Boote sind nur in dieser Zeit erlaubt, nur zum Angeln und ohne Motor. Vorher in der Geschäftsstelle der NWA anmelden und sich über die aktuellen Bootsregeln informieren.",
+              "kind": "boats",
+              "periods": [
+                {
+                  "from": "05-16",
+                  "to": "01-31"
+                }
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=748&gewaess=still",
+              "note": "Ein Merkblatt der NWA von 2012 nennt für Boote nur die Zeit vom 1. September bis 31. Dezember. Die App folgt der Seite des Gewässers und dem neueren Erlaubnisschein vom Dezember 2025."
+            },
+            {
+              "text": "Boote und Belly-Boote dürfen noch nicht in den rechten Teil des Sees. Vom Vereinshaus aus gesehen fängt er an der Landzunge an.",
+              "kind": "boats",
+              "periods": [
+                {
+                  "from": "05-16",
+                  "to": "06-30"
+                }
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=748&gewaess=still"
+            },
+            {
+              "text": "Köder- und Futterboote sind erlaubt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=748&gewaess=still"
+            },
+            {
+              "text": "Auf einem Boot sind höchstens 2 Personen, und nur Mitglieder der NWA angeln. Die Mitgliedsnummer steht auf beiden Seiten so groß, dass man sie vom Ufer aus mit einem Fernglas lesen kann. In der Dämmerung und im Dunkeln ein weißes Licht führen, das von allen Seiten zu sehen ist. Kein Alkohol und keine anderen Rauschmittel. Es gelten sinngemäß die Regeln der Binnenschifffahrt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=weisu&id=19"
+            },
+            {
+              "text": "Der kleine Teich im Nordosten, an der Linner Landstraße, gehört nicht zum Linner See. Dort ist das Angeln verboten.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/06gewaesser/748/748_skizze.jpg"
+            },
+            {
+              "text": "Für den Zugang wird ein Schlüssel gebraucht. Es gibt ihn in der Geschäftsstelle der NWA.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            }
+          ],
           "fish": {
             "species": [
               {
@@ -2879,6 +3367,40 @@
             "longitude": 7.91325
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=755&gewaess=still",
+          "rules": [
+            {
+              "text": "Boote und Belly-Boote sind nur in dieser Zeit erlaubt, nur zum Angeln und ohne Motor. Vorher in der Geschäftsstelle der NWA anmelden und sich über die aktuellen Bootsregeln informieren.",
+              "kind": "boats",
+              "periods": [
+                {
+                  "from": "05-16",
+                  "to": "01-31"
+                }
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=755&gewaess=still",
+              "note": "Ein Merkblatt der NWA von 2012 nennt für Boote nur die Zeit vom 1. September bis 31. Dezember. Die App folgt der Seite des Gewässers und dem neueren Erlaubnisschein vom Dezember 2025."
+            },
+            {
+              "text": "Köder- und Futterboote sind erlaubt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=755&gewaess=still"
+            },
+            {
+              "text": "Auf einem Boot sind höchstens 2 Personen, und nur Mitglieder der NWA angeln. Die Mitgliedsnummer steht auf beiden Seiten so groß, dass man sie vom Ufer aus mit einem Fernglas lesen kann. In der Dämmerung und im Dunkeln ein weißes Licht führen, das von allen Seiten zu sehen ist. Kein Alkohol und keine anderen Rauschmittel. Es gelten sinngemäß die Regeln der Binnenschifffahrt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=weisu&id=19"
+            },
+            {
+              "text": "Den Weg nur bis zum Sperrschild befahren.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=755&gewaess=still"
+            },
+            {
+              "text": "Für den Zugang wird ein Schlüssel gebraucht. Es gibt ihn in der Geschäftsstelle der NWA.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            }
+          ],
           "fish": {
             "species": [
               {
@@ -2939,7 +3461,31 @@
             "latitude": 52.39396,
             "longitude": 8.03558
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=765&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=765&gewaess=still",
+          "rules": [
+            {
+              "text": "Belly-Boote sind nur in dieser Zeit erlaubt, nur zum Angeln und ohne Motor. Vorher in der Geschäftsstelle der NWA anmelden und sich über die aktuellen Bootsregeln informieren.",
+              "kind": "boats",
+              "periods": [
+                {
+                  "from": "06-16",
+                  "to": "01-31"
+                }
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=765&gewaess=still",
+              "note": "Im Erlaubnisschein vom Dezember 2025 beginnt die Zeit schon am 16. Mai. Weil offen ist, welche der beiden Angaben neuer ist, folgt die App der strengeren auf der Seite der NWA."
+            },
+            {
+              "text": "Außer Belly-Booten sind keine Boote zum Angeln erlaubt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512bootsbenutzung.pdf"
+            },
+            {
+              "text": "Köder- und Futterboote sind erlaubt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=765&gewaess=still"
+            }
+          ]
         },
         {
           "number": 770,
@@ -2947,10 +3493,62 @@
           "kind": "still",
           "state": "lower-saxony",
           "place": {
-            "latitude": 52.25959,
-            "longitude": 8.1573
+            "latitude": 52.2597,
+            "longitude": 8.1611
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=770&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=770&gewaess=still",
+          "stretches": [
+            {
+              "name": "Markierter Teil am Ost- und Südufer",
+              "description": "Am östlichen Teil des Sees: das Ostufer und das Südufer, jeweils bis zu den Schildern der NWA.",
+              "approximateEnd": true
+            },
+            {
+              "name": "Übriges Ufer",
+              "description": "Das ganze Nordufer und alles, was hinter den Schildern der NWA liegt.",
+              "approximateEnd": true
+            }
+          ],
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "stretches": [
+                "Übriges Ufer"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=770&gewaess=still"
+            },
+            {
+              "text": "Kein Angeln an Jagdtagen: Dann ist der ganze See gesperrt, auch der markierte Teil. Schilder am See kündigen sie an.",
+              "kind": "ban",
+              "onSite": true,
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=770&gewaess=still"
+            },
+            {
+              "text": "Schilder der NWA zeigen, wo der erlaubte Teil anfängt und endet. Dahinter nicht angeln.",
+              "kind": "other",
+              "onSite": true,
+              "stretches": [
+                "Markierter Teil am Ost- und Südufer"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=770&gewaess=still"
+            },
+            {
+              "text": "Köder- und Futterboote sind erlaubt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=770&gewaess=still"
+            },
+            {
+              "text": "Der See ist nur durch das Osttor an der Straße Gut Stockum zu erreichen.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=770&gewaess=still"
+            },
+            {
+              "text": "Für den Zugang wird ein Schlüssel gebraucht. Es gibt ihn in der Geschäftsstelle der NWA.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            }
+          ]
         },
         {
           "number": 775,

@@ -79,7 +79,9 @@ extension ShippedRuleBookTests {
 
     let rule = try #require(try water(148).rules?.first { $0.stretches == Set(arms) })
     #expect(rule.text.contains("betreten"))
-    #expect(rule.note?.contains("Zaun") ?? false)
+    for arm in try water(148).stretches.filter({ arms.contains($0.name) }) {
+      #expect(arm.description.contains("Zaun"), "\(arm.name)")
+    }
   }
 
   @Test func theSideArmsLieWestOfTheHase148() throws {
