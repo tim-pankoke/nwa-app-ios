@@ -75,6 +75,20 @@ _Avoid_: Database, dataset
 The User's comparison of a **Water**'s **Rules** with the club's sources, with its date. It lapses once those Rules change.
 _Avoid_: Verification, review
 
+### The club's website
+
+**Club page**:
+A page of the club's website on which the **Rules** rest: one of its three lists of **Waters**, the page of a Water, the list of the **Permit**'s PDFs, or the list of the **Board orders**. Its own text is what it says itself, without the ticker, the menus, the news and the events around it.
+_Avoid_: Source, which is where a single **Rule** comes from
+
+**Fingerprint**:
+A short code worked out from a text, which shows that the text has changed without holding any of it. The repo keeps one of each **Club page**'s own text.
+_Avoid_: Hash, checksum
+
+**Weekly check**:
+The comparison of every **Club page** with its last known **Fingerprint**, once a week on GitHub. It names the pages that are changed, new or missing in an issue, and changes no **Rule**.
+_Avoid_: **Check** alone, which is the User's
+
 ### News
 
 **News item** (Nachricht):
