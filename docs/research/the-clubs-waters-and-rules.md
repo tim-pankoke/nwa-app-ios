@@ -32,6 +32,19 @@ The tables of closed seasons, sizes and catch limits are scanned pictures in the
 
 The PDF of the still waters also marks some waters with symbols, which a text export of it leaves out. A key stands for one that the club's office hands out, says the PDF "Gewässerordnung". The three Dalumer Teiche (734, 735, 736) have it, and their pages do not mention it.
 
+## The fish
+
+Read again on 2026-12-27: the scanned tables of the four PDFs "Schonzeiten", "Mindestmaße", "Entnahmefenster" and "Fangbeschränkung", the PDFs of the waters, all 53 pages of still waters and rivers, and the 11 orders of the board. The values are in the Rule book's document. What is easy to miss:
+
+- **The maximum sizes** hold at the waters whose name has the symbol of a window in the PDFs, which a text export leaves out: 151, 152, 720, 721, 740, 748 and 755. Their pages say so in words. A fish has to be larger than the one size and smaller than the other.
+- **Bait fish**: Barsch, Plötze, Güster and Rotfeder have no minimum size when taken as bait, says a footnote. The table of the maximum sizes, which has the Barsch too, has no such exception, so the app names none for it there.
+- **Lordsee (540)**: no carp may be kept. The PDF adds that each Wels has to be taken out and killed, without a season or a size, which the page does not mention.
+- **Mehner Teich (775)**: 1 carp and 1 tench a day.
+- **Hunte (151, 152)**: the PDFs of December 2025 allow 10 fish a day in all until 30 June. The club's news of 14 December 2026 on the Hunte drops the limit for 2027.
+- **Crayfish**: an order of the board of 26 November 2025 says that each Signalkrebs and Kamberkrebs caught has to be taken out. The Permit only gives them no minimum size. The same order forbids to catch crayfish at 171, 172, 734, 735 and 736, while the Permit and the page of 172 allow a crayfish net there from 16 May to 14 October. The app does not say so yet.
+- **Lures and dead bait**: beside the Alfsee, the Düte and the Nette, the page of 760 says that lures are allowed there, without a date and next to a rule on groundbait. The app does not take this for an exception from the general rule on predators, so its notice shows there in spring. For the Alfsee's feeder (504), the "Gewässerordnung" announces a special rule that neither its entry nor its page has.
+- **144** begins in North Rhine-Westphalia, and the app shows the seasons of Lower Saxony for all of it. The Permit does not say which hold there.
+
 ## The kinds of rule on the water pages
 
 | Kind | Example |
