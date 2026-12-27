@@ -39,6 +39,8 @@ public struct RuleBookDocument: Equatable, Sendable {
     return ruleBooks.first { $0.season == year } ?? ruleBooks.max { $0.season < $1.season }
   }
 
+  func hasRuleBook(for year: Int) -> Bool { ruleBooks.contains { $0.season == year } }
+
   /// The document that ships with the app, as it lies in the repo.
   public static func shippedData() throws(RuleBookDocumentError) -> Data {
     guard let file = Bundle.module.url(forResource: fileName, withExtension: nil),

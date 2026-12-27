@@ -8,6 +8,9 @@ public struct WaterSheet: Equatable, Sendable {
     public let title: String
     /// Why.
     public let text: String
+    /// The bans in the nights before and after a Picked day, each in a sentence with
+    /// its times.
+    public let nightBans: [String]
     /// Until when, where the app knows the Rules.
     public let nextChange: String?
     /// The web page that says more.
@@ -61,10 +64,10 @@ public struct WaterSheet: Equatable, Sendable {
     /// When it holds, or nothing where the signs alone say it.
     public let times: String?
     /// Says that it holds on the day, or in its night.
-    public let today: String?
+    public let holding: String?
     /// From when to when a Rule that holds at night only does so in this night, or
     /// by day in the coming one, where it holds on the day.
-    public let tonight: String?
+    public let nightTimes: String?
     /// The mark of an On-site Rule, with the request to heed the signs.
     public let signs: String?
     /// Where the sources disagree.
@@ -74,6 +77,9 @@ public struct WaterSheet: Equatable, Sendable {
   public let number: Int
   public let name: String
   public let numberAndKind: String
+  /// The Picked day that all of it is for, such as "Samstag, 3. Juli 2027", or none
+  /// where it is for now.
+  public let pickedDay: String?
   /// The colour and the symbol beside the answer: those of the Water's pin.
   public let look: WaterPin.Look
   public let answer: Answer
@@ -97,6 +103,7 @@ public struct WaterSheet: Equatable, Sendable {
     number = water.number
     name = water.name
     numberAndKind = "Nr. \(water.number) · \(water.kind.name)"
+    pickedDay = now.isOfPickedDay ? now.dayPart.day.start.germanWeekdayAndDay : nil
     look = WaterPin.Look(report?.status)
     answer = report.map { Answer($0, season: now.season) } ?? .avn
     lureNotice = now.lureNotice
@@ -119,6 +126,7 @@ extension WaterSheet.Answer {
   fileprivate init(_ report: StatusReport, season: Int) {
     title = report.status.name
     text = report.reason
+    nightBans = report.nightBans
     nextChange =
       report.status == .unknown
       ? nil
@@ -134,7 +142,7 @@ extension WaterSheet.Answer {
       An den Kanalstrecken gibt der Anglerverband Niedersachsen (AVN) den Erlaubnisschein aus \
       und macht die Regeln, nicht die NWA.
       """,
-    nextChange: nil,
+    nightBans: [], nextChange: nil,
     link: WebLink(
       title: "Regeln des AVN",
       address: URL(string: "https://www.av-nds.de/angeln/verbandsgewaesser/mittellandkanal")!))
@@ -169,7 +177,7 @@ extension WaterSheet.ListedStretch {
     let ofEachBank = rules.filter { rule in
       stretch.banks.allSatisfy { rule.holds(at: stretch, on: $0) }
     }
-    self.rules = ofEachBank.listed(in: now.dayPart)
+    self.rules = ofEachBank.listed(at: now)
     parts = reports.map { part in
       let ofThisBank = rules.filter {
         !ofEachBank.contains($0) && $0.holds(at: stretch, on: part.bank)
@@ -177,7 +185,7 @@ extension WaterSheet.ListedStretch {
       return WaterSheet.ListedPart(
         bank: part.bank.map(\.title), look: WaterPin.Look(part.report.status),
         answer: WaterSheet.Answer(part.report, season: now.season),
-        rules: ofThisBank.listed(in: now.dayPart))
+        rules: ofThisBank.listed(at: now))
     }
   }
 }
@@ -200,7 +208,7 @@ extension WaterSheet.RuleList {
     let ofTheWholeWater = hasStretches ? rules.filter { !$0.isOfAPart } : rules
     if ofTheWholeWater.isEmpty, !rules.isEmpty { return nil }
     title = "Regeln \(now.season)\(hasStretches ? " am ganzen Gewässer" : "")"
-    self.rules = ofTheWholeWater.listed(in: now.dayPart)
+    self.rules = ofTheWholeWater.listed(at: now)
     hint =
       rules.isEmpty
       ? "Dieses Gewässer hat keine eigenen Regeln. Es gelten die allgemeinen des Erlaubnisscheins."
@@ -208,22 +216,34 @@ extension WaterSheet.RuleList {
   }
 }
 
+extension WaterAtMoment {
+  /// The day of the moment, or its night, such as "heute Nacht" or, for a Picked
+  /// day, "am 15. Juni" or "in der Nacht zum 16. Juni".
+  fileprivate func dayInWords(atNight isAtNight: Bool) -> String {
+    let day = dayPart.day
+    guard isOfPickedDay else { return isAtNight ? "heute Nacht" : "heute" }
+    return isAtNight ? day.next.nightBefore : "am \(day.dayOfYear.text)"
+  }
+}
+
 extension [Rule] {
   /// As lines of a list, those that hold on the day first.
-  fileprivate func listed(in dayPart: DayPart) -> [WaterSheet.ListedRule] {
-    let holding = filter { $0.holds(on: dayPart.day) }
-    let others = filter { !$0.holds(on: dayPart.day) }
-    return (holding + others).map { WaterSheet.ListedRule($0, in: dayPart) }
+  fileprivate func listed(at now: WaterAtMoment) -> [WaterSheet.ListedRule] {
+    let day = now.dayPart.day
+    let holding = filter { $0.holds(on: day) }
+    let others = filter { !$0.holds(on: day) }
+    return (holding + others).map { WaterSheet.ListedRule($0, at: now) }
   }
 }
 
 extension WaterSheet.ListedRule {
-  fileprivate init(_ rule: Rule, in dayPart: DayPart) {
+  fileprivate init(_ rule: Rule, at now: WaterAtMoment) {
+    let dayPart = now.dayPart
     let holds = rule.holds(on: dayPart.day)
     text = rule.text
     times = rule.times ?? (rule.isOnSite ? nil : "Ganzjährig")
-    today = holds ? (rule.isAtNight ? "Gilt heute Nacht" : "Gilt heute") : nil
-    tonight =
+    holding = holds ? "Gilt \(now.dayInWords(atNight: rule.isAtNight))" : nil
+    nightTimes =
       holds && rule.isAtNight ? rule.timesTonight(in: dayPart).capitalizedAtItsStart : nil
     signs = rule.isOnSite ? "Regel vor Ort: Bitte die Schilder am Gewässer beachten." : nil
     note = rule.note

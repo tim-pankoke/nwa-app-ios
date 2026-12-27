@@ -60,6 +60,11 @@ extension DayPart {
   }
 }
 
+extension Day {
+  /// The night that ends on it, such as "in der Nacht zum 16. Juni".
+  var nightBefore: String { "in der Nacht zum \(dayOfYear.text)" }
+}
+
 extension Period {
   /// The period, such as "1. Juni bis 30. Juni".
   fileprivate var text: String { from == to ? from.text : "\(from.text) bis \(to.text)" }

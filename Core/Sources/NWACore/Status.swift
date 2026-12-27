@@ -31,6 +31,10 @@ public struct StatusReport: Equatable, Sendable {
   public let status: Status
   /// Why, in one German sentence.
   public let reason: String
+  /// On a Picked day the bans in the nights before and after it, each in one German
+  /// sentence with its times. A day that is closed itself names none, and neither
+  /// does today, whose Status turns with the night.
+  public let nightBans: [String]
   /// The first later moment of the Season at which the Status is another one, or
   /// none where the Season has no such moment left.
   public let nextChange: NextChange?
@@ -73,6 +77,8 @@ public struct WaterAtMoment: Sendable {
   let season: Int
   /// The part of the day at the Water's place that the moment lies in.
   let dayPart: DayPart
+  /// Whether the moment stands for a Picked day, and not for now.
+  let isOfPickedDay: Bool
   /// The Water's own Rules that count at the moment. They are none where the app
   /// has none: nobody has entered them, the day is outside the Season, or it is a
   /// Canal Water.
@@ -85,10 +91,11 @@ public struct WaterAtMoment: Sendable {
   /// Says that a Predator Rule holds there on the day, or none where none does.
   let lureNotice: LureNotice?
 
-  fileprivate init(_ water: Water, of ruleBook: RuleBook, at moment: Date) {
+  fileprivate init(_ water: Water, of ruleBook: RuleBook, at shown: ShownMoment) {
     self.water = water
     season = ruleBook.season
-    let dayPart = DayPart(of: moment, at: water.place)
+    isOfPickedDay = shown.isOfPickedDay
+    let dayPart = DayPart(of: shown.moment, at: water.place)
     self.dayPart = dayPart
     // Whether the Rule book has a say there at the moment.
     let counts = water.kind.canHaveRules && dayPart.day.year == season
@@ -117,9 +124,9 @@ public struct WaterAtMoment: Sendable {
         Die Regeln dieses Gewässers sind in der App noch nicht eingetragen, \
         es gilt der Erlaubnisschein.
         """ : RuleBook.noRules(for: year)
-      return StatusReport(status: status, reason: reason, nextChange: nil)
+      return StatusReport(status: status, reason: reason, nightBans: [], nextChange: nil)
     }
-    return finding.report
+    return finding.report(ofPickedDay: isOfPickedDay)
   }
 
   /// The Status of each Stretch, by its Banks where it has any, in the document's
@@ -129,23 +136,29 @@ public struct WaterAtMoment: Sendable {
     return water.parts(with: rules).compactMap { waterPart in
       waterPart.stretch.map {
         PartReport(
-          stretch: $0, bank: waterPart.bank, report: Finding(of: [waterPart], in: dayPart).report)
+          stretch: $0, bank: waterPart.bank,
+          report: Finding(of: [waterPart], in: dayPart).report(ofPickedDay: isOfPickedDay))
       }
     }
   }
 }
 
 extension RuleBook {
+  /// Its Water with that number now, or none where it has no such Water.
+  public func water(_ number: Int, at now: Date) -> WaterAtMoment? {
+    water(number, at: ShownMoment(now: now))
+  }
+
   /// Its Water with that number at the moment, or none where it has no such
   /// Water.
-  public func water(_ number: Int, at moment: Date) -> WaterAtMoment? {
+  func water(_ number: Int, at shown: ShownMoment) -> WaterAtMoment? {
     waters.first { $0.number == number }
-      .map { WaterAtMoment($0, of: self, at: moment) }
+      .map { WaterAtMoment($0, of: self, at: shown) }
   }
 
   /// All its Waters at the moment, in the document's order.
-  func waters(at moment: Date) -> [WaterAtMoment] {
-    waters.map { WaterAtMoment($0, of: self, at: moment) }
+  func waters(at shown: ShownMoment) -> [WaterAtMoment] {
+    waters.map { WaterAtMoment($0, of: self, at: shown) }
   }
 
   /// The first later moment at which a Water may have another Status or another
@@ -165,8 +178,9 @@ extension RuleBook {
 
 extension NextChange {
   /// Looks through the parts of the days of the Season after the one of the
-  /// finding, or is none where the Status stays the same in all of them.
-  init?(after finding: Finding) {
+  /// finding, or is none where the Status stays the same in all of them. After a
+  /// Picked day, its text always names the day of a sunrise or a sunset.
+  init?(after finding: Finding, ofPickedDay isOfPickedDay: Bool) {
     var (before, after) = (finding, finding)
     repeat {
       before = after
@@ -174,7 +188,7 @@ extension NextChange {
       guard after.dayPart.day.year == finding.dayPart.day.year else { return nil }
     } while after.status == before.status
 
-    let needsDay = !after.dayPart.isFirstOfItsTurn(after: finding.dayPart)
+    let needsDay = isOfPickedDay || !after.dayPart.isFirstOfItsTurn(after: finding.dayPart)
     let turnInWords = after.dayPart.beginning(withDay: needsDay)
     let (cause, beginning): (Cause, String) =
       switch after.dayPart.turn {

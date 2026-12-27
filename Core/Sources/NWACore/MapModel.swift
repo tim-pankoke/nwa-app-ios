@@ -1,8 +1,8 @@
 import Foundation
 import Observation
 
-/// What the map shows, and the Water that is open on it, at the moment it was
-/// last worked out.
+/// What the map shows, and the Water that is open on it: at the moment it was last
+/// worked out, or on a Picked day.
 @MainActor @Observable
 public final class MapModel {
   /// A message on the map, above the pins.
@@ -20,11 +20,16 @@ public final class MapModel {
   /// Says that the year has no Rule book, or that the general Predator Rule holds on
   /// the day.
   public private(set) var notice: Notice?
+  /// The day that all of it is for.
+  public private(set) var dayChoice: DayChoice?
   /// The sheet of the Water that is open, or none.
   public private(set) var openSheet: WaterSheet?
 
   @ObservationIgnored private let now: @Sendable () -> Date
   @ObservationIgnored private var document: RuleBookDocument?
+  /// The Picked day, or none while the map shows today. It is stored nowhere, so
+  /// that the app opens on today.
+  @ObservationIgnored private var pickedDay: Day?
 
   public init(launch: Launch) {
     now = launch.seams.now
@@ -37,18 +42,44 @@ public final class MapModel {
     start = MapRegion(around: pins.map(\.place)) ?? .club
   }
 
-  /// Works out anew what the map and the open sheet show at this moment.
+  /// Works out anew what the map and the open sheet show at this moment, or on the
+  /// Picked day.
   public func update() { update(at: now()) }
 
-  private func update(at moment: Date) {
+  private func update(at now: Date) {
     guard let document else { return }
-    let ruleBook = document.ruleBook(on: moment)
-    pins = ruleBook?.waters(at: moment).map(WaterPin.init) ?? []
-    let day = Day(of: moment)
+    let today = Day(of: now)
+    // Also once the Picked day has come.
+    if pickedDay == today { pickedDay = nil }
+    dayChoice = DayChoice(pickedDay: pickedDay, today: today, in: document)
+    let shown = shownMoment(at: now)
+    let ruleBook = document.ruleBook(on: shown.moment)
+    pins = ruleBook?.waters(at: shown).map(WaterPin.init) ?? []
+    let day = Day(of: shown.moment)
     notice =
       ruleBook?.season == day.year
       ? Notice(of: ruleBook?.predatorRules ?? [], on: day) : Notice(noRulesFor: day.year)
-    if let openSheet { open(openSheet.number, at: moment) }
+    if let openSheet { open(openSheet.number, at: shown) }
+  }
+
+  /// What the map shows at this moment: the Picked day, or the moment itself.
+  private func shownMoment(at now: Date) -> ShownMoment {
+    pickedDay.map(ShownMoment.init(pickedDay:)) ?? ShownMoment(now: now)
+  }
+
+  /// Shows the day that the moment lies in, on the map and in an open Water. It has
+  /// to be today or a day of a Season that has a Rule book, or nothing changes.
+  public func pick(_ moment: Date) {
+    let (day, now) = (Day(of: moment), now())
+    guard let document, document.hasRuleBook(for: day.year) || day == Day(of: now) else { return }
+    pickedDay = day
+    update(at: now)
+  }
+
+  /// Shows today again.
+  public func returnToToday() {
+    pickedDay = nil
+    update()
   }
 
   /// Keeps what the map shows right while the app is in front: works it out anew
@@ -67,10 +98,11 @@ public final class MapModel {
   }
 
   /// Opens the Water with that number, as a tap on its pin does.
-  public func open(_ number: Int) { open(number, at: now()) }
+  public func open(_ number: Int) { open(number, at: shownMoment(at: now())) }
 
-  private func open(_ number: Int, at moment: Date) {
-    openSheet = document?.ruleBook(on: moment)?.water(number, at: moment).map(WaterSheet.init)
+  private func open(_ number: Int, at shown: ShownMoment) {
+    openSheet = document?.ruleBook(on: shown.moment)?.water(number, at: shown)
+      .map(WaterSheet.init)
   }
 
   /// Closes the Water that is open.

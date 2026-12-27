@@ -71,12 +71,18 @@ struct Finding {
   }
 
   /// What they make of it in the part of a day after it.
-  var next: Finding {
-    Finding(of: parts.map(\.waterPart), closedAllYear: closedAllYear, in: dayPart.next)
+  var next: Finding { finding(in: dayPart.next) }
+
+  /// What they make of it in another part of a day.
+  private func finding(in dayPart: DayPart) -> Finding {
+    Finding(of: parts.map(\.waterPart), closedAllYear: closedAllYear, in: dayPart)
   }
 
-  var report: StatusReport {
-    StatusReport(status: status, reason: reason, nextChange: NextChange(after: self))
+  func report(ofPickedDay isOfPickedDay: Bool) -> StatusReport {
+    StatusReport(
+      status: status, reason: reason(ofPickedDay: isOfPickedDay),
+      nightBans: isOfPickedDay ? nightBans : [],
+      nextChange: NextChange(after: self, ofPickedDay: isOfPickedDay))
   }
 }
 
@@ -91,11 +97,51 @@ extension Finding.Part {
   }
 }
 
+// The nights before and after a day, in German.
+
+extension Finding {
+  /// The bans in the nights before and after the day, each in a sentence. The
+  /// finding is that of the day from sunrise to sunset.
+  fileprivate var nightBans: [String] {
+    [dayPart.previous.previous, dayPart.next].compactMap(ban(inNightFrom:))
+  }
+
+  /// The ban in the night that begins with this sunset, such as "In der Nacht zum
+  /// 16. Juni ist das Angeln von Sonnenuntergang um 21:52 Uhr bis Mitternacht
+  /// verboten.", or none where fishing is allowed in all of it. A ban that holds
+  /// on the day before the night, or on the one after it, has no beginning, or no
+  /// end, in the night.
+  private func ban(inNightFrom sunset: DayPart) -> String? {
+    let midnight = sunset.next
+    let banned = [sunset, midnight].filter(isBanned)
+    guard let first = banned.first, let last = banned.last else { return nil }
+    let end = isBanned(last.next) ? nil : last.next.beginning()
+    let beginning = isBanned(first.previous) ? nil : first.beginning()
+    let times = [
+      beginning.map { "\(end == nil ? "ab" : "von") \($0)" }, end.map { "bis \($0)" },
+    ].compactMap(\.self).joined(separator: " ")
+    let isEverywhere = banned.allSatisfy { finding(in: $0).status == .closed }
+    let scope = isEverywhere ? "" : " an einem Teil des Gewässers"
+    let night = midnight.day.nightBefore.capitalizedAtItsStart
+    return "\(night) ist das Angeln\(scope) \(times) verboten."
+  }
+
+  /// Whether a ban holds in that part of a day of the Season at a Part that is not
+  /// closed in the part of the finding.
+  private func isBanned(_ other: DayPart) -> Bool {
+    other.day.year == dayPart.day.year
+      && zip(parts, finding(in: other).parts)
+        .contains { $0.status != .closed && $1.status == .closed }
+  }
+}
+
 // Why the Status is what it is, in German.
 
 extension Finding {
-  fileprivate var reason: String {
-    let reason = parts.allSatisfy { $0.status == status } ? sharedReason : whereFishingIsAllowed
+  fileprivate func reason(ofPickedDay isOfPickedDay: Bool) -> String {
+    let reason =
+      parts.allSatisfy { $0.status == status }
+      ? sharedReason(ofPickedDay: isOfPickedDay) : whereFishingIsAllowed
     // Where a Part that counts is closed, the reason already says that fishing is
     // allowed nowhere, or only where it names.
     if isClosedSomewhere || closedAllYear.isEmpty { return reason + "." }
@@ -106,14 +152,17 @@ extension Finding {
   private var isClosedSomewhere: Bool { parts.contains { $0.status == .closed } }
 
   /// Where the Parts share a Status.
-  private var sharedReason: String {
-    switch status {
-    case .closed: longestRuleOfAll?.reason(in: dayPart) ?? "Angeln ist zurzeit überall verboten"
+  private func sharedReason(ofPickedDay isOfPickedDay: Bool) -> String {
+    let then = isOfPickedDay ? "an diesem Tag" : "zurzeit"
+    return switch status {
+    case .closed: longestRuleOfAll?.reason(in: dayPart) ?? "Angeln ist \(then) überall verboten"
     case .limited:
       longestRuleOfAll?.reason(in: dayPart)
-        ?? "Ruten und Köder sind zurzeit überall eingeschränkt, wo Angeln erlaubt ist"
+        ?? "Ruten und Köder sind \(then) überall eingeschränkt, wo Angeln erlaubt ist"
     case .open, .unknown:
-      "Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt"
+      // A ban may hold in the nights beside a Picked day.
+      (isOfPickedDay ? "Tagsüber" : "Zurzeit")
+        + " ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt"
         + unlessASignSaysOtherwise(at: parts)
     }
   }

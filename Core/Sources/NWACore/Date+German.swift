@@ -20,6 +20,14 @@ extension Date {
   /// The day in Berlin, such as "24. Dezember 2026".
   var germanDay: String { formatted(.german(time: .omitted)) }
 
+  /// The day in Berlin with its weekday, such as "Samstag, 3. Juli 2027".
+  var germanWeekdayAndDay: String { formatted(.german(date: .complete, time: .omitted)) }
+
+  /// The day in Berlin with its weekday in short, such as "Sa., 3. Juli 2027".
+  var germanShortWeekdayAndDay: String {
+    formatted(.german(date: .omitted, time: .omitted).weekday().day().month(.wide).year())
+  }
+
   /// The time in Berlin, such as "14:10".
   var germanTime: String { formatted(.german(date: .omitted)) }
 

@@ -20,8 +20,8 @@ private struct ListedRuleView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
-      if let today = rule.today {
-        Text(today)
+      if let holding = rule.holding {
+        Text(holding)
           .font(.caption.bold())
           .padding(.horizontal, 8)
           .padding(.vertical, 2)
@@ -31,8 +31,8 @@ private struct ListedRuleView: View {
       if let times = rule.times {
         Label(times, systemImage: "calendar").foregroundStyle(.secondary)
       }
-      if let tonight = rule.tonight {
-        Label(tonight, systemImage: "moon").foregroundStyle(.secondary)
+      if let nightTimes = rule.nightTimes {
+        Label(nightTimes, systemImage: "moon").foregroundStyle(.secondary)
       }
       if let signs = rule.signs {
         Label(signs, systemImage: "signpost.right")
