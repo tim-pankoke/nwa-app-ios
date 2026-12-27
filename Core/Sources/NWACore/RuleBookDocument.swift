@@ -30,8 +30,8 @@ public struct RuleBookDocument: Equatable, Sendable {
       let content = try JSONDecoder().decode(Content.self, from: data)
       version = content.version
       ruleBooks = content.ruleBooks
-      lines = content.lines?.courses ?? []
-      creditOfLines = content.lines?.credit
+      lines = content.openStreetMap?.lines ?? []
+      creditOfLines = content.openStreetMap?.credit
     } catch let error as RuleBookDocumentError {
       throw error
     } catch {
@@ -65,12 +65,14 @@ public struct RuleBookDocument: Equatable, Sendable {
   private struct Content: Decodable {
     let version: Int
     let ruleBooks: [RuleBook]
-    let lines: Lines?
+    let openStreetMap: OpenStreetMapPart?
   }
 
-  private struct Lines: Decodable {
+  /// What comes from OpenStreetMap, apart from the Rule books, since it has a
+  /// licence of its own.
+  private struct OpenStreetMapPart: Decodable {
     let credit: String
-    let courses: [Line]
+    let lines: [Line]
   }
 }
 

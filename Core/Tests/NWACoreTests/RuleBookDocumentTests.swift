@@ -267,7 +267,7 @@ enum BrokenDocument: CaseIterable {
       try document(
         InventedRuleBook.water(stretches: [InventedRuleBook.stretch(from: [52.1, 7.5])]))
     case .linesWithoutCredit:
-      Data(#"{"format": 1, "version": 1, "ruleBooks": [], "lines": {"courses": []}}"#.utf8)
+      Data(#"{"format": 1, "version": 1, "ruleBooks": [], "openStreetMap": {"lines": []}}"#.utf8)
     case .lineOfOnePoint: try document(lineThrough: [[52.1, 7.5]])
     case .linePointWithoutLongitude: try document(lineThrough: [[52.1, 7.5], [52.2]])
     case .linePointOffTheGlobe: try document(lineThrough: [[52.1, 7.5], [52.2, 180.1]])

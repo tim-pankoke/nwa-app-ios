@@ -92,7 +92,7 @@ enum InventedRuleBook {
     let ruleBooks = seasons.sorted { $0.key < $1.key }
       .map { ["season": $0.key, "waters": $0.value] as [String: Any] }
     var document: [String: Any] = ["format": format, "version": version, "ruleBooks": ruleBooks]
-    document["lines"] = lines.map { ["credit": "© Musterkarte", "courses": $0] }
+    document["openStreetMap"] = lines.map { ["credit": "© Musterkarte", "lines": $0] }
     return try JSONSerialization.data(withJSONObject: document)
   }
 }

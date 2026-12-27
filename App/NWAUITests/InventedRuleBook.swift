@@ -71,9 +71,9 @@ enum InventedRuleBook {
           ]
         }
       ],
-      "lines": {
+      "openStreetMap": {
         "credit": "© OpenStreetMap contributors",
-        "courses": [
+        "lines": [
           {
             "water": 190,
             "points": [

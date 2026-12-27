@@ -15,7 +15,7 @@ You need Xcode in the version `.xcode-version` names, and `jq`.
 | `make run`   | builds the app and launches it on the simulator                                            |
 | `make fmt`   | formats the Swift code                                                                     |
 
-The app's logic is the Swift package in `Core/`; `App/` holds the Xcode project with the SwiftUI app and its UI tests. The waters and their rules are in one document, `Core/Sources/NWACore/Resources/rule-book.v1.json`, which `make check` validates. Its part `lines` comes from OpenStreetMap (see License). Open `App/NWA.xcodeproj` in Xcode. `docs/setup.md` has the steps to run the app on an iPhone.
+The app's logic is the Swift package in `Core/`; `App/` holds the Xcode project with the SwiftUI app and its UI tests. The waters and their rules are in one document, `Core/Sources/NWACore/Resources/rule-book.v1.json`, which `make check` validates. Its part `openStreetMap` has a license of its own (see License). Open `App/NWA.xcodeproj` in Xcode. `docs/setup.md` has the steps to run the app on an iPhone.
 
 ## How the repo is worked on
 
@@ -25,4 +25,4 @@ A requirement becomes code through a pipeline of Claude Code skills and agents: 
 
 No license: all rights reserved. You may read the code; it is not offered for reuse.
 
-One part has a license of its own: the courses of the rivers, which are the part `lines` of `Core/Sources/NWACore/Resources/rule-book.v1.json`, come from [OpenStreetMap](https://www.openstreetmap.org/copyright). They are © OpenStreetMap contributors and available under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). They are cut at the ends of the club's waters and thinned out. A pond beside a river, which has no course, has a line drawn by hand through its outline in OpenStreetMap. The app credits OpenStreetMap on the map while it shows these lines.
+One part has a license of its own: the courses of the rivers, which are the part `openStreetMap` of `Core/Sources/NWACore/Resources/rule-book.v1.json`, come from [OpenStreetMap](https://www.openstreetmap.org/copyright). They are © OpenStreetMap contributors and available under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). They are cut at the ends of the club's waters and thinned out. A pond beside a river, which has no course, has a line drawn by hand through its outline in OpenStreetMap. The app credits OpenStreetMap on the map while it shows these lines.
