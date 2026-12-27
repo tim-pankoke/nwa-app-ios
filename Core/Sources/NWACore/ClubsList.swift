@@ -24,7 +24,7 @@ public enum ClubsList {
   /// Whether the Water links to its own page: on the club's website, with its
   /// number and the list of its kind.
   static func linksToOwnPage(_ water: Water) -> Bool {
-    guard water.page.host() == "www.nwaev.de",
+    guard water.page.host() == ClubsWebsite.address.host(),
       let query = URLComponents(url: water.page, resolvingAgainstBaseURL: false)?.queryItems
     else { return false }
     let list =

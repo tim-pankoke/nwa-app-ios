@@ -28,6 +28,17 @@ struct LaunchTests {
     }
   }
 
+  @Test func aTestBringsTheAnswersOfTheNetwork() async throws {
+    let address = try #require(URL(string: "https://www.example.com/a?b=c&d=e"))
+    let answers = try JSONEncoder().encode([address.absoluteString: Data("invented".utf8)])
+    let launch = launch("--answers", String(decoding: answers, as: UTF8.self))
+
+    #expect(try await launch.seams.network.data(from: address) == Data("invented".utf8))
+    await #expect(throws: NoNetwork.Unreachable.self) {
+      try await launch.seams.network.data(from: address.appending(path: "other"))
+    }
+  }
+
   @Test func aTestStoresInAFolderOfItsOwn() {
     let one = launch("--empty-storage").seams.storage
     let other = launch("--empty-storage").seams.storage
@@ -44,7 +55,10 @@ struct LaunchTests {
   }
 
   /// A test with a mistyped argument stops, and does not run on the real clock.
-  @Test(arguments: [["NWA", "--now", "tomorrow"], ["NWA", "--now"], ["NWA", "--rule-book"]])
+  @Test(arguments: [
+    ["NWA", "--now", "tomorrow"], ["NWA", "--now"], ["NWA", "--rule-book"],
+    ["NWA", "--answers", "none"], ["NWA", "--answers"],
+  ])
   func anArgumentWithoutItsValueStopsTheApp(arguments: [String]) async {
     await #expect(processExitsWith: .failure) { [arguments] in
       _ = Launch(arguments: arguments, network: NoNetwork())

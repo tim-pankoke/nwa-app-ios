@@ -74,6 +74,6 @@ public final class MapModel {
 extension MapModel.Notice {
   fileprivate init(noRulesFor year: Int) {
     text = RuleBook.noRules(for: year)
-    link = WebLink(title: "Website der NWA", address: URL(string: "https://www.nwaev.de")!)
+    link = WebLink(title: "Website der NWA", address: ClubsWebsite.address)
   }
 }
