@@ -131,10 +131,7 @@ struct LureNoticeTests {
     let now = try Date(moment, strategy: .iso8601)
     let document = try InventedRuleBook.document(
       seasons: [2027: waters], predatorRules: predatorRules)
-    let map = MapModel(
-      launch: Launch(
-        seams: Seams(now: { now }, network: NoNetwork(), storage: .temporaryDirectory),
-        documentData: document))
+    let map = MapModel(launch: .invented(with: document, now: { now }))
     map.open(505)
     return map
   }
