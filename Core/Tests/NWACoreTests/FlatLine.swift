@@ -12,8 +12,20 @@ struct FlatLine {
   /// The points as latitude and longitude.
   init(_ points: [[Double]]) { self.points = points.map(Self.point) }
 
+  /// The latitude and the longitude of the point 0, 0.
+  private static let origin = [52.4, 8.0]
+  /// How many metres a degree of longitude and one of latitude have there.
+  private static let metresPerDegree = SIMD2(67_846.0, 111_195.0)
+
+  /// How far east and how far north of 52.4, 8.0 a latitude and a longitude are.
   static func point(_ degrees: [Double]) -> SIMD2<Double> {
-    SIMD2((degrees[1] - 8) * 67_846, (degrees[0] - 52.4) * 111_195)
+    SIMD2(degrees[1] - origin[1], degrees[0] - origin[0]) * metresPerDegree
+  }
+
+  /// The latitude and the longitude of a point.
+  static func degrees(_ point: SIMD2<Double>) -> [Double] {
+    let way = point / metresPerDegree
+    return [origin[0] + way.y, origin[1] + way.x]
   }
 
   var length: Double { ways.map { distance($0.0, $0.1) }.reduce(0, +) }

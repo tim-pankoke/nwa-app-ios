@@ -63,6 +63,18 @@ struct MapLinesTests {
     #expect(line.points.map { [$0.latitude, $0.longitude].map(rounded) } == course)
   }
 
+  @Test func aPointThatALineHasTwiceCountsOnce() throws {
+    let map = try map(ofRiverThrough: [
+      [52.40, 8.0], [52.41, 8.01], [52.41, 8.01], [52.42, 8.0],
+    ])
+    map.zoom(toMetresPerPoint: 4)
+
+    let line = try #require(map.lines.first)
+    #expect(line.points.map { rounded($0.latitude) } == [52.40, 52.41, 52.42])
+    map.tap(at: try #require(Place(latitude: 52.415, longitude: 8.005)))
+    #expect(map.openSheet?.number == 142)
+  }
+
   /// The ends lie between the points of the Line, and a little beside it.
   @Test func eachStretchHasALineFromItsUpperEndToItsLowerOne() throws {
     let map = try map(
@@ -184,11 +196,9 @@ struct MapLinesTests {
   @Test(arguments: [80.0, 100, 150, 175])
   func aroundASharpCornerTheLinesStayBesideTheRiver(turn: Double) throws {
     let angle = turn * .pi / 180
-    let corner = 1000 / 111_195.0
-    let course = [
-      [52.4, 8.0], [52.4 + corner, 8.0],
-      [52.4 + corner + 1.2 * corner * cos(angle), 8 + 1200 * sin(angle) / 67_846],
-    ]
+    let corner = SIMD2(0.0, 1000)
+    let course = [SIMD2(0, 0), corner, corner + 1200 * SIMD2(sin(angle), cos(angle))]
+      .map(FlatLine.degrees)
     let map = try map(
       ofRiverThrough: course,
       stretches: [

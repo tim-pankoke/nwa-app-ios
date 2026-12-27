@@ -17,7 +17,7 @@ enum InventedRiver {
     walk.ahead(200)
     walk.turn(right: -90, radius: 100)
     walk.ahead(5000)
-    return walk.points.map { [52.4 + $0.y / 111_195, 8 + $0.x / 67_846] }
+    return walk.points.map(FlatLine.degrees)
   }()
 
   /// A way over a plane in metres, which starts to the north.
