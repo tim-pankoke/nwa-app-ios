@@ -27,6 +27,8 @@ public struct WebNetwork: Network {
     configuration.urlCredentialStorage = nil
     configuration.urlCache = nil
     configuration.timeoutIntervalForResource = timeLimit
+    // Else a wait of 60 seconds within an answer ends it before a longer limit does.
+    configuration.timeoutIntervalForRequest = timeLimit
     configuration.protocolClasses = protocols + (configuration.protocolClasses ?? [])
     session = URLSession(configuration: configuration)
   }

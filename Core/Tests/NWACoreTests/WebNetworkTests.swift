@@ -4,7 +4,10 @@ import Testing
 
 @Suite("The adapter for the network")
 struct WebNetworkTests {
-  private let network = WebNetwork(protocols: [InventedWeb.self])
+  /// An answer waits for its turn among all the tests that run at the same time,
+  /// on a busy machine for longer than the 30 seconds the app allows. So the time
+  /// limit is an hour here, and only the test of the limit itself has a short one.
+  private let network = WebNetwork(protocols: [InventedWeb.self], timeLimit: 3600)
 
   @Test(arguments: ["www.nwaev.de", "nwaev.de", "WWW.NWAEV.DE", "raw.githubusercontent.com"])
   func itLoadsFromTheClubsWebsiteAndGitHubsRawAddress(host: String) async throws {
