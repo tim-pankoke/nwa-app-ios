@@ -97,11 +97,21 @@ struct ArticlePageTests {
       <td><b>Mustersee</b></td></tr> </table>Bis dann
       """, ["Termine:", "Tag · Ort", "Samstag · Mustersee", "Bis dann"]
     ),
-    // Cells without a text, and one with two lines.
+    // A cell without a text keeps its place, so that the next one stays in its own.
     (
-      "<table><tr><td></td><td>1</td><td> </td><td>2</td><td></td></tr><tr><td></td></tr></table>",
-      ["1 · 2"]
+      """
+      <table><tr><th></th><th>Jan</th><th>Feb</th><th>März</th></tr>
+      <tr><td>Hecht</td><td> </td><td><br></td><td><b>frei</b></td></tr>
+      <tr><td>Aal</td><td>frei</td><td></td><td></td></tr>
+      <tr><td></td><td>&nbsp;</td></tr><tr></tr></table>4
+      """, ["– · Jan · Feb · März", "Hecht · – · – · frei", "Aal · frei", "4"]
     ),
+    // A line break at the end of a cell does not part it from the next one.
+    (
+      "<table><tr><td>1<br> </td><td></td><td><p>2</p></td><td><div>3</div></td><td>4</td></tr></table>5",
+      ["1 · – · 2 · 3 · 4", "5"]
+    ),
+    // One with two lines.
     ("<table><tr><td>1<br>2</td><td>3</td></tr></table>", ["1", "2 · 3"]),
     // A table in a table, and tags that are not closed.
     (
@@ -112,6 +122,17 @@ struct ArticlePageTests {
   ])
   func aTableIsReadRowByRow(source: String, lines: [String]) throws {
     #expect(try paragraphs(source).map { String($0.characters) } == lines)
+  }
+
+  @Test func aCellWithAPictureAloneIsNotEmpty() throws {
+    let source = #"""
+      <table><tr><td><img src="\#(InventedNewsPage.picture("hecht"))"></td><td>Hecht</td></tr></table>
+      """#
+
+    #expect(
+      try article(InventedArticlePage.page(text: source)).parts == [
+        .picture(InventedNewsPage.address(ofPicture: "hecht")), .paragraph("Hecht"),
+      ])
   }
 
   @Test func whatStandsAroundTheTextComesInTheOrderOfThePage() throws {

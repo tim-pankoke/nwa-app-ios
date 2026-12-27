@@ -40,7 +40,7 @@ private struct Cell {
 
   /// The tags that end a line, beside those with a meaning of their own.
   private static let blocks: Set = [
-    "br", "p", "table", "tr", "ul", "ol", "li", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "center",
+    "br", "p", "ul", "ol", "li", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "center",
     "blockquote", "pre",
   ]
 
@@ -56,6 +56,11 @@ private struct Cell {
   private var line = AttributedString()
   /// What stands between the last word of the line and the next one, if any.
   private var gap: AttributedString?
+  /// Whether the line ends before the next text, unless that is in another cell of
+  /// the same row.
+  private var hasBreak = false
+  /// The cells that the row of a table has begun since its last text or picture.
+  private var newCells = 0
 
   /// Whether there is more than the title, the small print and pictures.
   var hasText: Bool {
@@ -76,25 +81,38 @@ private struct Cell {
       endLine()
       if let picture = attributes["src"].flatMap(ClubsWebsite.picture(at:)) {
         parts.append(.picture(picture))
+        newCells = 0
       }
     case .opening("div", let attributes):
-      endLine()
-      role = attributes["class"].flatMap(Role.init) ?? .text
-    case .closing("div"):
-      endLine()
-      role = .text
+      begin(attributes["class"].flatMap(Role.init) ?? .text)
+    case .closing("div"): begin(.text)
     case .opening("td", _), .opening("th", _):
-      if !line.characters.isEmpty { gap = " · " }
+      newCells += 1
+      hasBreak = false
+    case _ where token.isTag("tr") || token.isTag("table"):
+      endLine()
+      newCells = 0
     case .opening(let name, _), .closing(let name):
-      if Self.blocks.contains(name) { endLine() }
+      if Self.blocks.contains(name) { hasBreak = true }
     }
+  }
+
+  private mutating func begin(_ role: Role) {
+    if role != self.role { endLine() }
+    self.role = role
+    hasBreak = true
   }
 
   private mutating func add(_ text: String) {
     let words = text.withSingleSpaces
     if text.first?.isWhitespace == true { gap = gap ?? styled(" ") }
     guard !words.isEmpty else { return }
+    if newCells > 0 { gap = " · " } else if hasBreak { endLine() }
     if let gap, !line.characters.isEmpty { line += gap }
+    // An empty cell keeps its place, so that the next text stays in its own.
+    line += AttributedString(String(repeating: "– · ", count: max(0, newCells - 1)))
+    newCells = 0
+    hasBreak = false
     line += styled(words)
     gap = text.last?.isWhitespace == true ? styled(" ") : nil
   }
@@ -113,6 +131,7 @@ private struct Cell {
     defer {
       line = AttributedString()
       gap = nil
+      hasBreak = false
     }
     guard !line.characters.isEmpty else { return }
     switch role {
