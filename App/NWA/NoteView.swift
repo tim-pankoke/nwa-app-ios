@@ -1,0 +1,12 @@
+import SwiftUI
+
+/// A note in the sheet of a Water, such as where the sources disagree.
+struct NoteView: View {
+  let note: String
+
+  var body: some View {
+    Label(note, systemImage: "info.circle")
+      .font(.subheadline)
+      .foregroundStyle(.secondary)
+  }
+}

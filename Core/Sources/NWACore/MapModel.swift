@@ -8,7 +8,8 @@ public final class MapModel {
   /// A message on the map, above the pins.
   public struct Notice: Equatable, Sendable {
     public let text: String
-    public let link: WebLink
+    /// The web page that says more, if there is one.
+    public let link: WebLink?
   }
 
   public private(set) var pins: [WaterPin] = []
@@ -19,7 +20,8 @@ public final class MapModel {
   public private(set) var start = MapRegion.club
   /// What the app has to say in the place of pins.
   public private(set) var message: String?
-  /// Says that the year has no Rule book, where it has none.
+  /// Says that the year has no Rule book, or that the general Predator Rule holds on
+  /// the day.
   public private(set) var notice: Notice?
   /// The sheet of the Water that is open, or none.
   public private(set) var openSheet: WaterSheet?
@@ -50,8 +52,10 @@ public final class MapModel {
     waters = ruleBook?.waters(at: moment) ?? []
     pins = waters.map(WaterPin.init)
     updateLines()
-    let year = Day(of: moment).year
-    notice = ruleBook?.season == year ? nil : Notice(noRulesFor: year)
+    let day = Day(of: moment)
+    notice =
+      ruleBook?.season == day.year
+      ? Notice(of: ruleBook?.predatorRules ?? [], on: day) : Notice(noRulesFor: day.year)
     if let openSheet { open(openSheet.number, at: moment) }
   }
 
@@ -130,6 +134,13 @@ public final class MapModel {
 }
 
 extension MapModel.Notice {
+  /// The notice on lures, or none where none of the Predator Rules holds on the day.
+  fileprivate init?(of predatorRules: [Rule], on day: Day) {
+    let notice = predatorRules.lureNotice(on: day, beginning: "An den meisten Gewässern")
+    guard let notice else { return nil }
+    self.init(text: notice.text, link: nil)
+  }
+
   fileprivate init(noRulesFor year: Int) {
     text = RuleBook.noRules(for: year)
     link = WebLink(title: "Website der NWA", address: ClubsWebsite.address)

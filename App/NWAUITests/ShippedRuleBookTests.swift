@@ -74,9 +74,7 @@ final class ShippedRuleBookTests: XCTestCase {
     XCTAssertTrue(app.staticTexts.matching(nightBan).firstMatch.isHittable)
     XCTAssertTrue(ponds[0].isHittable, "the sheet covers more than half of the map")
     screenshot("06-night-ban-dark")
-    app.swipeUp()
-    app.swipeUp()
-    XCTAssertTrue(app.buttons["Route in Apple Karten"].isHittable)
+    scroll(to: app.buttons["Route in Apple Karten"], in: app)
     screenshot("07-rules-to-the-end-dark")
 
     let page = app.buttons["Seite der NWA zu diesem Gewässer"]

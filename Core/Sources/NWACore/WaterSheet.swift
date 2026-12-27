@@ -77,12 +77,16 @@ public struct WaterSheet: Equatable, Sendable {
   /// The colour and the symbol beside the answer: those of the Water's pin.
   public let look: WaterPin.Look
   public let answer: Answer
+  /// Says that a Predator Rule holds on the day, and until when.
+  public let lureNotice: LureNotice?
   /// None where the Water has no Stretches, or the app no Rules for it at the
   /// moment.
   public let stretches: StretchList?
   /// None where the app has no Rules for the Water at the moment, or where each
   /// is one of a Stretch or a Bank.
   public let rules: RuleList?
+  /// None where the app has no Rules for the day's year, and at a Canal Water.
+  public let fish: FishList?
   /// The way to the Water by car, in Apple Maps.
   public let directions: URL
   /// The club's own page of the Water.
@@ -95,8 +99,10 @@ public struct WaterSheet: Equatable, Sendable {
     numberAndKind = "Nr. \(water.number) · \(water.kind.name)"
     look = WaterPin.Look(report?.status)
     answer = report.map { Answer($0, season: now.season) } ?? .avn
+    lureNotice = now.lureNotice
     stretches = StretchList(now)
     rules = RuleList(now)
+    fish = FishList(now)
     directions = Self.directions(to: water.place)
     clubsPage = WebLink(title: "Seite der NWA zu diesem Gewässer", address: water.page)
   }
@@ -200,11 +206,6 @@ extension WaterSheet.RuleList {
       ? "Dieses Gewässer hat keine eigenen Regeln. Es gelten die allgemeinen des Erlaubnisscheins."
       : nil
   }
-}
-
-extension Rule {
-  /// Whether it holds for some Stretches or Banks, and not for the whole Water.
-  fileprivate var isOfAPart: Bool { !stretches.isEmpty || !banks.isEmpty }
 }
 
 extension [Rule] {

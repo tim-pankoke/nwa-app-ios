@@ -1,6 +1,6 @@
 import Foundation
 
-// When a Rule holds, in German.
+// When a Rule or a Closed season holds, in German.
 
 extension Rule {
   /// All the times at which it holds, such as "Dienstags, 1. November bis
@@ -14,9 +14,17 @@ extension Rule {
   /// When it holds on the day given, as part of a sentence, such as
   /// "dienstags vom 1. November bis 31. Dezember".
   func times(on day: Day) -> String {
-    let period = periods.first { $0.contains(day.dayOfYear) }
-    let times = [weekdays.adverb(atNight: isAtNight), period?.adverb].compactMap(\.self)
+    let times = [weekdays.adverb(atNight: isAtNight), period(on: day)?.adverb].compactMap(\.self)
     return times.isEmpty ? "das ganze Jahr" : times.joined(separator: " ")
+  }
+
+  /// Until when it holds from the day given on, such as "bis 15. Mai" or
+  /// "ganzjährig".
+  func endInWords(on day: Day) -> String { period(on: day)?.endInWords ?? Period.allYear }
+
+  /// The one of its periods that the day lies in, if any.
+  private func period(on day: Day) -> Period? {
+    periods.first { $0.contains(day.dayOfYear) }
   }
 
   /// From when to when a Rule that holds at night only does so in the night of
@@ -58,6 +66,11 @@ extension Period {
 
   /// The period as an adverb, such as "vom 1. Juni bis 30. Juni".
   fileprivate var adverb: String { "\(from == to ? "am" : "vom") \(text)" }
+
+  /// Its end, such as "bis 15. Mai", or "ganzjährig" where it has none.
+  var endInWords: String { isTheWholeYear ? Self.allYear : "bis \(to.text)" }
+
+  fileprivate static let allYear = "ganzjährig"
 }
 
 extension DayOfYear {

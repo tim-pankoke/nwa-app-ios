@@ -51,6 +51,9 @@ public struct Rule: Decodable, Equatable, Sendable {
 }
 
 extension Rule {
+  /// Whether it holds for some Stretches or Banks, and not for the whole Water.
+  var isOfAPart: Bool { !stretches.isEmpty || !banks.isEmpty }
+
   /// Whether it holds at the Stretch, or at one Bank of it.
   func holds(at stretch: Stretch) -> Bool {
     stretches.isEmpty || stretches.contains(stretch.name)
@@ -106,6 +109,9 @@ public struct Period: Decodable, Equatable, Sendable {
   func contains(_ day: DayOfYear) -> Bool {
     from <= to ? (from...to).contains(day) : day >= from || day <= to
   }
+
+  /// Whether each day of the year lies in it.
+  var isTheWholeYear: Bool { DayOfYear.inEveryYear.allSatisfy(contains) }
 }
 
 extension [Period] {
