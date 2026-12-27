@@ -45,6 +45,13 @@ struct FlatLine {
 
   func distance(to point: SIMD2<Double>) -> Double { nearest(to: point).distance }
 
+  /// How far down the line it comes closest to a point.
+  func position(of point: SIMD2<Double>) -> Double {
+    let closest = nearest(to: point).way
+    let before = ways.prefix { $0 != closest }.map { distance($0.0, $0.1) }.reduce(0, +)
+    return before + distance(closest.0, Self.closestPoint(to: point, on: closest))
+  }
+
   /// The left or the right Bank, whichever a point lies on, as seen along it.
   func bank(at point: SIMD2<Double>) -> Bank {
     let (start, end) = nearest(to: point).way
@@ -59,12 +66,16 @@ struct FlatLine {
   private func nearest(
     to point: SIMD2<Double>
   ) -> (distance: Double, way: (SIMD2<Double>, SIMD2<Double>)) {
-    ways.map { start, end in
-      let way = end - start
-      let share = min(max(((point - start) * way).sum() / (way * way).sum(), 0), 1)
-      return (distance(start + way * share, point), (start, end))
-    }
-    .min { $0.distance < $1.distance }!
+    ways.map { (distance(Self.closestPoint(to: point, on: $0), point), $0) }
+      .min { $0.distance < $1.distance }!
+  }
+
+  private static func closestPoint(
+    to point: SIMD2<Double>, on way: (start: SIMD2<Double>, end: SIMD2<Double>)
+  ) -> SIMD2<Double> {
+    let ahead = way.end - way.start
+    let share = min(max(((point - way.start) * ahead).sum() / (ahead * ahead).sum(), 0), 1)
+    return way.start + ahead * share
   }
 
   private func distance(_ one: SIMD2<Double>, _ other: SIMD2<Double>) -> Double {

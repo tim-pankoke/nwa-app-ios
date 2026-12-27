@@ -203,7 +203,7 @@ extension ShippedRuleBookTests {
     #expect(scales > 30)
   }
 
-  private func lines(of number: Int) throws -> [Line] {
+  func lines(of number: Int) throws -> [Line] {
     try RuleBookDocument(data: RuleBookDocument.shippedData()).lines
       .filter { $0.water == number }
   }

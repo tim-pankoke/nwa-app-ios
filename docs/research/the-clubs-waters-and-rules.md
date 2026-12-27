@@ -53,7 +53,7 @@ Read again on 2026-12-27: the scanned tables of the four PDFs "Schonzeiten", "Mi
 | Other bait and rods for part of the year | Düte: 16 March to 15 May one rod, artificial lures only |
 | A weekday | Hase 145 and 148: no fishing on Tuesdays in November and December |
 | Night, from sunset to sunrise | Riesenfoot (506), Lordsee (540), Schlichthorster Teich (732), the larger two Dalumer Teiche (734, 735): never at night; Alfsee: depends on section and month; Hunte 152: a part of the west bank in May and June |
-| One bank of the river | Hunte 152: the east bank from 1 July to 31 October, the west bank in three sections with three periods; Nette 171: the left bank between two points closed from 15 October to 1 June; Hase 142: the bank on the side of the manor, which its sketch names as the left one, closed from October to December |
+| One bank of the river | Hunte 152: the east bank from 1 July to 31 October, the west bank in three sections with three periods; Nette 171: the left bank between two points closed from 15 October to 1 June; Hase 142: the bank on the side of the manor, which its sketch names as the left one, closed from October to December; Nonnenbach 180: the right bank alone, which only the PDF says |
 | A closed section | Hunte: around the weir "An der Oelmühle"; Hase 143: along the railway; Recker Aa 112: several, which only its sketch and the signs show, with fishing from the north bank alone at one place |
 | Numbered sections | Alfsee: sections 1 to 6 |
 | A part of a lake for part of the year | Kronensee: the bathing bay from 15 May to 15 September; Linner See: boats in its right-hand part |
@@ -77,14 +77,14 @@ The last kind cannot be computed from a date. The exact ends of closed sections 
 - OpenStreetMap has every river, brook and canal of the list as a line, checked by name through the Overpass API. Its data may be used under the ODbL, with the credit "© OpenStreetMap contributors".
 - It has no left and right bank of these rivers as lines of their own. A line beside the river can be drawn from the river's line and its direction.
 - Where a stretch begins and ends is in the club's text and sketches, by bridges, streets and distances. It has to be placed by hand, once per stretch.
-- How the Hunte's stretches were placed is below.
+- How the stretches of the Hunte and of the 11 streams were placed is below.
 - The old app has a point for each water, and lines only for 6 canal stretches.
 - Compared with OpenStreetMap on 2026-12-27, all but 4 of these points lie on their water. 149 lies in the Hase beside the pond, 180 below the end of its 650 m, 303 and 304 beside the canal. The club's page of 560 links to the point of 506.
 - Two waters cross the state border: 144 begins in North Rhine-Westphalia and ends in Lower Saxony, where its point is, and 301, whose point is in North Rhine-Westphalia, continues into Lower Saxony.
 
 ### The ends of the stretches
 
-Placed by hand on the river's line from OpenStreetMap (Overpass API, 2026-12-27: the ways `waterway=river` with the name Hunte), by the text and the sketch of each water's page. The distances are measured along that line.
+Those of the Hunte, placed by hand on the river's line from OpenStreetMap (Overpass API, 2026-12-27: the ways `waterway=river` with the name Hunte), by the text and the sketch of each water's page. The distances are measured along that line.
 
 | Water | End | Place | From |
 | --- | --- | --- | --- |
@@ -98,6 +98,32 @@ Placed by hand on the river's line from OpenStreetMap (Overpass API, 2026-12-27:
 | 152 | The mouth in the Dümmer, 350 m below the Randkanal | 52.49350, 8.31102 | sketch; OpenStreetMap's river goes on for about 550 m |
 
 The Hunteteich is the pond west of the river, OpenStreetMap's way 129448986. Its line is drawn by hand through that outline, from its western to its north-eastern corner. The page gives the ends at the Rüschendorfer Straße and the Randkanal as "about", so they are approximate in the Rule book, as are the one beside the Hunteteich and the mouth, which only the sketch shows.
+
+### The ends of the 11 streams
+
+Placed in the same way on 2026-12-27, by the page of each water, its entry in the PDF of the rivers of December 2025, its sketch and its portrait in the club's magazine, where it has them. The places are where OpenStreetMap's course crosses the bridge, street or boundary. Most of these waters have no rules of their own.
+
+| Water | Start | Place | End | Place |
+| --- | --- | --- | --- | --- |
+| 101 Deeper Aa | The boundary between Andervenne and Fürstenau, at Settrup | 52.51299, 7.61262 | The bridge of the Schapener Straße (K 316) in Freren, 100 m below the mouth of the Schaler Aa | 52.47206, 7.55807 |
+| 102 Große Aa | The same bridge | 52.47206, 7.55807 | The bridge at the streets Langer Wall and Kuhlort | 52.46007, 7.54491 |
+| 103 Schaler Aa | The boundary between Hopsten-Schale and Freren | 52.46436, 7.59159 | The mouth in the Deeper Aa | 52.47258, 7.55927 |
+| 104 Ahe | The boundary between Fürstenau-Settrup and Freren | 52.47583, 7.61042 | The mouth in the Deeper Aa at Gut Hange | 52.47911, 7.56661 |
+| 110 Bühner Bach | Approximate: the boundary of Ueffeln | 52.43526, 7.86596 | The mouth in the Hase | 52.39491, 7.96043 |
+| 112 Recker Aa | Approximate: the boundary between Mettingen and Recke, in the Wöstewiesen, 360 m above the Kowallstraße | 52.35584, 7.76033 | The boundary between Recke and Hopsten, south of the Hammermühle | 52.36221, 7.65180 |
+| 120 Elze | The bridge of the Dammer Straße (L 80) in Hunteburg | 52.44036, 8.27175 | The mouth in the Hunte | 52.45584, 8.28838 |
+| 125 Flöte | The boundary between the districts of Osnabrück and Vechta | 52.44555, 8.10218 | The mouth in the Vördener Aue | 52.49943, 8.05646 |
+| 130 Großer Dieckfluss | The boundary between Preußisch Oldendorf and Stemwede, at the street Am Schierfeld by the L 557 | 52.35341, 8.49904 | Approximate: 430 m above the Varler Straße (L 769) | 52.43511, 8.52107 |
+| 131 Twiehauser Bach | The corner of the Lübbecker, the Gestringer and the Erfmeyer Straße, near the Rethlage | 52.35754, 8.52234 | The mouth in the Großer Dieckfluss | 52.43111, 8.51023 |
+| 180 Nonnenbach | 10 m below the bridge of the Wittenfelder Allee (K 147) | 52.44470, 8.03325 | Approximate: 650 m farther down | 52.45033, 8.03584 |
+
+What the sources leave open, or say differently:
+
+- **110**: the page only names the places it passes, and the PDF refers to the club's printed map for the start. The portrait has it on the edge of Ueffeln, about 5 km above the road from Neuenkirchen to Bramsche. The boundary of Ueffeln is 5.4 km above it. The club's overview map of all rivers starts the line some 2 km farther down, but is off by more than 1 km at other waters too.
+- **112**: the text names the Wöstewiesen east of the Kowallstraße, and only the sketch shows that the water begins at the boundary. The sketch also shows three protected parts and a biotope in which fishing is forbidden, and a place near the Hammermühle where only the north bank is allowed. Signs mark them, so the app has them as one rule on site, and its line does not tell them apart.
+- **125**: the Flöte runs through the Mammutsee, which is the water 550. The sketch leaves the lake out, and so does the app: one stretch ends where the Flöte enters it (52.48617, 8.06607), and the other begins where it leaves it (52.48729, 8.06560).
+- **130**: the page has the end about 430 m before the Varler Straße, at the boundary with Rahden. In OpenStreetMap that boundary reaches the right bank 440 m above the street and crosses the river 260 m above it, which is where the sketch ends. An older portrait goes on to the street. The app follows the page, and signs on both banks mark the end.
+- **180**: the PDF allows the right bank alone, which the page does not say. The portrait has the anglers on the eastern bank, which is the right one. The page and the PDF give 650 m, while the sketch and the portrait show about 800 m; the app follows the texts, which are the stricter ones. OpenStreetMap calls it Nonnebach.
 
 ## The news
 
