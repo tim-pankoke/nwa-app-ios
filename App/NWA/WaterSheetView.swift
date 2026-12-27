@@ -15,6 +15,7 @@ struct WaterSheetView: View {
       VStack(alignment: .leading, spacing: 24) {
         header
         answer
+        if let stretches = sheet.stretches { list(of: stretches) }
         if let rules = sheet.rules { list(of: rules) }
         VStack(alignment: .leading, spacing: 0) {
           LineButton(
@@ -71,49 +72,25 @@ struct WaterSheetView: View {
     }
   }
 
-  private func list(of rules: WaterSheet.RuleList) -> some View {
+  private func list(of stretches: WaterSheet.StretchList) -> some View {
     VStack(alignment: .leading, spacing: 16) {
-      Text(rules.title)
-        .font(.headline)
-        .accessibilityAddTraits(.isHeader)
-      if let hint = rules.hint { Text(hint) }
-      // A Rule has no name of its own, and its row keeps no state: its place in
-      // the list is enough to tell it apart.
-      ForEach(Array(rules.rules.enumerated()), id: \.offset) { _, rule in
-        ListedRuleView(rule: rule)
-      }
+      title(stretches.title)
+      ForEach(stretches.stretches, id: \.name) { ListedStretchView(stretch: $0) }
     }
   }
-}
 
-/// A Rule in the sheet's list, with its times and marks.
-private struct ListedRuleView: View {
-  let rule: WaterSheet.ListedRule
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      if let today = rule.today {
-        Text(today)
-          .font(.caption.bold())
-          .padding(.horizontal, 8)
-          .padding(.vertical, 2)
-          .background(.fill, in: .capsule)
-      }
-      Text(rule.text)
-      if let times = rule.times {
-        Label(times, systemImage: "calendar").foregroundStyle(.secondary)
-      }
-      if let tonight = rule.tonight {
-        Label(tonight, systemImage: "moon").foregroundStyle(.secondary)
-      }
-      if let signs = rule.signs {
-        Label(signs, systemImage: "signpost.right")
-      }
-      if let note = rule.note {
-        Label(note, systemImage: "info.circle").foregroundStyle(.secondary)
-      }
+  private func list(of rules: WaterSheet.RuleList) -> some View {
+    VStack(alignment: .leading, spacing: 16) {
+      title(rules.title)
+      if let hint = rules.hint { Text(hint) }
+      ListedRulesView(rules: rules.rules)
     }
-    .font(.subheadline)
-    .accessibilityElement(children: .combine)
+  }
+
+  /// The title of a list in the sheet.
+  private func title(_ text: String) -> some View {
+    Text(text)
+      .font(.headline)
+      .accessibilityAddTraits(.isHeader)
   }
 }
