@@ -5,7 +5,7 @@ import SwiftUI
 struct WaterSheetView: View {
   let sheet: WaterSheet
 
-  @State private var page: WebLink?
+  @State private var page: WebPage?
   @ScaledMetric private var iconWidth = 24
   @Environment(\.dismiss) private var dismiss
   @Environment(\.openURL) private var openURL

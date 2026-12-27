@@ -79,24 +79,9 @@ final class ShippedRuleBookTests: XCTestCase {
     XCTAssertTrue(app.buttons["Route in Apple Karten"].isHittable)
     screenshot("07-rules-to-the-end-dark")
 
-    openAndCloseTheClubsPage(in: app)
-  }
-
-  /// Opens the page of the open Water on the club's website, in Safari's view
-  /// within the app, and goes back to the sheet. It looks at the address alone,
-  /// which Safari's view shows whether or not the page loads, and keeps no
-  /// screenshot, since the club's pages stay out of the repo.
-  @MainActor
-  private func openAndCloseTheClubsPage(in app: XCUIApplication) {
     let page = app.buttons["Seite der NWA zu diesem Gewässer"]
     page.tap()
-    // Safari itself would be another app, whose elements `app` does not have.
-    let address = app.buttons["URL"]
-    XCTAssertTrue(address.waitForExistence(timeout: 20), "Safari's view is not over the app")
-    let isTheClubs = NSPredicate(format: "value CONTAINS 'nwaev.de'")
-    wait(for: [expectation(for: isTheClubs, evaluatedWith: address)], timeout: 10)
-    app.buttons["Close"].tap()
-    XCTAssertTrue(address.waitForNonExistence(timeout: 10))
+    closeSafarisView(on: "nwaev.de", in: app)
     XCTAssertTrue(page.isHittable, "the sheet is gone")
   }
 

@@ -68,7 +68,10 @@ The last kind cannot be computed from a date. The exact ends of closed sections 
 
 - `index.php?section=nachr` lists the news as plain HTML, newest first: picture, title, date, an excerpt, and a link to the article. There is no RSS feed and no API.
 - An article is a picture, a title and simple text in a page of a fixed width of about 1000 px, which reads badly on a phone.
-- The list holds 30 items, back to May 2025. 3 of them have no picture. The 5 articles read use the same simple tags, without a link in the text.
+- The list holds 30 items, back to May 2025. 3 of them have no picture.
+- All 30 articles use the same simple tags (div, br, b, i), without a link or a table in the text. An article is the first cell of the table with the id `anfang`, and the site's own links are in the row below. The cell has one `div` after another, by class: `txt12` the title, `txt11` in bold a subtitle, `txt9` who wrote it, `txt10` the picture with its caption, and `txt11` the text. A subtitle is on 5 pages, a name on 5, a caption on 2, and a picture on 27, one each. The three measured are 800 px wide.
+- The page of an article has no date of its own. The list has one for each. The line with the name mostly ends with another, the day on which the text was written.
+- For a number without an article, the site answers with status 200 and the same page, with an empty title and an empty text.
 - Beside the news, the site has the "Ticker" (short notices) and the "Weisungen" (orders of the board, which are binding).
 - The service behind the old app's news returns an empty list today.
 

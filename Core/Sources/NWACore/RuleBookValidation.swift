@@ -118,8 +118,3 @@ public enum RuleBookValidation {
 
   private static func name(of water: Water) -> String { "\(water.number) \(water.name)" }
 }
-
-extension String {
-  /// Whether it says nothing.
-  fileprivate var isBlank: Bool { allSatisfy(\.isWhitespace) }
-}

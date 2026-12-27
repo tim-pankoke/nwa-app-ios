@@ -4,7 +4,7 @@ import Testing
 
 @Suite("The News page")
 struct NewsPageTests {
-  @Test func anItemHasItsTitleDateExcerptArticleAndPicture() throws {
+  @Test func anItemHasItsTitleDateExcerptOriginalAndPicture() throws {
     let page = InventedNewsPage.page(
       InventedNewsPage.row(
         id: 402, title: "Neuer Steg am Mustersee", date: "24.12.2026",
@@ -17,7 +17,7 @@ struct NewsPageTests {
     #expect(item.germanDay == "24. Dezember 2026")
     #expect(item.excerpt == "Der Steg ist fertig. Ab sofort...")
     #expect(
-      item.article.absoluteString == "https://www.nwaev.de/index.php?section=artikel&id=402")
+      item.original.absoluteString == "https://www.nwaev.de/index.php?section=artikel&id=402")
     #expect(
       item.picture?.absoluteString
         == "https://www.nwaev.de/00/script_bild.php?schub=10&verz=nwaev&bild=steg.jpg")
@@ -128,7 +128,7 @@ struct NewsPageTests {
     #expect(try NewsPage.items(in: page).first?.title == "Oben")
   }
 
-  /// The home page has articles too, but several in one row and in another form.
+  /// The home page has Articles too, but several in one row and in another form.
   @Test func aPageThatIsSomethingElseIsAnError() {
     let home = InventedNewsPage.page(
       """

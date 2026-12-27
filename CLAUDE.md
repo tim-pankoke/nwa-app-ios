@@ -1,6 +1,6 @@
 # nwa-app-ios
 
-"NWA", an unofficial iPhone app, in German, for members of the angling club NWA (nwaev.de). It has two tabs: "Karte", a map with the club's 60 Waters, each in the colour of its Status, where a tap on one opens its sheet, with the Status and the Rules of the year, by Stretch and Bank where they differ, directions and the club's page; and "News", the list of the club's News items. The first Waters have their Rules. Those of the others, and the articles of the news, follow with the tickets of its first spec, `docs/specs/0001-waters-map-and-news.md`. An earlier Expo app, `tim-pankoke/nwa-app`, is a reference, not a specification.
+"NWA", an unofficial iPhone app, in German, for members of the angling club NWA (nwaev.de). It has two tabs: "Karte", a map with the club's 60 Waters, each in the colour of its Status, where a tap on one opens its sheet, with the Status and the Rules of the year, by Stretch and Bank where they differ, directions and the club's page; and "News", the list of the club's News items, where a tap on one opens its Article. The first Waters have their Rules. Those of the others follow with the tickets of its first spec, `docs/specs/0001-waters-map-and-news.md`. An earlier Expo app, `tim-pankoke/nwa-app`, is a reference, not a specification.
 
 The repo is public. Write code, docs, issues, PRs and commit messages for the public.
 
@@ -40,7 +40,7 @@ The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and 
   - **The network** is `WebNetwork.swift`, the one adapter by which the app loads. It refuses every host but nwaev.de and GitHub's raw address, also after a redirect. It is in the package, and not in the app target, so that unit tests cover its limits.
   - **The storage** is `KeptFiles.swift`: a folder of files per purpose, such as `news`, which stays out of the phone's backup.
   - **Pages of the club** are read with `HTMLTokens.swift`, and pictures with `PictureReader.swift`. What the network brings is untrusted: the app runs nothing of it and shows no HTML.
-- `App/`: the Xcode project. `NWA/` is the app target: SwiftUI views and what binds them to the package. `NWAUITests/` holds the XCUITests, `Screenshot.swift`, and `InventedRuleBook.swift`, the Rule book of the journeys that run on invented Waters. Both folders are synchronized with their targets, so a new file needs no change to `project.pbxproj`, which was written by hand and lists no source file. The shared scheme `NWA` builds the app and tests the UI tests.
+- `App/`: the Xcode project. `NWA/` is the app target: SwiftUI views and what binds them to the package. `NWAUITests/` holds the XCUITests, `Screenshot.swift`, `SafarisView.swift`, and `InventedRuleBook.swift`, the Rule book of the journeys that run on invented Waters. Both folders are synchronized with their targets, so a new file needs no change to `project.pbxproj`, which was written by hand and lists no source file. The shared scheme `NWA` builds the app and tests the UI tests.
 - `.github/workflows/`: CI, Dependabot's auto-merge, and the weekly check of the club's pages (`club-pages.yml`), which opens an issue where a page differs from its fingerprint in `.github/club-pages.tsv`. `.github/scripts/`: the scripts CI, the pipeline, the Makefile and the git hooks in `.githooks/` run, each with a `*_test.sh`, and the `*_test.sh` with no script beside them, which check the repo itself: the workflows' pinned Actions, the budget of UI tests, what the app is built as, and the build settings and docs for building to the iPhone.
 - `.claude/`: the pipeline's skills, agents and the `ship-tickets` workflow.
 - `artifacts/` and `.build/`: screenshots, and the builds and result bundles. Both are ignored by git.
@@ -61,7 +61,7 @@ The toolchain is Xcode alone, in the version `.xcode-version` pins, with jq and 
 
 - No secret, API key, signing certificate, provisioning profile or App Store Connect key in the repo.
 - No personal data in fixtures, logs, issues or PRs. Tests use invented names and addresses at `example.com`.
-- No news, picture or text of the club in the repo, in tests or in screenshots. Tests read invented pages in the structure of the club's (`InventedNewsPage.swift`) and draw their pictures by code.
+- No news, picture or text of the club in the repo, in tests or in screenshots. Tests read invented pages in the structure of the club's (`InventedNewsPage.swift`, `InventedArticlePage.swift`) and draw their pictures by code.
 - Screenshots come only from a simulator, never from a device.
 
 ## Pipeline
