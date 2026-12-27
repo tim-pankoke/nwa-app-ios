@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": 8,
+  "version": 9,
   "ruleBooks": [
     {
       "season": 2027,
@@ -639,7 +639,14 @@
             "latitude": 52.60825,
             "longitude": 7.99347
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=149&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=149&gewaess=still",
+          "rules": [
+            {
+              "text": "Für den Zugang wird ein Schlüssel gebraucht. Es gibt ihn in der Geschäftsstelle der NWA.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512fliessgewaesser.pdf"
+            }
+          ]
         },
         {
           "number": 151,
@@ -1410,7 +1417,8 @@
             "latitude": 52.55582,
             "longitude": 7.8363
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=520&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=520&gewaess=still",
+          "rules": []
         },
         {
           "number": 530,
@@ -1421,7 +1429,8 @@
             "latitude": 52.42935,
             "longitude": 8.03412
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=530&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=530&gewaess=still",
+          "rules": []
         },
         {
           "number": 540,
@@ -1433,6 +1442,25 @@
             "longitude": 7.90284
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=540&gewaess=still",
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "atNight": true,
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf",
+              "note": "Die Seite des Gewässers nennt den Sonnenuntergang als Anfang und als Ende der Nacht. Die App folgt dem Erlaubnisschein vom Dezember 2025, in dem sie vom Sonnenuntergang bis zum Sonnenaufgang dauert."
+            },
+            {
+              "text": "Höchstens 2 Ruten mit beliebigem zulässigem Köder, oder nur 1 Spinnrute oder 1 Fliegenrute.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=540&gewaess=still"
+            },
+            {
+              "text": "Keine Boilies, weder als Köder noch zum Anfüttern.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=540&gewaess=still"
+            }
+          ],
           "fish": {
             "species": [
               {
@@ -1459,7 +1487,14 @@
             "latitude": 52.48611,
             "longitude": 8.06411
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=550&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=550&gewaess=still",
+          "rules": [
+            {
+              "text": "Köder- und Futterboote sind erlaubt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=550&gewaess=still"
+            }
+          ]
         },
         {
           "number": 560,
@@ -1467,10 +1502,54 @@
           "kind": "still",
           "state": "lower-saxony",
           "place": {
-            "latitude": 52.28649,
-            "longitude": 7.98914
+            "latitude": 52.2844,
+            "longitude": 7.9899
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=560&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=560&gewaess=still",
+          "stretches": [
+            {
+              "name": "Angelstrecke am Westufer",
+              "description": "Etwa 400 m am Westufer, nach der Skizze der NWA von der Landspitze in der Seemitte nach Süden bis kurz vor das südliche Ende des Sees."
+            },
+            {
+              "name": "Übriges Ufer",
+              "description": "Alles außerhalb der Angelstrecke, so das ganze Ostufer und der Norden."
+            }
+          ],
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "stretches": [
+                "Übriges Ufer"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=artikel&id=395"
+            },
+            {
+              "text": "Schilder der NWA zeigen die freigegebenen Stellen. Nur dort angeln, und auch die Hinweise in den NWA-Nachrichten beachten.",
+              "kind": "other",
+              "onSite": true,
+              "stretches": [
+                "Angelstrecke am Westufer"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=560&gewaess=still"
+            },
+            {
+              "text": "Höchstens 20 Personen dürfen hier zugleich angeln.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=560&gewaess=still"
+            },
+            {
+              "text": "Köder- und Futterboote sind erlaubt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=560&gewaess=still"
+            },
+            {
+              "text": "Nicht mit dem Auto bis an den See fahren. Die Stadt Osnabrück lässt das nicht zu.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=artikel&id=395"
+            }
+          ]
         },
         {
           "number": 710,
@@ -1481,7 +1560,14 @@
             "latitude": 52.68755,
             "longitude": 8.16268
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=710&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=710&gewaess=still",
+          "rules": [
+            {
+              "text": "Köder- und Futterboote sind erlaubt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=710&gewaess=still"
+            }
+          ]
         },
         {
           "number": 711,
@@ -1492,7 +1578,14 @@
             "latitude": 52.68766,
             "longitude": 8.16948
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=711&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=711&gewaess=still",
+          "rules": [
+            {
+              "text": "Köder- und Futterboote sind erlaubt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=711&gewaess=still"
+            }
+          ]
         },
         {
           "number": 720,
@@ -1742,7 +1835,19 @@
             "latitude": 52.31299,
             "longitude": 7.41647
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=725&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=725&gewaess=still",
+          "rules": [
+            {
+              "text": "Keine Köder- und Futterboote, auch keine anderen Modellboote.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=725&gewaess=still"
+            },
+            {
+              "text": "Für den Zugang wird ein Schlüssel gebraucht. Es gibt ihn in der Geschäftsstelle der NWA.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            }
+          ]
         },
         {
           "number": 727,
@@ -1753,7 +1858,30 @@
             "latitude": 52.20547,
             "longitude": 7.70831
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=727&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=727&gewaess=still",
+          "rules": [
+            {
+              "text": "Einzelne Strecken sind gesperrt, weil dort das Ufer abbrechen kann. Schilder am See beachten.",
+              "kind": "ban",
+              "onSite": true,
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=727&gewaess=still"
+            },
+            {
+              "text": "Köder- und Futterboote sind erlaubt.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=727&gewaess=still"
+            },
+            {
+              "text": "Nur auf dem eingezäunten Seegelände parken.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=727&gewaess=still"
+            },
+            {
+              "text": "Für den Zugang wird ein Schlüssel gebraucht. Es gibt ihn in der Geschäftsstelle der NWA.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            }
+          ]
         },
         {
           "number": 728,
@@ -1764,7 +1892,19 @@
             "latitude": 52.1766,
             "longitude": 7.73983
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=728&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=728&gewaess=still",
+          "rules": [
+            {
+              "text": "Nur auf dem eingezäunten Seegelände parken.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=728&gewaess=still"
+            },
+            {
+              "text": "Für den Zugang wird ein Schlüssel gebraucht. Es gibt ihn in der Geschäftsstelle der NWA.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            }
+          ]
         },
         {
           "number": 730,
@@ -1775,7 +1915,8 @@
             "latitude": 52.50546,
             "longitude": 7.73115
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=730&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=730&gewaess=still",
+          "rules": []
         },
         {
           "number": 731,
@@ -1786,7 +1927,8 @@
             "latitude": 52.48246,
             "longitude": 7.66105
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=731&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=731&gewaess=still",
+          "rules": []
         },
         {
           "number": 732,
@@ -2103,7 +2245,8 @@
             "latitude": 52.38759,
             "longitude": 7.90815
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=745&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=745&gewaess=still",
+          "rules": []
         },
         {
           "number": 748,
@@ -2301,6 +2444,26 @@
             "longitude": 7.70906
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=760&gewaess=still",
+          "rules": [
+            {
+              "text": "Der Teil, der der Gemeinde Recke gehört, ist gesperrt. Schilder der NWA zeigen, wo er liegt.",
+              "kind": "ban",
+              "onSite": true,
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=760&gewaess=still"
+            },
+            {
+              "text": "Nur mit Maden und Würmern anfüttern.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf",
+              "note": "Die Seite des Gewässers spricht nur von Lebendköder. Die App folgt dem Erlaubnisschein vom Dezember 2025, der strengeren Angabe."
+            },
+            {
+              "text": "Den Köder am Haken schränkt dieses Gewässer nicht ein. Auch Kunstköder sind erlaubt, außer in der Raubfischschonzeit.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=760&gewaess=still",
+              "note": "Die Seite des Gewässers und der Erlaubnisschein vom Dezember 2025 erlauben hier Kunstköder, ohne die Raubfischschonzeit zu erwähnen. Die App folgt der strengeren allgemeinen Regel."
+            }
+          ],
           "predatorRules": [
             {
               "text": "Kein Angeln auf Raubfische, keine Kunstköder (auch keine Fliegen) und keine toten Köderfische.",
@@ -2424,6 +2587,54 @@
             "longitude": 8.4763
           },
           "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=775&gewaess=still",
+          "stretches": [
+            {
+              "name": "Laichschongebiet",
+              "description": "Der Laichgraben im Südwesten des Teichs. Keine Skizze der NWA zeigt, wo das Schongebiet anfängt.",
+              "approximateEnd": true
+            },
+            {
+              "name": "Übriger Teich",
+              "description": "Alle Ufer und das Wasser außerhalb des Laichschongebiets.",
+              "approximateEnd": true
+            }
+          ],
+          "rules": [
+            {
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "stretches": [
+                "Laichschongebiet"
+              ],
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf",
+              "note": "Eine Nachricht der NWA vom 8. August 2025 nennt im Südwesten des Teichs ein Laichschongebiet, und an einem solchen verbietet der Erlaubnisschein vom Dezember 2025 das Angeln. Die Seite des Gewässers erwähnt es nicht. Die App folgt der strengeren Angabe."
+            },
+            {
+              "text": "Keine Angelzelte. Als Schutz vor dem Wetter ist nur ein Angelschirm erlaubt, auch mit Überwurf.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=775&gewaess=still"
+            },
+            {
+              "text": "Vorsicht, Lebensgefahr: Hier verläuft eine Hochspannungsleitung, und das Ufer kann stellenweise abbrechen.",
+              "kind": "other",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=775&gewaess=still"
+            },
+            {
+              "text": "Auf dem Teichgelände nicht mit Kraftfahrzeugen fahren.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=775&gewaess=still"
+            },
+            {
+              "text": "So parken, dass der landwirtschaftliche Verkehr nicht behindert wird.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=775&gewaess=still"
+            },
+            {
+              "text": "Für den Zugang wird ein Schlüssel gebraucht. Es gibt ihn in der Geschäftsstelle der NWA.",
+              "kind": "access",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf"
+            }
+          ],
           "fish": {
             "species": [
               {
@@ -2450,7 +2661,8 @@
             "latitude": 52.16076,
             "longitude": 7.88095
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=780&gewaess=still"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=780&gewaess=still",
+          "rules": []
         }
       ]
     }
