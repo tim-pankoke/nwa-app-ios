@@ -12,7 +12,7 @@ final class NewsTests: XCTestCase {
   func testTheNewsItemsAnArticleAndTheWayBack() throws {
     let app = XCUIApplication()
     app.launchArguments = [
-      "--now", "2026-12-24T14:10:00+01:00", "--empty-storage",
+      "--now", "2026-12-24T14:10:00+01:00", "--empty-storage", "--notice-confirmed",
     ]
     app.launchArguments += try InventedAnswers.launchArguments(answers())
     app.launch()

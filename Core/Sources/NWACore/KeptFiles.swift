@@ -2,7 +2,8 @@ import CryptoKit
 import Foundation
 
 /// The files the app keeps in one folder of its storage. What it keeps can be
-/// loaded again, so the folder stays out of the phone's backup.
+/// loaded again, or confirmed again with one tap, so the folder stays out of the phone's
+/// backup.
 struct KeptFiles: Sendable {
   private let folder: URL
 

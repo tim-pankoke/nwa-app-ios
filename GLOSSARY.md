@@ -165,3 +165,13 @@ _Avoid_: Post, story
 **Excerpt**:
 The first words of a **News item**'s **Article**, as the **News page** has them.
 _Avoid_: Summary, teaser
+
+### The app itself
+
+**Notice on the app** (Hinweis zur App):
+What the app says of itself: that it is no app of the club, that it can be wrong or out of date, and that the **Permit** and the signs at the **Water** count. It stands before everything else at the first launch, until the User confirms it, and at the top of **Info**.
+_Avoid_: Notice alone, which may be the **notice on lures**; disclaimer
+
+**Info**:
+The page on the app itself, which a button on the map opens: the **Notice on the app**, the **Season** and version of the **Rule book** in use, the version of the app, the sources, and what the app does with the User's data. The version of the Rule book is that of the **Document** it is in.
+_Avoid_: About, imprint, settings

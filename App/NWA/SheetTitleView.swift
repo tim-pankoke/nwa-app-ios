@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The title of a part of a Water's sheet, such as its Rules.
+/// The title of a part of a sheet, such as the Rules of a Water.
 struct SheetTitleView: View {
   let title: String
 

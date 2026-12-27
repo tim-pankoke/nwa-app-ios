@@ -1,5 +1,10 @@
 import Foundation
 
+extension WebLink {
+  /// The first page of the club's website.
+  static let clubsWebsite = WebLink(title: "Website der NWA", address: ClubsWebsite.address)
+}
+
 /// The club's website, from which the app reads the News items and the Depth maps.
 enum ClubsWebsite {
   static let address = URL(string: "https://www.nwaev.de/")!

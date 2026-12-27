@@ -47,6 +47,12 @@ struct LaunchTests {
     #expect(one != other)
   }
 
+  @MainActor @Test func aTestStartsWithTheNoticeOnTheAppConfirmed() {
+    #expect(AppNoticeModel(launch: launch("--empty-storage")).notice != nil)
+    #expect(
+      AppNoticeModel(launch: launch("--empty-storage", "--notice-confirmed")).notice == nil)
+  }
+
   @Test func aTestBringsAnInventedRuleBook() throws {
     let invented = try InventedRuleBook.document(version: 7)
     let launch = launch("--rule-book", String(decoding: invented, as: UTF8.self))

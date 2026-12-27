@@ -1,5 +1,7 @@
 import Foundation
 import NWACore
+import Observation
+import Synchronization
 import Testing
 
 /// The map while the app downloads a later document (ADR 0003). Each document here is
@@ -42,6 +44,26 @@ struct NewRulesTests {
     #expect(map.shownDay == day)
     #expect(map.openSheet?.pickedDay == "Samstag, 3. Juli 2027")
     #expect(map.openSheet?.look == .status(.closed))
+  }
+
+  /// What reads it, such as the open page "Info", hears of the change.
+  @Test func infoNamesTheNewRuleBookOnceItIsThere() async throws {
+    network.answer(RuleBookDocument.address, with: try document(2, .closed))
+    let map = try map(shippedWith: document(1, .open))
+    let changes = Mutex(0)
+
+    let before = withObservationTracking {
+      map.info(appVersion: "1.2.3")
+    } onChange: {
+      changes.withLock { $0 += 1 }
+    }
+    await map.askForNewRules()
+
+    #expect(before.sections[1].texts.first == "Regelwerk: Saison 2027, Version 1")
+    #expect(
+      map.info(appVersion: "1.2.3").sections[1].texts.first
+        == "Regelwerk: Saison 2027, Version 2")
+    #expect(changes.withLock(\.self) == 1)
   }
 
   /// By the old Rules, nothing changes before midnight. By the new ones, the Water closes

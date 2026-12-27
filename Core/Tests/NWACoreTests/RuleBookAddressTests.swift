@@ -23,7 +23,7 @@ struct RuleBookAddressTests {
   @Test(arguments: addresses)
   func aDocumentOfEachFormatLiesAtItsAddress(format: Int, address: String) throws {
     let path = try path(at: address)
-    let file = Self.repo.appending(path: path)
+    let file = Repo.folder.appending(path: path)
 
     let real = try file.resourceValues(forKeys: [.canonicalPathKey, .isRegularFileKey])
     #expect(real.isRegularFile == true)
@@ -33,14 +33,14 @@ struct RuleBookAddressTests {
   }
 
   @Test func theDocumentThatShipsWithTheAppIsTheOneAtTheAddress() throws {
-    let file = Self.repo.appending(path: try path(at: RuleBookDocument.address.absoluteString))
+    let file = Repo.folder.appending(path: try path(at: RuleBookDocument.address.absoluteString))
 
     #expect(try Data(contentsOf: file) == RuleBookDocument.shippedData())
   }
 
   @Test func theDocsNameThePathAndThatItNeverMoves() throws {
     let docs = try String(
-      contentsOf: Self.repo.appending(path: "CLAUDE.md"), encoding: .utf8)
+      contentsOf: Repo.folder.appending(path: "CLAUDE.md"), encoding: .utf8)
     let paragraph = try #require(
       docs.split(separator: "\n").first { $0.contains("**The Rule book's document**") })
 
@@ -55,8 +55,4 @@ struct RuleBookAddressTests {
     try #require(address.hasPrefix(main))
     return String(address.dropFirst(main.count))
   }
-
-  /// The folder of the repo, from Core/Tests/NWACoreTests in it.
-  private static let repo = URL(filePath: #filePath).deletingLastPathComponent()
-    .appending(path: "../../..").standardizedFileURL
 }

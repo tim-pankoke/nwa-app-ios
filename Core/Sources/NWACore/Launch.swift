@@ -5,20 +5,26 @@ public struct Launch: Sendable {
   public let seams: Seams
   /// The document to use in place of the one that ships with the app.
   private let documentData: Data?
+  /// Whether it goes without the Notice on the app, as if the User had confirmed it.
+  let isNoticeConfirmed: Bool
 
-  public init(seams: Seams, documentData: Data? = nil) {
+  public init(seams: Seams, documentData: Data? = nil, isNoticeConfirmed: Bool = false) {
     self.seams = seams
     self.documentData = documentData
+    self.isNoticeConfirmed = isNoticeConfirmed
   }
 
   /// The app's own launch: the real clock and storage, the network given, and
   /// the Rule book that ships with the app. In a debug build, the arguments of
-  /// the process replace each of them (`LaunchArguments`).
+  /// the process replace each of them, and confirm the Notice on the app
+  /// (`LaunchArguments`).
   public init(arguments: [String], network: any Network) {
     let own = Seams(now: { .now }, network: network, storage: .applicationSupportDirectory)
     #if DEBUG
       let replacements = LaunchArguments(arguments)
-      self.init(seams: replacements.seams(in: own), documentData: replacements.ruleBook)
+      self.init(
+        seams: replacements.seams(in: own), documentData: replacements.ruleBook,
+        isNoticeConfirmed: replacements.isNoticeConfirmed)
     #else
       self.init(seams: own)
     #endif
@@ -33,8 +39,9 @@ public struct Launch: Sendable {
 
 #if DEBUG
   /// The launch arguments by which a UI test replaces the app's seams and its
-  /// Rule book. They exist in debug builds only. One without its value stops the
-  /// app, so that no test runs on what it meant to replace.
+  /// Rule book, and confirms the Notice on the app. They exist in debug builds only.
+  /// One without its value stops the app, so that no test runs on what it meant to
+  /// replace.
   private struct LaunchArguments {
     private let arguments: [String]
 
@@ -72,6 +79,9 @@ public struct Launch: Sendable {
 
     /// `--rule-book <JSON>` gives the document in place of the shipped one.
     var ruleBook: Data? { value(of: "--rule-book").map { Data($0.utf8) } }
+
+    /// `--notice-confirmed` opens the app on the map, as at each launch but the first.
+    var isNoticeConfirmed: Bool { arguments.contains("--notice-confirmed") }
 
     private func value(of name: String) -> String? {
       guard let index = arguments.firstIndex(of: name) else { return nil }
