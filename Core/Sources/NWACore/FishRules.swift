@@ -65,10 +65,13 @@ public struct Species: Decodable, Equatable, Sendable {
 }
 
 extension Species {
+  /// What to do with one: it may be kept where the document says nothing else.
+  var keeping: Keeping { values.keeping ?? .allowed }
+
   /// Whether the User may keep one at some time of the year, and may as well put
   /// it back. Only then do its sizes and its daily limit say something.
   var mayBeKept: Bool {
-    values.keeping ?? .allowed == .allowed && !(values.closedSeason?.isTheWholeYear ?? false)
+    keeping == .allowed && !(values.closedSeason?.isTheWholeYear ?? false)
   }
 
   /// Whether one taken as a bait fish needs no minimum size. A Size window has no

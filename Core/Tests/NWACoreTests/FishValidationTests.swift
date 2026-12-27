@@ -8,11 +8,11 @@ struct FishValidationTests {
 
   @Test func aSpeciesWithEverythingItMayHaveIsNoFault() throws {
     let species = [
-      species(
+      InventedRuleBook.species(
         "Zander", ["minimumSize": 1, "dailyLimit": 1, "noMinimumSizeAsBait": true],
-        inStates: ["lower-saxony": ["closedSeason": period("12-15", "02-28")]]),
-      species("Quappe", inStates: ["north-rhine-westphalia": ["dailyLimit": 2]]),
-      species("Sonnenbarsch", ["keeping": "required"]),
+        inStates: ["lower-saxony": ["closedSeason": InventedRuleBook.period("12-15", "02-28")]]),
+      InventedRuleBook.species("Quappe", inStates: ["north-rhine-westphalia": ["dailyLimit": 2]]),
+      InventedRuleBook.species("Sonnenbarsch", ["keeping": "required"]),
     ]
 
     #expect(try faults(withSpecies: species) == [])
@@ -35,8 +35,10 @@ struct FishValidationTests {
   /// 2028 is a leap year, 2027 is none.
   @Test func a29FebruaryInAClosedSeasonIsAFaultWhereTheSeasonHasNone() throws {
     let species = [
-      species("Aal", ["closedSeason": period("02-01", "02-29")]),
-      species("Zander", inStates: ["lower-saxony": ["closedSeason": period("02-29", "05-15")]]),
+      InventedRuleBook.species("Aal", ["closedSeason": InventedRuleBook.period("02-01", "02-29")]),
+      InventedRuleBook.species(
+        "Zander",
+        inStates: ["lower-saxony": ["closedSeason": InventedRuleBook.period("02-29", "05-15")]]),
     ]
 
     #expect(
@@ -71,7 +73,8 @@ struct FishValidationTests {
 
   @Test func aWatersOwnFishAndPredatorRulesAreNoFault() throws {
     let water = InventedRuleBook.water(
-      505, predatorRules: [], fish: InventedRuleBook.fish([species("Zander", ["dailyLimit": 1])]))
+      505, predatorRules: [],
+      fish: InventedRuleBook.fish([InventedRuleBook.species("Zander", ["dailyLimit": 1])]))
 
     #expect(try faults(withWater: water) == [])
   }
@@ -79,7 +82,7 @@ struct FishValidationTests {
   /// A name that is spelled in another way would replace nothing.
   @Test func aWatersOwnSpeciesThatTheRuleBookDoesNotHaveIsNamed() throws {
     let water = InventedRuleBook.water(
-      505, fish: InventedRuleBook.fish([species("Zandr", ["minimumSize": 50])]))
+      505, fish: InventedRuleBook.fish([InventedRuleBook.species("Zandr", ["minimumSize": 50])]))
 
     #expect(
       try faults(withWater: water)
@@ -90,7 +93,8 @@ struct FishValidationTests {
   @Test(arguments: [(44, true), (45, true), (46, false)])
   func aSizeWindowThatNoFishFitsInIsAFault(maximum: Int, isFault: Bool) throws {
     let water = InventedRuleBook.water(
-      505, fish: InventedRuleBook.fish([species("Zander", ["maximumSize": maximum])]))
+      505,
+      fish: InventedRuleBook.fish([InventedRuleBook.species("Zander", ["maximumSize": maximum])]))
 
     #expect(
       try faults(withWater: water)
@@ -104,7 +108,7 @@ struct FishValidationTests {
   @Test func whatAWatersOwnFishAndPredatorRulesHaveWrongIsNamed() throws {
     let water = InventedRuleBook.water(
       505, predatorRules: [InventedRuleBook.rule(text: "")],
-      fish: InventedRuleBook.fish([species("Zander", ["dailyLimit": 0])]))
+      fish: InventedRuleBook.fish([InventedRuleBook.species("Zander", ["dailyLimit": 0])]))
 
     #expect(
       try faults(withWater: water) == [
@@ -143,16 +147,6 @@ struct FishValidationTests {
     try RuleBookValidation.faults(
       in: InventedRuleBook.document(
         seasons: [2027: InventedRuleBook.clubsWaters(replacing: water)]))
-  }
-
-  private func species(
-    _ name: String, _ values: [String: Any] = [:], inStates states: [String: [String: Any]]? = nil
-  ) -> [String: Any] {
-    InventedRuleBook.species(name, values, inStates: states)
-  }
-
-  private func period(_ from: String, _ to: String) -> [String: String] {
-    InventedRuleBook.period(from, to)
   }
 }
 

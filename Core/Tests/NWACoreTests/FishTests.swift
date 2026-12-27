@@ -17,7 +17,8 @@ struct FishTests {
   func aSpeciesIsInItsClosedSeasonFromTheFirstToTheLastDay(
     moment: String, closed: [String]
   ) throws {
-    let hecht = species("Hecht", ["closedSeason": period("02-01", "05-15")])
+    let hecht = InventedRuleBook.species(
+      "Hecht", ["closedSeason": InventedRuleBook.period("02-01", "05-15")])
 
     #expect(try table("In der Schonzeit", of: [hecht], at: moment).entries == closed)
   }
@@ -29,14 +30,16 @@ struct FishTests {
     ("2027-03-15T12:00:00+01:00", ["Forellen: bis 15. März"]), ("2027-03-16T12:00:00+01:00", []),
   ])
   func aClosedSeasonMayRunOverTheTurnOfTheYear(moment: String, closed: [String]) throws {
-    let forellen = species("Forellen", ["closedSeason": period("10-15", "03-15")])
+    let forellen = InventedRuleBook.species(
+      "Forellen", ["closedSeason": InventedRuleBook.period("10-15", "03-15")])
 
     #expect(try table("In der Schonzeit", of: [forellen], at: moment).entries == closed)
   }
 
   @Test(arguments: ["2027-01-01T00:00:00+01:00", "2027-12-31T23:59:59+01:00"])
   func aClosedSeasonOfAllYearHasNoEnd(moment: String) throws {
-    let karausche = species("Karausche", ["closedSeason": period("01-01", "12-31")])
+    let karausche = InventedRuleBook.species(
+      "Karausche", ["closedSeason": InventedRuleBook.period("01-01", "12-31")])
 
     #expect(
       try table("In der Schonzeit", of: [karausche], at: moment).entries
@@ -47,9 +50,11 @@ struct FishTests {
     let closed = try table(
       "In der Schonzeit",
       of: [
-        species("Zander", ["closedSeason": period("03-15", "05-15")]),
-        species("Aal", ["minimumSize": 50]),
-        species("Hecht", ["closedSeason": period("02-01", "05-31")]),
+        InventedRuleBook.species(
+          "Zander", ["closedSeason": InventedRuleBook.period("03-15", "05-15")]),
+        InventedRuleBook.species("Aal", ["minimumSize": 50]),
+        InventedRuleBook.species(
+          "Hecht", ["closedSeason": InventedRuleBook.period("02-01", "05-31")]),
       ], at: "2027-04-10T12:00:00+02:00")
 
     #expect(closed.entries == ["Zander: bis 15. Mai", "Hecht: bis 31. Mai"])
@@ -57,7 +62,8 @@ struct FishTests {
   }
 
   @Test func onADayWithoutAClosedSeasonTheSheetSaysSo() throws {
-    let hecht = species("Hecht", ["closedSeason": period("02-01", "05-15")])
+    let hecht = InventedRuleBook.species(
+      "Hecht", ["closedSeason": InventedRuleBook.period("02-01", "05-15")])
 
     let closed = try table(
       "In der Schonzeit", of: [hecht], at: "2027-06-15T12:00:00+02:00")
@@ -77,11 +83,11 @@ struct FishTests {
   func theStateOfTheWaterDecidesWhereTheyDiffer(
     state: String, moment: String, closed: [String]
   ) throws {
-    let zander = species(
+    let zander = InventedRuleBook.species(
       "Zander",
       inStates: [
-        "lower-saxony": ["closedSeason": period("03-15", "05-15")],
-        "north-rhine-westphalia": ["closedSeason": period("04-01", "05-31")],
+        "lower-saxony": ["closedSeason": InventedRuleBook.period("03-15", "05-15")],
+        "north-rhine-westphalia": ["closedSeason": InventedRuleBook.period("04-01", "05-31")],
       ])
     let water = InventedRuleBook.water(state: state)
 
@@ -92,14 +98,20 @@ struct FishTests {
   /// It replaces that of the state too, and leaves the other species as they are.
   @Test func aWatersOwnClosedSeasonReplacesTheGeneralOne() throws {
     let general = [
-      species("Hecht", ["closedSeason": period("02-01", "05-15")]),
-      species("Karausche", ["closedSeason": period("01-01", "12-31")]),
-      species("Zander", inStates: ["lower-saxony": ["closedSeason": period("03-15", "05-15")]]),
+      InventedRuleBook.species(
+        "Hecht", ["closedSeason": InventedRuleBook.period("02-01", "05-15")]),
+      InventedRuleBook.species(
+        "Karausche", ["closedSeason": InventedRuleBook.period("01-01", "12-31")]),
+      InventedRuleBook.species(
+        "Zander",
+        inStates: ["lower-saxony": ["closedSeason": InventedRuleBook.period("03-15", "05-15")]]),
     ]
     let water = InventedRuleBook.water(
       fish: InventedRuleBook.fish([
-        species("Zander", ["closedSeason": period("01-01", "04-30")]),
-        species("Hecht", ["closedSeason": period("01-01", "04-30")]),
+        InventedRuleBook.species(
+          "Zander", ["closedSeason": InventedRuleBook.period("01-01", "04-30")]),
+        InventedRuleBook.species(
+          "Hecht", ["closedSeason": InventedRuleBook.period("01-01", "04-30")]),
       ]))
 
     func closed(at moment: String) throws -> [String] {
@@ -114,11 +126,11 @@ struct FishTests {
 
   /// What one state or Water says about a species leaves its other values alone.
   @Test func eachValueIsReplacedOnItsOwn() throws {
-    let zander = species(
+    let zander = InventedRuleBook.species(
       "Zander", ["minimumSize": 45, "dailyLimit": 3],
-      inStates: ["lower-saxony": ["closedSeason": period("06-01", "06-30")]])
+      inStates: ["lower-saxony": ["closedSeason": InventedRuleBook.period("06-01", "06-30")]])
     let water = InventedRuleBook.water(
-      fish: InventedRuleBook.fish([species("Zander", ["minimumSize": 50])]))
+      fish: InventedRuleBook.fish([InventedRuleBook.species("Zander", ["minimumSize": 50])]))
 
     let fish = try #require(try fish(of: [zander], in: water))
 
@@ -128,31 +140,35 @@ struct FishTests {
 
   // MARK: Sizes
 
-  @Test func theSmallestSizesAreListedInTheDocumentsOrder() throws {
+  @Test func theMinimumSizesAreListedInTheDocumentsOrder() throws {
     let sizes = try table(
       "Mindestmaße",
       of: [
-        species("Aal", ["minimumSize": 50]), species("Karausche", ["dailyLimit": 1]),
-        species("Zander", ["minimumSize": 45]),
+        InventedRuleBook.species("Aal", ["minimumSize": 50]),
+        InventedRuleBook.species("Karausche", ["dailyLimit": 1]),
+        InventedRuleBook.species("Zander", ["minimumSize": 45]),
       ])
 
     #expect(sizes.entries == ["Aal: 50 cm", "Zander: 45 cm"])
     #expect(sizes.hints == [])
   }
 
-  /// Also where the Water names the largest size alone.
+  /// Also where the Water names the maximum size alone.
   @Test(arguments: [
     ["minimumSize": 45, "maximumSize": 75], ["maximumSize": 75],
   ])
-  func aSizeWindowShowsTheLargestSizeToo(own: [String: Int]) throws {
+  func aSizeWindowShowsTheMaximumSizeToo(own: [String: Int]) throws {
     let water = InventedRuleBook.water(
-      fish: InventedRuleBook.fish([species("Hecht", own), species("Zander", own)]))
+      fish: InventedRuleBook.fish([
+        InventedRuleBook.species("Hecht", own), InventedRuleBook.species("Zander", own),
+      ]))
 
     let sizes = try table(
       "Mindest- und Höchstmaße",
       of: [
-        species("Aal", ["minimumSize": 50]), species("Hecht", ["minimumSize": 45]),
-        species("Zander", ["minimumSize": 45]),
+        InventedRuleBook.species("Aal", ["minimumSize": 50]),
+        InventedRuleBook.species("Hecht", ["minimumSize": 45]),
+        InventedRuleBook.species("Zander", ["minimumSize": 45]),
       ], in: water)
 
     #expect(sizes.entries == ["Aal: 50 cm", "Hecht: 45 bis 75 cm", "Zander: 45 bis 75 cm"])
@@ -162,20 +178,13 @@ struct FishTests {
       ])
   }
 
-  @Test func aLargestSizeAloneIsShownAsSuch() throws {
-    let sizes = try table(
-      "Mindest- und Höchstmaße", of: [species("Wels", ["maximumSize": 120])])
-
-    #expect(sizes.entries == ["Wels: bis 120 cm"])
-  }
-
   /// A Size window sets no such exception.
   @Test func theSizesNameTheSpeciesThatHaveNoneAsBait() throws {
     let general = ["Barsch", "Güster", "Plötze"].map {
-      species($0, ["minimumSize": 20, "noMinimumSizeAsBait": true])
+      InventedRuleBook.species($0, ["minimumSize": 20, "noMinimumSizeAsBait": true])
     }
     let window = InventedRuleBook.water(
-      fish: InventedRuleBook.fish([species("Barsch", ["maximumSize": 40])]))
+      fish: InventedRuleBook.fish([InventedRuleBook.species("Barsch", ["maximumSize": 40])]))
 
     #expect(
       try table("Mindestmaße", of: general).hints
@@ -193,8 +202,9 @@ struct FishTests {
     let limits = try table(
       "Höchstens pro Tag",
       of: [
-        species("Weißfische", ["dailyLimit": 10]), species("Aal", ["minimumSize": 50]),
-        species("Hecht", ["dailyLimit": 1]),
+        InventedRuleBook.species("Weißfische", ["dailyLimit": 10]),
+        InventedRuleBook.species("Aal", ["minimumSize": 50]),
+        InventedRuleBook.species("Hecht", ["dailyLimit": 1]),
       ])
 
     #expect(limits.entries == ["Weißfische: 10", "Hecht: 1"])
@@ -204,10 +214,12 @@ struct FishTests {
   /// Nobody may keep one, so that a size or a daily limit would mislead.
   @Test func aSpeciesInClosedSeasonAllYearHasNeitherSizeNorLimit() throws {
     let species = [
-      species(
+      InventedRuleBook.species(
         "Quappe", ["minimumSize": 40, "dailyLimit": 2],
-        inStates: ["north-rhine-westphalia": ["closedSeason": period("01-01", "12-31")]]),
-      species("Zander", ["minimumSize": 45, "dailyLimit": 3]),
+        inStates: [
+          "north-rhine-westphalia": ["closedSeason": InventedRuleBook.period("01-01", "12-31")]
+        ]),
+      InventedRuleBook.species("Zander", ["minimumSize": 45, "dailyLimit": 3]),
     ]
 
     func tables(in state: String) throws -> [[String]] {
@@ -229,13 +241,16 @@ struct FishTests {
   /// so of its own.
   @Test func aSpeciesToBeTakenOutHasNeitherSeasonNorSize() throws {
     let general = [
-      species("Sonnenbarsch", ["keeping": "required"]),
-      species(
+      InventedRuleBook.species("Sonnenbarsch", ["keeping": "required"]),
+      InventedRuleBook.species(
         "Wels",
-        ["closedSeason": period("06-01", "06-30"), "minimumSize": 50, "dailyLimit": 1]),
+        [
+          "closedSeason": InventedRuleBook.period("06-01", "06-30"), "minimumSize": 50,
+          "dailyLimit": 1,
+        ]),
     ]
     let water = InventedRuleBook.water(
-      fish: InventedRuleBook.fish([species("Wels", ["keeping": "required"])]))
+      fish: InventedRuleBook.fish([InventedRuleBook.species("Wels", ["keeping": "required"])]))
 
     let everywhere = try #require(try fish(of: general))
     #expect(
@@ -256,11 +271,11 @@ struct FishTests {
   /// It comes right after the Closed seasons, as it has to be put back too.
   @Test func aWaterMayForbidToKeepASpecies() throws {
     let general = [
-      species("Karpfen", ["minimumSize": 40, "dailyLimit": 2]),
-      species("Zander", ["minimumSize": 45, "dailyLimit": 3]),
+      InventedRuleBook.species("Karpfen", ["minimumSize": 40, "dailyLimit": 2]),
+      InventedRuleBook.species("Zander", ["minimumSize": 45, "dailyLimit": 3]),
     ]
     let water = InventedRuleBook.water(
-      fish: InventedRuleBook.fish([species("Karpfen", ["keeping": "forbidden"])]))
+      fish: InventedRuleBook.fish([InventedRuleBook.species("Karpfen", ["keeping": "forbidden"])]))
 
     let fish = try #require(try fish(of: general, in: water))
 
@@ -274,9 +289,12 @@ struct FishTests {
   }
 
   @Test func aWaterMayHaveADailyLimitOfItsOwn() throws {
-    let general = [species("Karpfen", ["dailyLimit": 2]), species("Zander", ["dailyLimit": 3])]
+    let general = [
+      InventedRuleBook.species("Karpfen", ["dailyLimit": 2]),
+      InventedRuleBook.species("Zander", ["dailyLimit": 3]),
+    ]
     let water = InventedRuleBook.water(
-      fish: InventedRuleBook.fish([species("Karpfen", ["dailyLimit": 1])]))
+      fish: InventedRuleBook.fish([InventedRuleBook.species("Karpfen", ["dailyLimit": 1])]))
 
     #expect(
       try table("Höchstens pro Tag", of: general, in: water).entries
@@ -290,7 +308,8 @@ struct FishTests {
   func theFishAreThereWhetherOrNotTheRulesAreEntered(rules: [String]?) throws {
     let water = InventedRuleBook.water(rules: rules?.map { InventedRuleBook.rule($0) })
 
-    let fish = try #require(try fish(of: [species("Aal", ["minimumSize": 50])], in: water))
+    let fish = try #require(
+      try fish(of: [InventedRuleBook.species("Aal", ["minimumSize": 50])], in: water))
 
     #expect(fish.title == "Fische")
     #expect(fish.tables.map(\.entries) == [[], ["Aal: 50 cm"]])
@@ -301,7 +320,8 @@ struct FishTests {
     let water = InventedRuleBook.water(
       fish: InventedRuleBook.fish([], note: "Der Erlaubnisschein nennt noch 10 Fische pro Tag."))
 
-    let fish = try #require(try fish(of: [species("Aal", ["minimumSize": 50])], in: water))
+    let fish = try #require(
+      try fish(of: [InventedRuleBook.species("Aal", ["minimumSize": 50])], in: water))
 
     #expect(fish.note == "Der Erlaubnisschein nennt noch 10 Fische pro Tag.")
     #expect(fish.tables.map(\.entries) == [[], ["Aal: 50 cm"]])
@@ -309,13 +329,13 @@ struct FishTests {
 
   @Test(arguments: ["2026-12-31T23:59:59+01:00", "2028-01-01T00:00:00+01:00"])
   func outsideTheSeasonOfTheRuleBookThereAreNone(moment: String) throws {
-    #expect(try fish(of: [species("Aal", ["minimumSize": 50])], at: moment) == nil)
+    #expect(try fish(of: [InventedRuleBook.species("Aal", ["minimumSize": 50])], at: moment) == nil)
   }
 
   @Test func atACanalWaterThereAreNone() throws {
     let canal = InventedRuleBook.water(kind: "canal")
 
-    #expect(try fish(of: [species("Aal", ["minimumSize": 50])], in: canal) == nil)
+    #expect(try fish(of: [InventedRuleBook.species("Aal", ["minimumSize": 50])], in: canal) == nil)
   }
 
   @Test func aRuleBookWithoutFishHasNoneToShow() throws {
@@ -323,16 +343,6 @@ struct FishTests {
     let now = try Date("2027-06-15T12:00:00+02:00", strategy: .iso8601)
 
     #expect(WaterSheet(try #require(ruleBook.water(505, at: now))).fish == nil)
-  }
-
-  private func species(
-    _ name: String, _ values: [String: Any] = [:], inStates states: [String: [String: Any]]? = nil
-  ) -> [String: Any] {
-    InventedRuleBook.species(name, values, inStates: states)
-  }
-
-  private func period(_ from: String, _ to: String) -> [String: String] {
-    InventedRuleBook.period(from, to)
   }
 
   private func table(

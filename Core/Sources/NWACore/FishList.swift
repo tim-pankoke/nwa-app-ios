@@ -45,8 +45,8 @@ extension WaterSheet.FishList {
 
 extension WaterSheet.FishTable {
   fileprivate static func closedSeasons(of species: [Species], on day: Day) -> Self {
-    let lines = lines(of: species.filter { $0.values.keeping ?? .allowed == .allowed }) { values in
-      values.closedSeason.flatMap { $0.contains(day.dayOfYear) ? $0.end : nil }
+    let lines = lines(of: species.filter { $0.keeping == .allowed }) { values in
+      values.closedSeason.flatMap { $0.contains(day.dayOfYear) ? $0.endInWords : nil }
     }
     return Self(
       title: "In der Schonzeit", lines: lines,
@@ -107,7 +107,7 @@ extension WaterSheet.FishTable {
   }
 
   private static func names(of species: [Species], keeping: Keeping) -> [WaterSheet.FishLine] {
-    species.filter { $0.values.keeping == keeping }
+    species.filter { $0.keeping == keeping }
       .map { WaterSheet.FishLine(species: $0.name, value: nil) }
   }
 }
@@ -119,20 +119,11 @@ extension [Species] {
   }
 }
 
-extension Period {
-  /// The end of a Closed season, such as "bis 15. Mai".
-  fileprivate var end: String { isTheWholeYear ? "ganzjährig" : "bis \(to.text)" }
-}
-
 extension SpeciesValues {
   /// Between which sizes one may be kept, such as "45 bis 75 cm", or its minimum
   /// size alone.
   fileprivate var sizes: String? {
-    switch (minimumSize, maximumSize) {
-    case (let minimum?, let maximum?): "\(minimum) bis \(maximum) cm"
-    case (let minimum?, nil): "\(minimum) cm"
-    case (nil, let maximum?): "bis \(maximum) cm"
-    case (nil, nil): nil
-    }
+    guard let minimumSize else { return nil }
+    return maximumSize.map { "\(minimumSize) bis \($0) cm" } ?? "\(minimumSize) cm"
   }
 }

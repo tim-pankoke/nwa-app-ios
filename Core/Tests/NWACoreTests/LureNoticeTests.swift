@@ -97,13 +97,16 @@ struct LureNoticeTests {
     #expect(map.notice == nil)
   }
 
-  @Test func aPredatorRuleOfAllYearNamesNoLastDay() throws {
-    let map = try map(
-      of: [InventedRuleBook.water(505)],
-      predatorRules: [InventedRuleBook.rule("rods-and-bait", text: "Keine Kunstköder.")],
-      at: "2027-04-10T12:00:00+02:00")
+  /// Also where its period spells that out.
+  @Test(arguments: [nil, [("01-01", "12-31")]] as [[(String, String)]?])
+  func aPredatorRuleOfAllYearNamesNoLastDay(periods: [(String, String)]?) throws {
+    let rule = InventedRuleBook.rule("rods-and-bait", text: "Keine Kunstköder.", periods: periods)
 
-    #expect(map.openSheet?.lureNotice == "Unabhängig davon gilt das ganze Jahr: Keine Kunstköder.")
+    let map = try map(
+      of: [InventedRuleBook.water(505)], predatorRules: [rule], at: "2027-04-10T12:00:00+02:00")
+
+    #expect(
+      map.openSheet?.lureNotice == "Unabhängig davon gilt ganzjährig: Keine Kunstköder.")
   }
 
   private func map(
