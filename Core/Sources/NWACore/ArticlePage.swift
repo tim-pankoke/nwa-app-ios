@@ -146,9 +146,7 @@ private struct Cell {
   /// the day can be missing.
   private mutating func addByline(_ line: String) {
     let byline = line.replacing(/^\(\s?|\s?\)$/, with: "").replacing(/\s?vom$/, with: "")
-    if let date = byline.firstMatch(of: /(\d{1,2})\.(\d{1,2})\.(\d{4})/) {
-      day = .berlin(day: date.1, month: date.2, year: date.3)
-    }
+    if let match = byline.firstMatch(of: Date.clubsDay) { day = match.1 }
     if !byline.isEmpty { parts.append(.smallPrint(AttributedString(byline))) }
   }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import RegexBuilder
 
 /// The page of the club's website that lists its latest News items, newest first.
 public enum NewsPage {
@@ -72,9 +73,14 @@ private struct Row {
     guard part == .text, articles.count == 1, let id = articles.first else { return nil }
     var excerpt = text.withSingleSpaces
     var day: Date?
-    if let date = excerpt.prefixMatch(of: /\[ ?(\d{1,2})\.(\d{1,2})\.(\d{4}) ?\] ?/) {
-      day = .berlin(day: date.1, month: date.2, year: date.3)
-      excerpt.removeSubrange(date.range)
+    let bracket = Regex {
+      #/\[ ?/#
+      Date.clubsDay
+      #/ ?\] ?/#
+    }
+    if let match = excerpt.prefixMatch(of: bracket) {
+      day = match.1
+      excerpt.removeSubrange(match.range)
     }
     // The brackets that stood around "mehr".
     excerpt.replace(/\s?\[ ?\]$/, with: "")

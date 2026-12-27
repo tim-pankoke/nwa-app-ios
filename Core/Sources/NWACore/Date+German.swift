@@ -1,12 +1,20 @@
 import Foundation
+import RegexBuilder
 
 extension Date {
-  /// The moment that a day begins in Berlin, by its numbers as in "24.12.2026", or
-  /// none where there is no such day.
-  static func berlin(day: Substring, month: Substring, year: Substring) -> Date? {
-    let date = DateComponents(
-      calendar: .berlin, year: Int(year), month: Int(month), day: Int(day))
-    return date.isValidDate ? date.date : nil
+  /// A day as the club's pages write it, such as "24.12.2026". What it captures is
+  /// the moment that the day begins in Berlin, or none where there is no such day.
+  static var clubsDay: Regex<(Substring, Date?)> {
+    Regex {
+      Capture {
+        /\d{1,2}\.\d{1,2}\.\d{4}/
+      } transform: { day in
+        let numbers = day.split(separator: ".").map { Int($0) }
+        let date = DateComponents(
+          calendar: .berlin, year: numbers[2], month: numbers[1], day: numbers[0])
+        return date.isValidDate ? date.date : nil
+      }
+    }
   }
 
   /// The day in Berlin, such as "24. Dezember 2026".
