@@ -30,6 +30,62 @@ struct RuleBookDocumentTests {
         == "https://www.nwaev.de/index.php?section=gew_einz&nr=118&gewaess=fliess")
   }
 
+  @Test func aRuleHasItsTextKindTimesSourceAndNote() throws {
+    let rule = try #require(
+      try rules(of: [
+        InventedRuleBook.rule(
+          "rods-and-bait", text: "Nur eine Rute.",
+          periods: [("03-16", "05-15"), ("10-01", "01-31")], weekdays: ["saturday", "sunday"],
+          onSite: true, source: "https://www.example.com/regeln.pdf", note: "Zwei Quellen.")
+      ])?.first)
+
+    #expect(rule.text == "Nur eine Rute.")
+    #expect(rule.kind == .rodsAndBait)
+    #expect(rule.periods.map(\.from.description) == ["03-16", "10-01"])
+    #expect(rule.periods.map(\.to.description) == ["05-15", "01-31"])
+    #expect(rule.weekdays == [.saturday, .sunday])
+    #expect(rule.isOnSite)
+    #expect(rule.source.absoluteString == "https://www.example.com/regeln.pdf")
+    #expect(rule.note == "Zwei Quellen.")
+  }
+
+  @Test func aRuleThatNamesNoTimeSignOrNoteHasNone() throws {
+    let rule = try #require(try rules(of: [InventedRuleBook.rule()])?.first)
+
+    #expect(rule.periods.isEmpty)
+    #expect(rule.weekdays.isEmpty)
+    #expect(!rule.isOnSite)
+    #expect(rule.note == nil)
+  }
+
+  @Test(arguments: [
+    ("ban", RuleKind.ban), ("rods-and-bait", .rodsAndBait), ("boats", .boats),
+    ("access", .access), ("other", .other),
+  ])
+  func aRuleIsOfOneOfFiveKinds(name: String, kind: RuleKind) throws {
+    #expect(try rules(of: [InventedRuleBook.rule(name)])?.map(\.kind) == [kind])
+  }
+
+  /// A Water that has no Rules of its own differs from one whose Rules nobody
+  /// has entered.
+  @Test func aWaterSaysWhetherItsRulesAreEntered() throws {
+    #expect(try rules(of: nil) == nil)
+    #expect(try rules(of: []) == [])
+  }
+
+  @Test("a Rule that is broken is an error, which names its Water", arguments: BrokenRule.allCases)
+  func aRuleThatIsBrokenIsAnError(_ broken: BrokenRule) throws {
+    let water = InventedRuleBook.water(505, name: "Mustersee", rules: [broken.rule])
+    let data = try InventedRuleBook.document(seasons: [2027: [water]])
+
+    #expect {
+      try RuleBookValidation.faults(in: data)
+    } throws: { error in
+      guard case .broken(let fault) = error as? RuleBookDocumentError else { return false }
+      return fault.contains("505 Mustersee") && fault.contains(broken.fault)
+    }
+  }
+
   @Test func oneWithoutARuleBookIsReadAsEmpty() throws {
     let document = try RuleBookDocument(data: InventedRuleBook.document(seasons: [:]))
 
@@ -63,6 +119,43 @@ struct RuleBookDocumentTests {
 
     #expect(throws: RuleBookDocumentError.unknownFormat(format)) {
       try RuleBookDocument(data: data)
+    }
+  }
+
+  private func rules(of rules: [[String: Any]]?) throws -> [Rule]? {
+    let water = InventedRuleBook.water(rules: rules)
+    let document = try RuleBookDocument(data: InventedRuleBook.document(seasons: [2027: [water]]))
+    return try #require(document.ruleBooks.first?.waters.first).rules
+  }
+}
+
+enum BrokenRule: CaseIterable {
+  case withoutSource, sourceWithoutHTTPS, unknownKind, unknownWeekday
+  case dayThatIsNone, monthThatIsNone, dayZero, dayInWords
+
+  var rule: [String: Any] {
+    switch self {
+    case .withoutSource: InventedRuleBook.rule(source: nil)
+    case .sourceWithoutHTTPS: InventedRuleBook.rule(source: "http://www.example.com/regeln")
+    case .unknownKind: InventedRuleBook.rule("tents")
+    case .unknownWeekday: InventedRuleBook.rule(weekdays: ["someday"])
+    case .dayThatIsNone: InventedRuleBook.rule(periods: [("02-01", "02-30")])
+    case .monthThatIsNone: InventedRuleBook.rule(periods: [("13-01", "12-31")])
+    case .dayZero: InventedRuleBook.rule(periods: [("01-00", "02-01")])
+    case .dayInWords: InventedRuleBook.rule(periods: [("1. März", "05-01")])
+    }
+  }
+
+  /// What the error says about it.
+  var fault: String {
+    switch self {
+    case .withoutSource, .sourceWithoutHTTPS: "source"
+    case .unknownKind: "tents"
+    case .unknownWeekday: "someday"
+    case .dayThatIsNone: "02-30"
+    case .monthThatIsNone: "13-01"
+    case .dayZero: "01-00"
+    case .dayInWords: "1. März"
     }
   }
 }

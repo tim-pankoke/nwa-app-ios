@@ -19,16 +19,16 @@ public enum RuleBookValidation {
       faults.append("The document holds no Rule book")
     }
     for ruleBook in document.ruleBooks {
-      faults += self.faults(in: ruleBook.waters).map { "\(ruleBook.season): \($0)" }
+      faults += self.faults(in: ruleBook).map { "\(ruleBook.season): \($0)" }
     }
     return faults
   }
 
   /// Each number of the club's list is there once, and each Water of its kind,
   /// so that the counts per kind are those of the list too.
-  private static func faults(in waters: [Water]) -> [String] {
+  private static func faults(in ruleBook: RuleBook) -> [String] {
     var faults: [String] = []
-    let byNumber = Dictionary(grouping: waters, by: \.number)
+    let byNumber = Dictionary(grouping: ruleBook.waters, by: \.number)
     for number in ClubsList.kindByNumber.keys.sorted() where byNumber[number] == nil {
       faults.append("\(number): is missing")
     }
@@ -37,7 +37,8 @@ public enum RuleBookValidation {
         faults.append("\(name(of: same[0])): is there \(same.count) times")
       }
       for water in same {
-        faults += self.faults(in: water).map { "\(name(of: water)): \($0)" }
+        faults += (self.faults(in: water) + rulesFaults(in: water, season: ruleBook.season))
+          .map { "\(name(of: water)): \($0)" }
       }
     }
     return faults
@@ -57,6 +58,25 @@ public enum RuleBookValidation {
     }
     if !ClubsList.linksToOwnPage(water) {
       faults.append("links to \(water.page), not to its own page")
+    }
+    return faults
+  }
+
+  /// What the Rules of a Water have wrong beside what no document can hold: a
+  /// date that is in no year, a kind that the app doesn't know, or no source.
+  private static func rulesFaults(in water: Water, season: Int) -> [String] {
+    guard let rules = water.rules else { return [] }
+    guard water.kind.canHaveRules else {
+      return ["is a Canal Water, and has its Rules entered"]
+    }
+    var faults: [String] = []
+    for (index, rule) in rules.enumerated() {
+      if rule.text.allSatisfy(\.isWhitespace) {
+        faults.append("its Rule \(index + 1) has no text")
+      }
+      for day in rule.periods.flatMap({ [$0.from, $0.to] }) where !day.exists(in: season) {
+        faults.append("its Rule \(index + 1) names \(day), which \(season) does not have")
+      }
     }
     return faults
   }
