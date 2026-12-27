@@ -4,16 +4,12 @@ import SwiftUI
 /// A message on the map, above the pins, with its link.
 struct MapNoticeView: View {
   let notice: MapModel.Notice
-  let openLink: () -> Void
+  @Binding var page: WebLink?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       Label(notice.text, systemImage: "exclamationmark.triangle")
-      Button(action: openLink) {
-        Label(notice.link.title, systemImage: "safari")
-          .frame(minHeight: 44)
-          .contentShape(.rect)
-      }
+      WebLinkButton(link: notice.link, page: $page)
     }
     .font(.subheadline)
     .frame(maxWidth: .infinity, alignment: .leading)

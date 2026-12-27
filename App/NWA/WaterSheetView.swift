@@ -5,7 +5,7 @@ import SwiftUI
 struct WaterSheetView: View {
   let sheet: WaterSheet
 
-  @State private var page: WebPage?
+  @State private var page: WebLink?
   @ScaledMetric private var iconWidth = 24
   @Environment(\.dismiss) private var dismiss
   @Environment(\.openURL) private var openURL
@@ -17,12 +17,12 @@ struct WaterSheetView: View {
         answer
         if let rules = sheet.rules { list(of: rules) }
         VStack(alignment: .leading, spacing: 0) {
-          action("Route in Apple Karten", systemImage: "arrow.triangle.turn.up.right.diamond") {
+          LineButton(
+            title: "Route in Apple Karten", systemImage: "arrow.triangle.turn.up.right.diamond"
+          ) {
             openURL(sheet.directions)
           }
-          action("Seite der NWA zu diesem Gewässer", systemImage: "safari") {
-            page = WebPage(address: sheet.clubsPage)
-          }
+          WebLinkButton(link: sheet.clubsPage, page: $page)
         }
       }
       .labelReservedIconWidth(iconWidth)
@@ -67,9 +67,7 @@ struct WaterSheetView: View {
       }
       Text(sheet.answer.text)
       if let nextChange = sheet.answer.nextChange { Text(nextChange) }
-      if let link = sheet.answer.link {
-        action(link.title, systemImage: "safari") { page = WebPage(address: link.address) }
-      }
+      if let link = sheet.answer.link { WebLinkButton(link: link, page: $page) }
     }
   }
 
@@ -84,18 +82,6 @@ struct WaterSheetView: View {
       ForEach(Array(rules.rules.enumerated()), id: \.offset) { _, rule in
         ListedRuleView(rule: rule)
       }
-    }
-  }
-
-  /// A button in a line of its own, high enough for the finger.
-  private func action(
-    _ title: String, systemImage: String, perform: @escaping () -> Void
-  ) -> some View {
-    Button(action: perform) {
-      Label(title, systemImage: systemImage)
-        .multilineTextAlignment(.leading)
-        .frame(minHeight: 44)
-        .contentShape(.rect)
     }
   }
 }

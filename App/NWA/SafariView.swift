@@ -1,3 +1,4 @@
+import NWACore
 import SafariServices
 import SwiftUI
 
@@ -12,15 +13,19 @@ private struct SafariView: UIViewControllerRepresentable {
   func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
 }
 
-/// A web page that is open over a view.
-struct WebPage: Identifiable {
-  let address: URL
-  var id: URL { address }
+/// The button that opens a web page over the view, which has it in `webPage(_:)`.
+struct WebLinkButton: View {
+  let link: WebLink
+  @Binding var page: WebLink?
+
+  var body: some View {
+    LineButton(title: link.title, systemImage: "safari") { page = link }
+  }
 }
 
 extension View {
   /// Opens the web page over the view, while there is one.
-  func webPage(_ page: Binding<WebPage?>) -> some View {
+  func webPage(_ page: Binding<WebLink?>) -> some View {
     fullScreenCover(item: page) { SafariView(address: $0.address).ignoresSafeArea() }
   }
 }

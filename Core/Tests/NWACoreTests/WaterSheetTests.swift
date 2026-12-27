@@ -183,8 +183,9 @@ struct WaterSheetTests {
   @Test func theClubsPageIsTheWatersOwn() throws {
     let sheet = try sheet(of: InventedRuleBook.water(505))
 
+    #expect(sheet.clubsPage.title == "Seite der NWA zu diesem Gewässer")
     #expect(
-      sheet.clubsPage.absoluteString
+      sheet.clubsPage.address.absoluteString
         == "https://www.nwaev.de/index.php?section=gew_einz&nr=505&gewaess=still")
   }
 

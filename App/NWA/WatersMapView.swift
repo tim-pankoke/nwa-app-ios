@@ -8,7 +8,7 @@ struct WatersMapView: View {
 
   /// The sheet that was open last, which still shows while it closes.
   @State private var lastOpenSheet: WaterSheet?
-  @State private var page: WebPage?
+  @State private var page: WebLink?
   @Environment(\.scenePhase) private var scenePhase
 
   var body: some View {
@@ -30,7 +30,7 @@ struct WatersMapView: View {
     .mapStyle(.standard(emphasis: .muted, pointsOfInterest: .excludingAll))
     .safeAreaInset(edge: .top) {
       if let notice = model.notice {
-        MapNoticeView(notice: notice) { page = WebPage(address: notice.link.address) }
+        MapNoticeView(notice: notice, page: $page)
       }
     }
     .webPage($page)

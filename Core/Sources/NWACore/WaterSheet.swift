@@ -48,7 +48,7 @@ public struct WaterSheet: Equatable, Sendable {
   /// The way to the Water by car, in Apple Maps.
   public let directions: URL
   /// The club's own page of the Water.
-  public let clubsPage: URL
+  public let clubsPage: WebLink
 
   public init(_ now: WaterAtMoment) {
     let (water, report) = (now.water, now.statusReport)
@@ -59,7 +59,7 @@ public struct WaterSheet: Equatable, Sendable {
     answer = report.map { Answer($0, season: now.season) } ?? .avn
     rules = now.rules.map { RuleList($0, season: now.season, on: now.day) }
     directions = Self.directions(to: water.place)
-    clubsPage = water.page
+    clubsPage = WebLink(title: "Seite der NWA zu diesem Gewässer", address: water.page)
   }
 
   private static func directions(to place: Place) -> URL {
