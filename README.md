@@ -1,8 +1,8 @@
 # nwa-app-ios
 
-An iOS app for the anglers of the [NWA](https://www.nwaev.de) and its waters.
+An unofficial iPhone app, in German, for members of the angling club [NWA](https://www.nwaev.de): the club's 60 waters on a map.
 
-It is at its start: the app shows one screen with its name. What it does comes with its first spec.
+A tap on a water opens its number and name, directions in Apple Maps, and the club's own page. For the canals, where the regional association AVN makes the rules, the app says so and links to them. It is at its start: what is allowed at each water, and the club's news, come next, as [its first spec](docs/specs/0001-waters-map-and-news.md) describes. Until then, and wherever the app differs from it, the club's permit counts.
 
 ## Development
 
@@ -15,7 +15,7 @@ You need Xcode in the version `.xcode-version` names, and `jq`.
 | `make run`   | builds the app and launches it on the simulator                                            |
 | `make fmt`   | formats the Swift code                                                                     |
 
-The app's logic is the Swift package in `Core/`; `App/` holds the Xcode project with the SwiftUI app and its UI tests. Open `App/NWA.xcodeproj` in Xcode. `docs/setup.md` has the steps to run the app on an iPhone.
+The app's logic is the Swift package in `Core/`; `App/` holds the Xcode project with the SwiftUI app and its UI tests. The waters are in one document, `Core/Sources/NWACore/Resources/rule-book.v1.json`, which `make check` validates. Open `App/NWA.xcodeproj` in Xcode. `docs/setup.md` has the steps to run the app on an iPhone.
 
 ## How the repo is worked on
 
