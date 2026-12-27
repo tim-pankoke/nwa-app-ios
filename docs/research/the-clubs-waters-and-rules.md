@@ -54,8 +54,10 @@ The last kind cannot be computed from a date. The exact ends of closed sections 
 - News of 14 December 2026: the board decided extensive changes for 2027, to be explained by the end of the year, the Hunte first.
 - The page of the Hunte 152 already shows the new rules. The permit PDF of December 2025 still has the old ones, such as closed until 15 May and no treble hooks until 30 June. So the club's own sources contradict each other today.
 - They also differ in detail: the text of 151 closes the river up to the weir, the sketch up to 150 m below it. So does the PDF of December 2025. The page of 152 closes the weir without a length.
-- The new order of 152 names no closure between the weir and the Hunteteich. The PDF of December 2025 closes the whole of 152 from 1 January to 15 May, that part too.
-- The page of 152 allows driving on the accesses C1 and C2 only from 1 July to 31 October. The [board's order of 13 May 2023](https://www.nwaev.de/index.php?section=weisu&id=78) allows fishing, and walking or driving on the accesses, in the Boringhauser Wiesen from 1 July only.
+- By that [news](https://www.nwaev.de/index.php?section=artikel&id=401), what is reordered at the Hunte is the river from the Hunteteich to the Dümmer. The special daily limit and the ban on multiple hooks at the Hunte are dropped, and partly covered by general rules now. More signs at the ends of the stretches are to be put up at the start of 2027, since the distances are hard to follow on site.
+- The new order of 152 names no closure between the weir and the Hunteteich, a part that the news does not name as reordered. The PDF of December 2025 closes the whole of 152 from 1 January to 15 May, that part too. So it is open whether the old closure still holds there. The app follows the stricter source and closes it, until the User or the Permit of 2027 settles it.
+- The page of 152 allows driving on the accesses C1 and C2 only from 1 July to 31 October. The [board's order of 13 May 2023](https://www.nwaev.de/index.php?section=weisu&id=78) allows fishing, and walking or driving on the accesses, in the Boringhauser Wiesen from 1 July only. The app follows the stricter order for the accesses.
+- The order does not say where these meadows are. By the [regulation of the nature reserve](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nds/2022-08-22-westl-duemmerniederung.pdf) it rests on, which spells them Borringhauser Wiesen, they reach to the Gänsemarsch, and the Rüschendorfer Wiesen are where fishing is allowed on the west bank from 1 July to 31 December. So the app has them at the stretch between the two, from the Gänsemarsch to 120 m above the Randkanal, beside which the sketch of 152 shows C1 and C2 too. That stretch is closed until 30 June, as the order wants it, and the west bank from the Hunteteich to the Gänsemarsch, open from 1 May, is outside them.
 
 ## The geography
 
@@ -77,12 +79,12 @@ Placed by hand on the river's line from OpenStreetMap (Overpass API, 2026-12-27:
 | 151 | 220 m above the Hauptstraße, Hunteburg | 52.43657, 8.28301 | text, measured from its bridge |
 | 151, 152 | Bridge "An der Oelmühle", Hunteburg | 52.43946, 8.28296 | text |
 | 152 | 150 m below "An der Oelmühle" | 52.44079, 8.28322 | sketch of 151 and PDF |
-| 152 | Beside the Hunteteich, 210 m above the mouth of the Bornbach | 52.46194, 8.29497 | sketch, where the lines of the banks begin |
+| 152 | Beside the Hunteteich, 210 m above the mouth of the Bornbach | 52.46194, 8.29497 | sketch, where the lines of the banks begin; the text only names the pond, and the PDF of December 2025 begins at the mouth |
 | 152 | 540 m below the Rüschendorfer Straße, which is the bridge at the Schäferhof | 52.47693, 8.30574 | text; the sketch has it about 65 m earlier |
 | 152 | 120 m above the Randkanal | 52.49055, 8.30631 | text and sketch |
 | 152 | The mouth in the Dümmer, 350 m below the Randkanal | 52.49350, 8.31102 | sketch; OpenStreetMap's river goes on for about 550 m |
 
-The Hunteteich is the pond west of the river, OpenStreetMap's way 129448986. Its line is drawn by hand through the pond, from its western to its north-eastern corner. The page gives the ends at the Rüschendorfer Straße and the Randkanal as "about", so they are approximate in the Rule book, as is the mouth.
+The Hunteteich is the pond west of the river, OpenStreetMap's way 129448986. Its line is drawn by hand through that outline, from its western to its north-eastern corner. The page gives the ends at the Rüschendorfer Straße and the Randkanal as "about", so they are approximate in the Rule book, as are the one beside the Hunteteich and the mouth, which only the sketch shows.
 
 ## The news
 

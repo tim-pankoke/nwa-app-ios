@@ -379,6 +379,7 @@
             {
               "name": "Hunteburg bis Hunteteich",
               "description": "Von 150 m unterhalb der Brücke An der Oelmühle bis zum Hunteteich, kurz vor der Mündung des Bornbachs.",
+              "approximateEnd": true,
               "from": {
                 "latitude": 52.44079,
                 "longitude": 8.28322
@@ -459,13 +460,19 @@
               "note": "Der Text der NWA nennt nur die Sohlschwelle. Die App folgt ihrer Skizze und dem Erlaubnisschein vom Dezember 2025, die bis 150 m unterhalb sperren."
             },
             {
-              "text": "Hier gibt es keine eigene Sperrzeit.",
-              "kind": "other",
+              "text": "Angeln verboten.",
+              "kind": "ban",
+              "periods": [
+                {
+                  "from": "01-01",
+                  "to": "05-15"
+                }
+              ],
               "stretches": [
                 "Hunteburg bis Hunteteich"
               ],
-              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=152&gewaess=fliess",
-              "note": "Der Erlaubnisschein vom Dezember 2025 hat noch die alte Ordnung, die das Angeln auch hier vom 1. Januar bis 15. Mai verbietet. Die App folgt der neuen für 2027 auf der Seite der NWA, die hier keine Sperrzeit nennt."
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512fliessgewaesser.pdf",
+              "note": "Im Erlaubnisschein vom Dezember 2025 gilt diese Sperrzeit für die ganze Hunte Nr. 152. Die Seite der NWA nennt hier für 2027 keine mehr, doch nach ihrer Nachricht vom 14. Dezember 2026 ist nur die Strecke ab dem Hunteteich neu geordnet. Weil offen ist, was hier gilt, folgt die App der strengeren Angabe."
             },
             {
               "text": "Angeln verboten.",
@@ -586,7 +593,17 @@
                   "to": "06-30"
                 }
               ],
-              "source": "https://www.nwaev.de/index.php?section=weisu&id=78"
+              "stretches": [
+                "Gänsemarsch bis vor den Randkanal"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=weisu&id=78",
+              "note": "Die neuere Seite der NWA verbietet nur, C1 und C2 zu befahren. Die App folgt der strengeren Weisung vom 13. Mai 2023. Deren Angelverbot in diesen Wiesen bis zum 30. Juni ist in der Sperrzeit dieser Strecke enthalten."
+            },
+            {
+              "text": "Für Zwillings-, Drillings- und andere Mehrfachhaken gelten nur die allgemeinen Regeln.",
+              "kind": "rods-and-bait",
+              "source": "https://www.nwaev.de/index.php?section=artikel&id=401",
+              "note": "Der Erlaubnisschein vom Dezember 2025 verbietet sie hier noch vom 1. Januar bis 30. Juni. Die App folgt der Nachricht der NWA vom 14. Dezember 2026, nach der dieses Verbot für 2027 entfällt."
             }
           ]
         },
