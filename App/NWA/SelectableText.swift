@@ -32,7 +32,10 @@ struct SelectableText: UIViewRepresentable {
   func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
     guard let width = proposal.width, width.isFinite else { return nil }
     let size = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
-    return CGSize(width: width, height: size.height)
+    // SwiftUI rounds the view's edges to pixels, which can cost it up to one of
+    // them. A text view that much too short leaves out the last line.
+    let pixel = 1 / context.environment.displayScale
+    return CGSize(width: width, height: size.height + pixel)
   }
 
   private var styledText: NSAttributedString {

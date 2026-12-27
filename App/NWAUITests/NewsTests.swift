@@ -38,7 +38,9 @@ final class NewsTests: XCTestCase {
     let original = "Original auf der Website der NWA"
     let texts = [
       Self.items[0].title, "23. Dezember 2026", "Zwölf Helfer am Werk", "Der neue Steg",
-      "Der Steg am Südufer ist fertig.", "Zur Karte des Mustersees, mit allen Stegen.",
+      "Der Steg am Südufer ist fertig.",
+      "Wo im Frühjahr noch Schilf stand, ist nun Platz für zwölf Angler. "
+        + "Alle Stege zeigt die Übersichtskarte.",
       "Tag · Arbeit", "Samstag · Pfähle setzen", "Sonntag · Bretter schrauben", original,
     ]
     XCTAssertTrue(app.staticTexts[texts[0]].waitForExistence(timeout: 10))
@@ -53,7 +55,10 @@ final class NewsTests: XCTestCase {
 
     app.buttons[original].tap()
     closeSafarisView(on: "nwaev.de", in: app)
-    app.links["Karte des Mustersees"].tap()
+    // The link is all there is on the last line of its paragraph, which a text view
+    // a pixel too short leaves out. The picture above, 4 by 3, puts the edges of the
+    // text halfway between two pixels, where rounding can cost it that pixel.
+    app.links["Übersichtskarte"].tap()
     closeSafarisView(on: "example.com", in: app)
 
     app.navigationBars.buttons["News"].tap()
@@ -83,7 +88,8 @@ final class NewsTests: XCTestCase {
     <div class="txt11"><b>Zwölf Helfer am Werk</b><br /></div>\
     <div class="txt10"><img src="\(picture(0))" width=620><br /><i>Der neue Steg</i></div>\
     <div class="txt11">Der Steg am <b>Südufer</b> ist fertig.<br /><br />\
-    Zur <a href="https://www.example.com/karte">Karte des Mustersees</a>, mit allen Stegen.\
+    Wo im Frühjahr noch Schilf stand, ist nun Platz für zwölf Angler. Alle Stege zeigt die \
+    <a href="https://www.example.com/karte">Übersichtskarte</a>.\
     <table><tr><td>Tag</td><td>Arbeit</td></tr>\
     <tr><td>Samstag</td><td>Pfähle setzen</td></tr>\
     <tr><td>Sonntag</td><td>Bretter schrauben</td></tr></table></div>
