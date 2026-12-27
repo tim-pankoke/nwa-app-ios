@@ -94,19 +94,27 @@ extension Finding.Part {
 
 extension Finding {
   fileprivate var reason: String {
-    guard parts.allSatisfy({ $0.status == status }) else { return whereFishingIsAllowed + "." }
-    let shared =
-      switch status {
-      case .closed: longestRuleOfAll?.reason(in: dayPart) ?? "Angeln ist zurzeit überall verboten"
-      case .limited:
-        longestRuleOfAll?.reason(in: dayPart)
-          ?? "Ruten und Köder sind zurzeit überall eingeschränkt, wo Angeln erlaubt ist"
-      case .open, .unknown:
-        "Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt"
-          + unlessASignSaysOtherwise(at: parts)
-      }
-    if status == .closed || closedAllYear.isEmpty { return shared + "." }
-    return "\(shared); das ganze Jahr gesperrt: \(names(of: closedAllYear.map { ($0, nil) }))."
+    let reason = parts.allSatisfy { $0.status == status } ? sharedReason : whereFishingIsAllowed
+    // Where a part that counts is closed, the reason already says that fishing is
+    // allowed nowhere, or only where it names.
+    if isClosedSomewhere || closedAllYear.isEmpty { return reason + "." }
+    return "\(reason); das ganze Jahr gesperrt: \(names(of: closedAllYear.map { ($0, nil) }))."
+  }
+
+  /// Whether a part that counts is closed.
+  private var isClosedSomewhere: Bool { parts.contains { $0.status == .closed } }
+
+  /// Where the parts share a Status.
+  private var sharedReason: String {
+    switch status {
+    case .closed: longestRuleOfAll?.reason(in: dayPart) ?? "Angeln ist zurzeit überall verboten"
+    case .limited:
+      longestRuleOfAll?.reason(in: dayPart)
+        ?? "Ruten und Köder sind zurzeit überall eingeschränkt, wo Angeln erlaubt ist"
+    case .open, .unknown:
+      "Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt"
+        + unlessASignSaysOtherwise(at: parts)
+    }
   }
 
   /// Of the Rules whose times decide the Status at each part, the one that
@@ -125,7 +133,6 @@ extension Finding {
   /// Where the parts differ: those that are open, and those that are limited
   /// beside closed ones.
   private var whereFishingIsAllowed: String {
-    let isClosedSomewhere = parts.contains { $0.status == .closed }
     let allowed = parts.filter {
       $0.status == .open || isClosedSomewhere && $0.status == .limited
     }

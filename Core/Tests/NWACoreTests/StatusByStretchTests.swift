@@ -287,31 +287,47 @@ struct StatusByStretchTests {
   }
 
   @Test(
-    "the reason names the Stretches closed all year where the others share a Status",
+    "the reason names the Stretches closed all year, unless another one is closed too",
     arguments: [
       (
-        .open, nil,
+        [.open], nil,
         "Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt; "
           + "das ganze Jahr gesperrt: Am Wehr und Altarm."
       ),
       (
-        .open, true,
+        [.open], true,
         "Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt, "
           + "es sei denn, ein Schild am Gewässer sagt etwas anderes; "
           + "das ganze Jahr gesperrt: Am Wehr und Altarm."
       ),
       (
-        .limited, nil,
+        [.limited], nil,
         "Ruten und Köder sind vom 1. Juni bis 30. Juni eingeschränkt; "
           + "das ganze Jahr gesperrt: Am Wehr und Altarm."
       ),
-      (.closed, nil, "Angeln ist vom 1. Juni bis 30. Juni verboten."),
-    ] as [(Status, Bool?, String)])
+      (
+        [.open, .limited], nil,
+        "Ohne zeitweise Einschränkung ist das Angeln nur hier erlaubt: Strecke 1; "
+          + "das ganze Jahr gesperrt: Am Wehr und Altarm."
+      ),
+      (
+        [.open, .limited], true,
+        "Ohne zeitweise Einschränkung ist das Angeln nur hier erlaubt: Strecke 1, "
+          + "es sei denn, ein Schild am Gewässer sagt etwas anderes; "
+          + "das ganze Jahr gesperrt: Am Wehr und Altarm."
+      ),
+      ([.closed], nil, "Angeln ist vom 1. Juni bis 30. Juni verboten."),
+      ([.open, .closed], nil, "Angeln ist nur hier erlaubt: Strecke 1."),
+      (
+        [.open, .limited, .closed], nil,
+        "Angeln ist nur hier erlaubt: Strecke 1 und Strecke 2 (eingeschränkt)."
+      ),
+    ] as [([Status], Bool?, String)])
   func theReasonNamesTheStretchesClosedAllYear(
-    status: Status, hasSign: Bool?, reason: String
+    others: [Status], hasSign: Bool?, reason: String
   ) throws {
     let water = try water(
-      withStretches: [status],
+      withStretches: others,
       and: ["Am Wehr", "Altarm"].map { InventedRuleBook.stretch($0) },
       rules: [
         InventedRuleBook.rule(stretches: ["Am Wehr", "Altarm"]),
