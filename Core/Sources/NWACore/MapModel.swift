@@ -80,10 +80,9 @@ public final class MapModel {
 extension MapModel.Notice {
   /// The notice on lures, or none where none of the Predator Rules holds on the day.
   fileprivate init?(of predatorRules: [Rule], on day: Day) {
-    guard let text = predatorRules.lureNotice(on: day, beginning: "An den meisten Gewässern") else {
-      return nil
-    }
-    self.init(text: text, link: nil)
+    let notice = predatorRules.lureNotice(on: day, beginning: "An den meisten Gewässern")
+    guard let notice else { return nil }
+    self.init(text: notice.text, link: nil)
   }
 
   fileprivate init(noRulesFor year: Int) {

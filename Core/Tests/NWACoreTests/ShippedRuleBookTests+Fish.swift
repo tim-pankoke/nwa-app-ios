@@ -79,8 +79,8 @@ extension ShippedRuleBookTests {
       ])
   }
 
-  /// The two crayfish are not in the Permit's list, but in the Board order of 26
-  /// November 2025.
+  /// The Permit gives the two crayfish no minimum size, and the Board order of 26
+  /// November 2025 says that they have to be taken out.
   @Test func theSpeciesToBeTakenOut() throws {
     #expect(
       try table("Immer entnehmen", at: 730).entries == [
@@ -89,7 +89,39 @@ extension ShippedRuleBookTests {
       ])
   }
 
+  /// The same Board order.
+  @Test func atFiveWatersANoteSaysThatCrayfishMayNotBeCaught() throws {
+    let ruleBook = try ruleBook()
+    let day = try noon(of: "2027-06-15")
+
+    let numbers = ruleBook.waters.map(\.number).filter { number in
+      let fish = ruleBook.water(number, at: day).flatMap { WaterSheet($0).fish }
+      return fish?.note?.contains("verbietet hier, Signalkrebse") ?? false
+    }
+
+    #expect(numbers == [171, 172, 734, 735, 736])
+  }
+
+  /// Its page and the Permit allow a crayfish net there.
+  @Test func atTheNetteInOsnabrueckTheNoteNamesTheCrayfishNet() throws {
+    let note = try sheet(of: 172, on: "2027-06-15").fish?.note
+
+    #expect(note?.contains("vom 16. Mai bis 14. Oktober einen Krebsteller") == true)
+  }
+
   // MARK: What a Water has of its own
+
+  /// It begins in North Rhine-Westphalia, and its place lies in Lower Saxony.
+  @Test func atTheHaseInTwoStatesANoteNamesTheSeasonsOfTheOther() throws {
+    #expect(try closedSeason(of: "Zander", at: 144, on: "2027-05-15") == "bis 15. Mai")
+    #expect(try closedSeason(of: "Zander", at: 144, on: "2027-05-20") == nil)
+    #expect(try value(of: "Quappe", in: "Mindestmaße", at: 144) == "40 cm")
+
+    let note = try #require(try sheet(of: 144, on: "2027-05-20").fish?.note)
+    #expect(note.contains("Nordrhein-Westfalen"))
+    #expect(note.contains("Zander vom 1. April bis 31. Mai"))
+    #expect(note.contains("Quappe das ganze Jahr"))
+  }
 
   @Test(
     "the Alfsee has Closed seasons of its own",
@@ -113,17 +145,21 @@ extension ShippedRuleBookTests {
   }
 
   /// The Niedringhaussee (755) lies in North Rhine-Westphalia, the others in Lower
-  /// Saxony.
+  /// Saxony. The table of the Size window has no exception for the Barsch as bait,
+  /// unlike that of the minimum sizes, so the stricter reading holds.
   @Test(
     "seven Waters have a Size window for Barsch, Hecht and Zander",
     arguments: [151, 152, 720, 721, 740, 748, 755])
   func aSizeWindow(number: Int) throws {
     let sizes = try table("Mindest- und Höchstmaße", at: number)
+    let note = try sheet(of: number, on: "2027-06-15").fish?.note
 
     #expect(
       sizes.entries.filter { $0.contains("bis") }
         == ["Barsch: 20 bis 40 cm", "Hecht: 50 bis 85 cm", "Zander: 45 bis 75 cm"])
     #expect(sizes.entries.contains("Aal: 50 cm"))
+    #expect(sizes.hints.contains("Kein Mindestmaß als Köderfisch: Güster, Plötze und Rotfeder."))
+    #expect(note?.contains("Barsche als Köderfisch") == true)
   }
 
   @Test func noOtherWaterHasASizeWindow() throws {
@@ -176,7 +212,7 @@ extension ShippedRuleBookTests {
       (505, "2027-12-31", nil),
     ])
   func theNoticeOnLures(number: Int, day: String, lastDay: String?) throws {
-    let notice = try sheet(of: number, on: day).lureNotice
+    let notice = try sheet(of: number, on: day).lureNotice?.text
 
     #expect(
       notice
@@ -192,6 +228,17 @@ extension ShippedRuleBookTests {
     ["2027-02-01", "2027-03-16", "2027-05-15"])
   func atTheDueteAndTheNetteTheNoticeIsAbsent(number: Int, day: String) throws {
     #expect(try sheet(of: number, on: day).lureNotice == nil)
+  }
+
+  /// Its page and the Permit allow lures there, without a word on the General Rule.
+  @Test(arguments: [
+    ("2027-01-31", false), ("2027-02-01", true), ("2027-05-15", true), ("2027-05-16", false),
+  ])
+  func atTheReckerTeichANoteSaysThatTheSourcesAllowLures(day: String, isThere: Bool) throws {
+    let notice = try sheet(of: 760, on: day).lureNotice
+
+    #expect(try notice?.text == sheet(of: 730, on: day).lureNotice?.text)
+    #expect(notice?.note?.contains("erlauben hier Kunstköder") == (isThere ? true : nil))
   }
 
   private func closedSeason(

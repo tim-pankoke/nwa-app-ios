@@ -55,7 +55,7 @@ The **General Rule** on predators such as pike and zander: for a part of the yea
 _Avoid_: **Closed season**, which is that of a single **Species**; ban, which is a Rule that forbids fishing as such
 
 **Notice on lures**:
-What the app says while a **Predator Rule** holds, with its last day: on the map for the general one, and in the sheet of each **Water** at which one holds.
+What the app says while a **Predator Rule** holds, with its last day: on the map for the general one, and in the sheet of each **Water** at which one holds. There it also says where the sources disagree about it.
 
 **Species** (Art):
 A fish or a crayfish as the **Permit** names it, such as Hecht, or a group of them for which it sets one value, such as Weißfische. It has a **Closed season**, a minimum size and a **daily limit**, or some of these. A few have to be taken out whenever they are caught, and at some **Waters** one may not be kept at all.

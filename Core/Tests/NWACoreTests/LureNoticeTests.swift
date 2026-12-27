@@ -17,7 +17,7 @@ struct LureNoticeTests {
   func itShowsWhileTheRuleHolds(moment: String, holds: Bool) throws {
     let map = try map(of: [InventedRuleBook.water(505)], at: moment)
 
-    #expect(map.openSheet?.lureNotice == (holds ? Self.general : nil))
+    #expect(map.openSheet?.lureNotice?.text == (holds ? Self.general : nil))
     #expect(map.notice?.text == (holds ? Self.onTheMap : nil))
     #expect(map.notice?.link == nil)
   }
@@ -38,7 +38,7 @@ struct LureNoticeTests {
     let map = try map(of: [water], at: moment)
 
     #expect(
-      map.openSheet?.lureNotice
+      map.openSheet?.lureNotice?.text
         == (atTheWater ? "Unabhängig davon gilt bis 30. April: Keine Kunstköder." : nil))
     #expect(map.notice?.text == (onTheMap ? Self.onTheMap : nil))
   }
@@ -47,8 +47,23 @@ struct LureNoticeTests {
     let map = try map(
       of: [InventedRuleBook.water(505, predatorRules: [])], at: "2027-04-10T12:00:00+02:00")
 
-    #expect(map.openSheet?.lureNotice == nil)
+    #expect(map.openSheet?.lureNotice?.text == nil)
     #expect(map.notice?.text == Self.onTheMap)
+  }
+
+  /// Its sheet says so, and the map only what holds at most Waters.
+  @Test func whereTheSourcesDisagreeOnAPredatorRuleANoteSaysSo() throws {
+    let note = "Die Seite des Sees erlaubt Kunstköder. Die App folgt der strengeren Regel."
+    let water = InventedRuleBook.water(
+      505, predatorRules: [Self.rule("02-01", "05-15", note: note)])
+
+    let with = try map(of: [water], at: "2027-04-10T12:00:00+02:00")
+    let without = try map(of: [InventedRuleBook.water(505)], at: "2027-04-10T12:00:00+02:00")
+
+    #expect(with.openSheet?.lureNotice?.text == Self.general)
+    #expect(with.openSheet?.lureNotice?.note == note)
+    #expect(with.notice?.text == Self.onTheMap)
+    #expect(without.openSheet?.lureNotice?.note == nil)
   }
 
   /// It holds at a Water whether or not anybody has entered the Rules of it.
@@ -63,7 +78,7 @@ struct LureNoticeTests {
     let with = try map(of: [general], at: "2027-04-10T12:00:00+02:00")
     let withItsOwn = try map(of: [own], at: "2027-04-10T12:00:00+02:00")
 
-    #expect(with.openSheet?.lureNotice == Self.general)
+    #expect(with.openSheet?.lureNotice?.text == Self.general)
     #expect(with.pins.map(\.look) == before.pins.map(\.look))
     #expect(with.openSheet?.answer == before.openSheet?.answer)
     #expect(withItsOwn.pins.map(\.look) == before.pins.map(\.look))
@@ -76,14 +91,14 @@ struct LureNoticeTests {
     let map = try map(
       of: [InventedRuleBook.water(505, kind: "canal")], at: "2027-04-10T12:00:00+02:00")
 
-    #expect(map.openSheet?.lureNotice == nil)
+    #expect(map.openSheet?.lureNotice?.text == nil)
   }
 
   /// There the map says that the year has no Rules instead.
   @Test func inAYearWithoutARuleBookItIsAbsent() throws {
     let map = try map(of: [InventedRuleBook.water(505)], at: "2028-04-10T12:00:00+02:00")
 
-    #expect(map.openSheet?.lureNotice == nil)
+    #expect(map.openSheet?.lureNotice?.text == nil)
     #expect(map.notice?.text.hasPrefix("Die App hat für 2028 keine Regeln") == true)
   }
 
@@ -93,7 +108,7 @@ struct LureNoticeTests {
       of: [InventedRuleBook.water(505)],
       predatorRules: rules?.map { InventedRuleBook.rule($0) }, at: "2027-04-10T12:00:00+02:00")
 
-    #expect(map.openSheet?.lureNotice == nil)
+    #expect(map.openSheet?.lureNotice?.text == nil)
     #expect(map.notice == nil)
   }
 
@@ -106,7 +121,7 @@ struct LureNoticeTests {
       of: [InventedRuleBook.water(505)], predatorRules: [rule], at: "2027-04-10T12:00:00+02:00")
 
     #expect(
-      map.openSheet?.lureNotice == "Unabhängig davon gilt ganzjährig: Keine Kunstköder.")
+      map.openSheet?.lureNotice?.text == "Unabhängig davon gilt ganzjährig: Keine Kunstköder.")
   }
 
   private func map(
@@ -124,7 +139,10 @@ struct LureNoticeTests {
     return map
   }
 
-  private static func rule(_ from: String, _ to: String) -> [String: Any] {
-    InventedRuleBook.rule("rods-and-bait", text: "Keine Kunstköder.", periods: [(from, to)])
+  private static func rule(
+    _ from: String, _ to: String, note: String? = nil
+  ) -> [String: Any] {
+    InventedRuleBook.rule(
+      "rods-and-bait", text: "Keine Kunstköder.", periods: [(from, to)], note: note)
   }
 }

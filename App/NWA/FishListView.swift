@@ -10,11 +10,7 @@ struct FishListView: View {
       Text(fish.title)
         .font(.headline)
         .accessibilityAddTraits(.isHeader)
-      if let note = fish.note {
-        Label(note, systemImage: "info.circle")
-          .font(.subheadline)
-          .foregroundStyle(.secondary)
-      }
+      if let note = fish.note { NoteView(note: note) }
       ForEach(fish.tables, id: \.title) { FishTableView(table: $0) }
     }
   }

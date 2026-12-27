@@ -47,7 +47,7 @@ public struct WaterSheet: Equatable, Sendable {
   public let look: WaterPin.Look
   public let answer: Answer
   /// Says that a Predator Rule holds on the day, and until when.
-  public let lureNotice: String?
+  public let lureNotice: LureNotice?
   /// None where the app has no Rules for the Water at the moment.
   public let rules: RuleList?
   /// None where the app has no Rules for the day's year, and at a Canal Water.

@@ -6,7 +6,8 @@ public struct FishRules: Decodable, Equatable, Sendable {
   public let species: [Species]
   /// Where it comes from, over HTTPS.
   public let sources: [URL]
-  /// Where the sources disagree: how, and which one the app follows.
+  /// What the values alone don't say, such as where the sources disagree, and which
+  /// one the app follows.
   public let note: String?
 
   public init(from decoder: any Decoder) throws {
@@ -74,11 +75,8 @@ extension Species {
     keeping == .allowed && !(values.closedSeason?.isTheWholeYear ?? false)
   }
 
-  /// Whether one taken as a bait fish needs no minimum size. A Size window has no
-  /// such exception.
-  var hasNoMinimumSizeAsBait: Bool {
-    values.noMinimumSizeAsBait ?? false && values.maximumSize == nil
-  }
+  /// Whether one taken as a bait fish needs no minimum size.
+  var hasNoMinimumSizeAsBait: Bool { values.noMinimumSizeAsBait ?? false }
 }
 
 /// What holds for a species. Each value is there on its own, so that a state or a

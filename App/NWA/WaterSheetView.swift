@@ -70,7 +70,8 @@ struct WaterSheetView: View {
       if let nextChange = sheet.answer.nextChange { Text(nextChange) }
       if let link = sheet.answer.link { WebLinkButton(link: link, page: $page) }
       if let lureNotice = sheet.lureNotice {
-        Label(lureNotice, systemImage: "exclamationmark.triangle").padding(.top, 4)
+        Label(lureNotice.text, systemImage: "exclamationmark.triangle").padding(.top, 4)
+        if let note = lureNotice.note { NoteView(note: note) }
       }
     }
   }

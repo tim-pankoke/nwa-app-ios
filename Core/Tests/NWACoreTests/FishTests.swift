@@ -178,11 +178,15 @@ struct FishTests {
       ])
   }
 
-  /// A Size window sets no such exception.
+  /// A Water may take that back. A Size window alone doesn't.
   @Test func theSizesNameTheSpeciesThatHaveNoneAsBait() throws {
     let general = ["Barsch", "Güster", "Plötze"].map {
       InventedRuleBook.species($0, ["minimumSize": 20, "noMinimumSizeAsBait": true])
     }
+    let withoutException = InventedRuleBook.water(
+      fish: InventedRuleBook.fish([
+        InventedRuleBook.species("Barsch", ["noMinimumSizeAsBait": false])
+      ]))
     let window = InventedRuleBook.water(
       fish: InventedRuleBook.fish([InventedRuleBook.species("Barsch", ["maximumSize": 40])]))
 
@@ -190,9 +194,12 @@ struct FishTests {
       try table("Mindestmaße", of: general).hints
         == ["Kein Mindestmaß als Köderfisch: Barsch, Güster und Plötze."])
     #expect(
+      try table("Mindestmaße", of: general, in: withoutException).hints
+        == ["Kein Mindestmaß als Köderfisch: Güster und Plötze."])
+    #expect(
       try table("Mindest- und Höchstmaße", of: general, in: window).hints == [
         "Entnahmefenster für Barsch: Nur Fische zwischen den beiden Maßen dürfen entnommen werden.",
-        "Kein Mindestmaß als Köderfisch: Güster und Plötze.",
+        "Kein Mindestmaß als Köderfisch: Barsch, Güster und Plötze.",
       ])
   }
 

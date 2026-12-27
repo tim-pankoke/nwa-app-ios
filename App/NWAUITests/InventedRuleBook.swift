@@ -3,7 +3,8 @@ import Foundation
 /// The Rule book of the UI journeys, as the JSON a document holds. Every Water,
 /// name and place in it is invented, and so are the values of its fish.
 enum InventedRuleBook {
-  /// A lake with a Size window, a daily limit and a note of its own.
+  /// A lake with a Predator Rule, a Size window and a daily limit of its own, and
+  /// with notes on what its sources disagree about.
   static let document = """
     {
       "format": 1,
@@ -51,6 +52,15 @@ enum InventedRuleBook {
                   "text": "Höchstens 2 Ruten.",
                   "kind": "rods-and-bait",
                   "source": "https://www.example.com/mustersee"
+                }
+              ],
+              "predatorRules": [
+                {
+                  "text": "Kein Angeln auf Raubfische, keine Kunstköder und keine toten Köderfische.",
+                  "kind": "rods-and-bait",
+                  "periods": [{ "from": "02-10", "to": "05-12" }],
+                  "source": "https://www.example.com/mustersee",
+                  "note": "Auf dem Schild am See sind Kunstköder erlaubt. Die App folgt der strengeren Regel."
                 }
               ],
               "fish": {

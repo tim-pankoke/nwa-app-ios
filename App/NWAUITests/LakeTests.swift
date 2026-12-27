@@ -27,7 +27,11 @@ final class LakeTests: XCTestCase {
 
     pin.tap()
     XCTAssertTrue(
-      app.staticTexts["Unabhängig davon gilt bis 10. Mai: \(rule)"].waitForExistence(timeout: 10))
+      app.staticTexts["Unabhängig davon gilt bis 12. Mai: \(rule)"].waitForExistence(timeout: 10))
+    XCTAssertTrue(
+      app.staticTexts[
+        "Auf dem Schild am See sind Kunstköder erlaubt. Die App folgt der strengeren Regel."
+      ].exists)
     XCTAssertTrue(app.staticTexts["Frei"].exists)
     screenshot("15-lake")
 

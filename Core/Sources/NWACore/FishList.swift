@@ -4,7 +4,8 @@ extension WaterSheet {
   /// What may be kept at the Water on the day.
   public struct FishList: Equatable, Sendable {
     public let title: String
-    /// Where the sources disagree about the fish of this Water.
+    /// What the tables alone don't say about the fish of this Water, such as where
+    /// the sources disagree.
     public let note: String?
     /// First the species in Closed season on the day, and then those that may not
     /// be kept at all, the sizes, the daily limits and the species that have to be

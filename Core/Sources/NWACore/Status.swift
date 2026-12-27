@@ -70,7 +70,7 @@ public struct WaterAtMoment: Sendable {
   /// Water's Rules. They are none outside the Season and at a Canal Water.
   let species: [Species]?
   /// Says that a Predator Rule holds there on the day, or none where none does.
-  let lureNotice: String?
+  let lureNotice: LureNotice?
 
   fileprivate init(_ water: Water, of ruleBook: RuleBook, at moment: Date) {
     self.water = water
