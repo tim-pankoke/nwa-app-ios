@@ -6,12 +6,32 @@ import SwiftUI
 /// tap on one opens the Water's sheet.
 struct WatersMapView: View {
   let model: MapModel
+  let permission: LocationPermission
 
+  /// What the buttons on the map open.
+  private enum Dialog {
+    case dayPicker, search, locationHint
+  }
+
+  @State private var position: MapCameraPosition
+  /// Where the map was when it last came to rest.
+  @State private var camera: MapCamera?
+  /// How much of the map a Water's sheet covers at first: about the lower half.
+  @State private var heightOfSheet: CGFloat = 0
   /// The sheet that was open last, which still shows while it closes.
   @State private var lastOpenSheet: WaterSheet?
   @State private var page: WebPage?
-  @State private var isPickingDay = false
+  @State private var dialog: Dialog?
+  @State private var location: UsersLocation
+  @Namespace private var mapScope
   @Environment(\.scenePhase) private var scenePhase
+
+  init(model: MapModel, permission: LocationPermission) {
+    self.model = model
+    self.permission = permission
+    _position = State(initialValue: .region(MKCoordinateRegion(model.start)))
+    _location = State(initialValue: UsersLocation(permission: permission.current))
+  }
 
   var body: some View {
     MapReader { proxy in
@@ -19,27 +39,39 @@ struct WatersMapView: View {
         .onMapCameraChange(frequency: .continuous) {
           if let scale = proxy.metresPerPoint { model.zoom(toMetresPerPoint: scale) }
         }
+        .onMapCameraChange { camera = $0.camera }
         // The map has no selection of its own: it would know the pins alone, and
         // close the Water again that a tap on a line has opened.
         .onTapGesture { point in
           if let place = proxy.place(at: point) { model.tap(at: place) }
         }
     }
+    .onGeometryChange(for: CGFloat.self) {
+      $0.size.height / 2
+    } action: {
+      heightOfSheet = $0
+    }
     .overlay(alignment: .bottomTrailing) {
       if let credit = model.creditOfLines { MapCreditView(credit: credit) }
+    }
+    .overlay(alignment: .topTrailing) {
+      MapButtonsView(
+        kindOfMap: model.kindOfMap, isLocationOnTheMap: location.isOnTheMap,
+        isTurned: camera?.isTurned ?? false, map: mapScope,
+        search: { dialog = .search }, switchKindOfMap: model.switchKindOfMap,
+        showLocation: { take(location.tap()) })
     }
     .safeAreaInset(edge: .top) {
       VStack(spacing: 8) {
         if let day = model.shownDay {
           ShownDayView(
-            day: day, pickDay: { isPickingDay = true }, returnToToday: model.returnToToday
-          )
-          .dayPicker(isPresented: isPickingDay(overTheSheet: false), for: model)
+            day: day, pickDay: { dialog = .dayPicker }, returnToToday: model.returnToToday)
         }
         if let notice = model.notice {
           MapNoticeView(notice: notice, page: $page)
         }
       }
+      .background { dialogs(on: Color.clear, overTheSheet: false) }
     }
     .webPage($page)
     .overlay {
@@ -52,19 +84,22 @@ struct WatersMapView: View {
     // another pin would bring a second one, which opens at full height.
     .sheet(isPresented: isOpen) {
       if let sheet = model.openSheet ?? lastOpenSheet {
-        WaterSheetView(sheet: sheet, returnToToday: model.returnToToday)
-          .dayPicker(isPresented: isPickingDay(overTheSheet: true), for: model)
+        dialogs(
+          on: WaterSheetView(sheet: sheet, returnToToday: model.returnToToday), overTheSheet: true)
       }
     }
     .onChange(of: model.openSheet) { before, now in lastOpenSheet = now ?? before }
+    .onChange(of: permission.current) { _, now in take(location.permissionChanged(to: now)) }
     // Coming to the front starts it anew, and leaving it ends it.
     .task(id: scenePhase) {
       if scenePhase == .active { await model.stayCurrent() }
     }
+    // Around all of the view, or the compass does not turn with the map.
+    .mapScope(mapScope)
   }
 
   private var map: some View {
-    Map(initialPosition: .region(MKCoordinateRegion(model.start))) {
+    Map(position: $position, scope: mapScope) {
       ForEach(model.lines) { RiverLineContent(line: $0) }
       ForEach(model.pins) { pin in
         Annotation(pin.name, coordinate: CLLocationCoordinate2D(pin.place), anchor: .center) {
@@ -78,17 +113,48 @@ struct WatersMapView: View {
             .accessibilityAction { model.open(pin.number) }
         }
       }
+      if location.isOnTheMap { UserAnnotation() }
     }
-    .mapStyle(.standard(emphasis: .muted, pointsOfInterest: .excludingAll))
+    .mapStyle(model.kindOfMap.style)
+    // The compass is among the buttons, which would cover the map's own one.
+    .mapControls { MapScaleView() }
+    // What the map moves to stays above the sheet.
+    .safeAreaPadding(.bottom, model.openSheet == nil ? 0 : heightOfSheet)
   }
 
-  /// Whether the User is picking a day, over the sheet of a Water or over the map
+  /// Opens what a button on the map leads to, over the sheet of a Water or over the map
   /// alone. While the sheet is open, the map can present nothing else.
-  private func isPickingDay(overTheSheet: Bool) -> Binding<Bool> {
-    Binding {
-      isPickingDay && (model.openSheet != nil) == overTheSheet
-    } set: {
-      isPickingDay = $0
+  private func dialogs(on view: some View, overTheSheet: Bool) -> some View {
+    func isOpen(_ dialog: Dialog) -> Binding<Bool> {
+      Binding {
+        self.dialog == dialog && (model.openSheet != nil) == overTheSheet
+      } set: { isOpen in
+        if !isOpen { self.dialog = nil }
+      }
+    }
+    return
+      view
+      .dayPicker(isPresented: isOpen(.dayPicker), for: model)
+      .waterSearch(isPresented: isOpen(.search), for: model, goTo: goTo)
+      .locationHint(isPresented: isOpen(.locationHint))
+  }
+
+  /// Opens the Water, and moves the map to it.
+  private func goTo(_ number: Int) {
+    guard let region = model.goTo(number) else { return }
+    withAnimation { position = .region(MKCoordinateRegion(region)) }
+  }
+
+  /// Does what the button of the User's location leads to.
+  private func take(_ step: UsersLocation.Step?) {
+    switch step {
+    case .ask: permission.ask()
+    case .goThere:
+      // Until the system knows the location, the map stays where it is.
+      let here = camera.map(MapCameraPosition.camera) ?? position
+      withAnimation { position = .userLocation(fallback: here) }
+    case .sayWhereToAllowIt: dialog = .locationHint
+    case nil: break
     }
   }
 
@@ -97,6 +163,17 @@ struct WatersMapView: View {
       model.openSheet != nil
     } set: { isOpen in
       if !isOpen { model.close() }
+    }
+  }
+}
+
+extension KindOfMap {
+  /// How the system's map draws it. The satellite view has the names of the places and
+  /// streets too.
+  fileprivate var style: MapStyle {
+    switch self {
+    case .map: .standard(emphasis: .muted, pointsOfInterest: .excludingAll)
+    case .satellite: .hybrid(pointsOfInterest: .excludingAll)
     }
   }
 }
@@ -115,6 +192,11 @@ extension MapProxy {
     convert(point, from: .local)
       .flatMap { Place(latitude: $0.latitude, longitude: $0.longitude) }
   }
+}
+
+extension MapCamera {
+  /// Whether north is not at the top, by a degree or more.
+  fileprivate var isTurned: Bool { (1...359).contains(heading) }
 }
 
 extension CLLocationCoordinate2D {

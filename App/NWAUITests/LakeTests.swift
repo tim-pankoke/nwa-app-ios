@@ -1,7 +1,7 @@
 import XCTest
 
 /// The journey to a lake and its fish while the Predator Rule holds, on the invented
-/// Rule book.
+/// Rule book and without the permission for the User's location.
 final class LakeTests: XCTestCase {
   override func setUp() {
     continueAfterFailure = false
@@ -14,6 +14,7 @@ final class LakeTests: XCTestCase {
       "--now", "2027-04-10T12:00:00+02:00", "--without-network", "--empty-storage",
       "--rule-book", InventedRuleBook.document,
     ]
+    app.resetAuthorizationStatus(for: .location)
     app.launch()
 
     let pin = app.buttons["590 Mustersee, Stillgewässer, Frei"]
@@ -22,9 +23,16 @@ final class LakeTests: XCTestCase {
     XCTAssertTrue(
       app.staticTexts["An den meisten Gewässern gilt bis 10. Mai: \(rule)"].isHittable)
     XCTAssertTrue(pin.isHittable)
-    try app.performAccessibilityAudit(for: .dynamicType)
+    let audits: XCUIAccessibilityAuditType = [
+      .dynamicType, .hitRegion, .sufficientElementDescription,
+    ]
+    try app.performAccessibilityAudit(for: audits) { issue in
+      // Apple's own link on its map is small.
+      issue.element?.label == "Rechtl. Informationen"
+    }
     screenshot("14-notice-on-lures")
 
+    refuseTheLocation(in: app)
     pin.tap()
     XCTAssertTrue(
       app.staticTexts["Unabhängig davon gilt bis 12. Mai: \(rule)"].waitForExistence(timeout: 10))
@@ -46,5 +54,26 @@ final class LakeTests: XCTestCase {
       XCTAssertTrue(app.staticTexts[text].isHittable, text)
     }
     screenshot("17-sizes-and-daily-limits")
+  }
+
+  /// Refuses the User's location once the app asks for it, without which the rest of the
+  /// journey works.
+  @MainActor
+  private func refuseTheLocation(in app: XCUIApplication) {
+    let button = app.buttons["Eigenen Standort zeigen"]
+    let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    let question = system.alerts.firstMatch
+    XCTAssertFalse(question.exists, "the app asks before a tap on the button")
+    button.tap()
+    XCTAssertTrue(question.waitForExistence(timeout: 10))
+    screenshot("27-question-for-the-location")
+    question.buttons.element(boundBy: question.buttons.count - 1).tap()
+    XCTAssertTrue(question.waitForNonExistence(timeout: 10))
+
+    button.tap()
+    XCTAssertTrue(app.alerts["Der Standort ist nicht erlaubt"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.alerts.buttons["Einstellungen öffnen"].exists)
+    screenshot("28-where-to-allow-the-location")
+    app.alerts.buttons["OK"].tap()
   }
 }
