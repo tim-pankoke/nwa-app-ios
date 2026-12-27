@@ -42,12 +42,14 @@ public struct Launch: Sendable {
 
     /// `--now <moment>` stops the clock at a moment such as
     /// `2027-07-01T12:00:00+02:00`, `--without-network` lets the app reach
-    /// nothing, and `--empty-storage` gives it a new folder to store in.
+    /// nothing, `--answers <JSON>` lets it reach only the addresses in an object
+    /// that has the answer of each in Base64, and `--empty-storage` gives it a
+    /// new folder to store in.
     func seams(in own: Seams) -> Seams {
       let ownFolder = arguments.contains("--empty-storage")
       return Seams(
         now: now.map { moment in { @Sendable in moment } } ?? own.now,
-        network: arguments.contains("--without-network") ? NoNetwork() : own.network,
+        network: network ?? own.network,
         storage: ownFolder ? .temporaryDirectory.appending(path: UUID().uuidString) : own.storage)
     }
 
@@ -59,6 +61,15 @@ public struct Launch: Sendable {
       return moment
     }
 
+    private var network: (any Network)? {
+      if let value = value(of: "--answers") {
+        guard let answers = try? JSONDecoder().decode([String: Data].self, from: Data(value.utf8))
+        else { fatalError("--answers needs an object with an answer in Base64 per address") }
+        return GivenAnswers(answers: answers)
+      }
+      return arguments.contains("--without-network") ? NoNetwork() : nil
+    }
+
     /// `--rule-book <JSON>` gives the document in place of the shipped one.
     var ruleBook: Data? { value(of: "--rule-book").map { Data($0.utf8) } }
 
@@ -66,6 +77,16 @@ public struct Launch: Sendable {
       guard let index = arguments.firstIndex(of: name) else { return nil }
       guard index + 1 < arguments.count else { fatalError("\(name) needs a value") }
       return arguments[index + 1]
+    }
+  }
+
+  /// A network that reaches only the addresses it has an answer for.
+  private struct GivenAnswers: Network {
+    let answers: [String: Data]
+
+    func data(from address: URL) async throws -> Data {
+      guard let answer = answers[address.absoluteString] else { throw NoNetwork.Unreachable() }
+      return answer
     }
   }
 #endif
