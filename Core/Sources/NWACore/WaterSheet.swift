@@ -14,7 +14,38 @@ public struct WaterSheet: Equatable, Sendable {
     public let link: WebLink?
   }
 
-  /// The Water's own Rules through the year.
+  /// The Stretches of the Water, each with its Status and its Rules.
+  public struct StretchList: Equatable, Sendable {
+    public let title: String
+    /// In the document's order.
+    public let stretches: [ListedStretch]
+  }
+
+  /// A Stretch as an entry of the list.
+  public struct ListedStretch: Equatable, Sendable {
+    public let name: String
+    /// From where to where it goes.
+    public let description: String
+    /// Says that one of its ends is approximate, and that the signs count.
+    public let approximateEnd: String?
+    /// Its Banks, or the Stretch as one where both have the same Rules.
+    public let parts: [ListedPart]
+    /// The Rules that hold for all of it, ordered as in a `RuleList`.
+    public let rules: [ListedRule]
+  }
+
+  /// One Bank of a Stretch, or the Stretch as one.
+  public struct ListedPart: Equatable, Sendable {
+    /// Which Bank it is, or none for the Stretch as one.
+    public let bank: String?
+    /// The colour and the symbol beside the answer.
+    public let look: WaterPin.Look
+    public let answer: Answer
+    /// The Rules that hold for this Bank alone, ordered as in a `RuleList`.
+    public let rules: [ListedRule]
+  }
+
+  /// The Water's own Rules through the year that name no Stretch or Bank.
   public struct RuleList: Equatable, Sendable {
     public let title: String
     /// Those that hold on the day come first, then the others, among them every
@@ -48,7 +79,11 @@ public struct WaterSheet: Equatable, Sendable {
   public let answer: Answer
   /// Says that a Predator Rule holds on the day, and until when.
   public let lureNotice: LureNotice?
-  /// None where the app has no Rules for the Water at the moment.
+  /// None where the Water has no Stretches, or the app no Rules for it at the
+  /// moment.
+  public let stretches: StretchList?
+  /// None where the app has no Rules for the Water at the moment, or where each
+  /// is one of a Stretch or a Bank.
   public let rules: RuleList?
   /// None where the app has no Rules for the day's year, and at a Canal Water.
   public let fish: FishList?
@@ -65,7 +100,8 @@ public struct WaterSheet: Equatable, Sendable {
     look = WaterPin.Look(report?.status)
     answer = report.map { Answer($0, season: now.season) } ?? .avn
     lureNotice = now.lureNotice
-    rules = now.rules.map { RuleList($0, season: now.season, in: now.part) }
+    stretches = StretchList(now)
+    rules = RuleList(now)
     fish = FishList(now)
     directions = Self.directions(to: water.place)
     clubsPage = WebLink(title: "Seite der NWA zu diesem Gewässer", address: water.page)
@@ -104,13 +140,67 @@ extension WaterSheet.Answer {
       address: URL(string: "https://www.av-nds.de/angeln/verbandsgewaesser/mittellandkanal")!))
 }
 
+extension WaterSheet.StretchList {
+  fileprivate init?(_ now: WaterAtMoment) {
+    let stretches = now.water.stretches
+    guard let rules = now.rules, !stretches.isEmpty else { return nil }
+    let hasBanks = stretches.contains { !$0.banks.isEmpty }
+    title = "Regeln \(now.season) nach Strecke\(hasBanks ? " und Ufer" : "")"
+    let reports = now.partReports
+    self.stretches = stretches.map { stretch in
+      WaterSheet.ListedStretch(
+        stretch, reports: reports.filter { $0.stretch == stretch },
+        rules: rules.filter { $0.isOfAPart && $0.holds(at: stretch) }, at: now)
+    }
+  }
+}
+
+extension WaterSheet.ListedStretch {
+  /// The Rules are those that name the Stretch or one of its Banks.
+  fileprivate init(
+    _ stretch: Stretch, reports: [PartReport], rules: [Rule], at now: WaterAtMoment
+  ) {
+    name = stretch.name
+    description = stretch.description
+    approximateEnd =
+      stretch.hasApproximateEnd
+      ? "Ein Ende dieser Strecke ist nur ungefähr angegeben. Es zählen die Schilder am Gewässer."
+      : nil
+    let ofEachBank = rules.filter { rule in
+      stretch.banks.allSatisfy { rule.holds(at: stretch, on: $0) }
+    }
+    self.rules = ofEachBank.listed(in: now.dayPart)
+    parts = reports.map { part in
+      let ofThisBank = rules.filter {
+        !ofEachBank.contains($0) && $0.holds(at: stretch, on: part.bank)
+      }
+      return WaterSheet.ListedPart(
+        bank: part.bank.map(\.title), look: WaterPin.Look(part.report.status),
+        answer: WaterSheet.Answer(part.report, season: now.season),
+        rules: ofThisBank.listed(in: now.dayPart))
+    }
+  }
+}
+
+extension Bank {
+  /// Its name on its own, which says from where left and right are seen.
+  fileprivate var title: String {
+    let name = name.capitalizedAtItsStart
+    return switch self {
+    case .left, .right: "\(name) (flussabwärts gesehen)"
+    case .north, .east, .south, .west: name
+    }
+  }
+}
+
 extension WaterSheet.RuleList {
-  fileprivate init(_ rules: [Rule], season: Int, in part: DayPart) {
-    title = "Regeln \(season)"
-    let (holding, others) = (
-      rules.filter { $0.holds(on: part.day) }, rules.filter { !$0.holds(on: part.day) }
-    )
-    self.rules = (holding + others).map { WaterSheet.ListedRule($0, in: part) }
+  fileprivate init?(_ now: WaterAtMoment) {
+    guard let rules = now.rules else { return nil }
+    let hasStretches = !now.water.stretches.isEmpty
+    let ofTheWholeWater = hasStretches ? rules.filter { !$0.isOfAPart } : rules
+    if ofTheWholeWater.isEmpty, !rules.isEmpty { return nil }
+    title = "Regeln \(now.season)\(hasStretches ? " am ganzen Gewässer" : "")"
+    self.rules = ofTheWholeWater.listed(in: now.dayPart)
     hint =
       rules.isEmpty
       ? "Dieses Gewässer hat keine eigenen Regeln. Es gelten die allgemeinen des Erlaubnisscheins."
@@ -118,14 +208,23 @@ extension WaterSheet.RuleList {
   }
 }
 
+extension [Rule] {
+  /// As lines of a list, those that hold on the day first.
+  fileprivate func listed(in dayPart: DayPart) -> [WaterSheet.ListedRule] {
+    let holding = filter { $0.holds(on: dayPart.day) }
+    let others = filter { !$0.holds(on: dayPart.day) }
+    return (holding + others).map { WaterSheet.ListedRule($0, in: dayPart) }
+  }
+}
+
 extension WaterSheet.ListedRule {
-  fileprivate init(_ rule: Rule, in part: DayPart) {
-    let holds = rule.holds(on: part.day)
+  fileprivate init(_ rule: Rule, in dayPart: DayPart) {
+    let holds = rule.holds(on: dayPart.day)
     text = rule.text
     times = rule.times ?? (rule.isOnSite ? nil : "Ganzjährig")
     today = holds ? (rule.isAtNight ? "Gilt heute Nacht" : "Gilt heute") : nil
     tonight =
-      holds && rule.isAtNight ? rule.timesTonight(in: part).capitalizedAtItsStart : nil
+      holds && rule.isAtNight ? rule.timesTonight(in: dayPart).capitalizedAtItsStart : nil
     signs = rule.isOnSite ? "Regel vor Ort: Bitte die Schilder am Gewässer beachten." : nil
     note = rule.note
   }

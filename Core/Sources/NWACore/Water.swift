@@ -11,6 +11,9 @@ public struct Water: Decodable, Equatable, Sendable {
   public let place: Place
   /// The club's own page of the Water, always over HTTPS.
   public let page: URL
+  /// The parts it is made up of, in the document's order, which for a river runs
+  /// downstream: empty where every Rule holds for the whole Water.
+  public let stretches: [Stretch]
   /// The Water's own Rules, in the document's order: empty where it has none,
   /// and nil where nobody has entered them yet.
   public let rules: [Rule]?
@@ -30,6 +33,7 @@ public struct Water: Decodable, Equatable, Sendable {
     place = try content.decode(Place.self, forKey: .place)
     do {
       page = try content.decodeWebAddress(forKey: .page)
+      stretches = try content.decodeIfPresent([Stretch].self, forKey: .stretches) ?? []
       rules = try content.decodeIfPresent([Rule].self, forKey: .rules)
       predatorRules = try content.decodeIfPresent([Rule].self, forKey: .predatorRules)
       fish = try content.decodeIfPresent(FishRules.self, forKey: .fish)
@@ -41,7 +45,7 @@ public struct Water: Decodable, Equatable, Sendable {
   }
 
   private enum CodingKeys: CodingKey {
-    case number, name, kind, state, place, page, rules, predatorRules, fish
+    case number, name, kind, state, place, page, stretches, rules, predatorRules, fish
   }
 }
 

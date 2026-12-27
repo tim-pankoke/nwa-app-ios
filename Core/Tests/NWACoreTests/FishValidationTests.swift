@@ -69,6 +69,19 @@ struct FishValidationTests {
       ])
   }
 
+  /// Not even one of the Water's own: the notice would show for all of it.
+  @Test(arguments: [(["Obere Strecke"], nil), (nil, ["left"])] as [([String]?, [String]?)])
+  func aPredatorRuleForAStretchOrABankIsAFault(stretches: [String]?, banks: [String]?) throws {
+    let rule = InventedRuleBook.rule("rods-and-bait", stretches: stretches, banks: banks)
+    let water = InventedRuleBook.water(
+      505, stretches: [InventedRuleBook.stretch("Obere Strecke", banks: ["left", "right"])],
+      predatorRules: [rule])
+    let fault = "its Predator Rule 1 names Stretches or Banks, but holds for the whole Water"
+
+    #expect(try faults(withPredatorRules: [rule]) == ["2027: \(fault)"])
+    #expect(try faults(withWater: water) == ["2027: 505 Mustersee: \(fault)"])
+  }
+
   // MARK: A Water's own
 
   @Test func aWatersOwnFishAndPredatorRulesAreNoFault() throws {

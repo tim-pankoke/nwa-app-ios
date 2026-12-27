@@ -1,7 +1,7 @@
 import Foundation
 
-/// One statement of what is allowed, forbidden or needed at a Water, in the
-/// app's own words.
+/// One statement of what is allowed, forbidden or needed at a Water, or at some
+/// of its Stretches or Banks, in the app's own words.
 public struct Rule: Decodable, Equatable, Sendable {
   /// What it says, in German. When it holds is in its periods, its weekdays and
   /// the night, and never worked out from the text.
@@ -17,6 +17,10 @@ public struct Rule: Decodable, Equatable, Sendable {
   public let isAtNight: Bool
   /// Whether it is an On-site Rule: a sign or a person at the Water decides.
   public let isOnSite: Bool
+  /// The names of the Stretches it holds for, or none where it holds for each.
+  public let stretches: Set<String>
+  /// The Banks of these Stretches it holds for, or none where it holds for each.
+  public let banks: Set<Bank>
   /// Where the Rule comes from, over HTTPS.
   public let source: URL
   /// Where the sources disagree: how, and which one the Rule follows.
@@ -33,22 +37,33 @@ public struct Rule: Decodable, Equatable, Sendable {
     weekdays = try content.decodeIfPresent(Set<Weekday>.self, forKey: .weekdays) ?? []
     isAtNight = try content.decodeIfPresent(Bool.self, forKey: .atNight) ?? false
     isOnSite = try content.decodeIfPresent(Bool.self, forKey: .onSite) ?? false
+    stretches = try content.decodeIfPresent(Set<String>.self, forKey: .stretches) ?? []
+    banks = try content.decodeIfPresent(Set<Bank>.self, forKey: .banks) ?? []
     source = try content.decodeWebAddress(forKey: .source)
     note = try content.decodeIfPresent(String.self, forKey: .note)
     // Worked out once, since the Status asks for it on each day of a Season.
-    let (periods, weekdays) = (periods, weekdays)
-    holdsAllYear =
-      (weekdays.isEmpty || weekdays.count == Weekday.allCases.count)
-      && (periods.isEmpty
-        || DayOfYear.inEveryYear.allSatisfy { day in periods.contains { $0.contains(day) } })
+    holdsAllYear = weekdays.areTheWholeWeek && (periods.isEmpty || periods.makeUpTheYear)
   }
 
   private enum CodingKeys: CodingKey {
-    case text, kind, periods, weekdays, atNight, onSite, source, note
+    case text, kind, periods, weekdays, atNight, onSite, stretches, banks, source, note
   }
 }
 
 extension Rule {
+  /// Whether it holds for some Stretches or Banks, and not for the whole Water.
+  var isOfAPart: Bool { !stretches.isEmpty || !banks.isEmpty }
+
+  /// Whether it holds at the Stretch, or at one Bank of it.
+  func holds(at stretch: Stretch) -> Bool {
+    stretches.isEmpty || stretches.contains(stretch.name)
+  }
+
+  /// Whether it holds at the Stretch, on that Bank of it where one is given.
+  func holds(at stretch: Stretch, on bank: Bank?) -> Bool {
+    holds(at: stretch) && (banks.isEmpty || bank.map(banks.contains) ?? true)
+  }
+
   /// Whether its times say that it holds on the day, or in the night of it. An
   /// On-site Rule never does, since no date decides whether it holds.
   func holds(on day: Day) -> Bool {
@@ -58,13 +73,15 @@ extension Rule {
   }
 
   /// Whether its times say that it holds in the part of a day.
-  func holds(in part: DayPart) -> Bool { holds(on: part.day) && (!isAtNight || part.isNight) }
+  func holds(in dayPart: DayPart) -> Bool {
+    holds(on: dayPart.day) && (!isAtNight || dayPart.isNight)
+  }
 
   /// The first part of a day in which it no longer holds, counted from one in
   /// which it holds, or the one that begins after the Season.
-  func end(from part: DayPart) -> DayPart {
-    var next = part.next
-    while next.day.year == part.day.year, holds(in: next) { next = next.next }
+  func end(from dayPart: DayPart) -> DayPart {
+    var next = dayPart.next
+    while next.day.year == dayPart.day.year, holds(in: next) { next = next.next }
     return next
   }
 }
@@ -95,6 +112,13 @@ public struct Period: Decodable, Equatable, Sendable {
 
   /// Whether each day of the year lies in it.
   var isTheWholeYear: Bool { DayOfYear.inEveryYear.allSatisfy(contains) }
+}
+
+extension [Period] {
+  /// Whether each day of the year lies in one of them.
+  var makeUpTheYear: Bool {
+    DayOfYear.inEveryYear.allSatisfy { day in contains { $0.contains(day) } }
+  }
 }
 
 /// A day of the year, such as 15 February, which a document writes as `02-15`.
@@ -144,4 +168,9 @@ public struct DayOfYear: Decodable, Comparable, Sendable, CustomStringConvertibl
 /// A day of the week, in the order in which `Calendar` counts them.
 public enum Weekday: String, Decodable, CaseIterable, Sendable {
   case sunday, monday, tuesday, wednesday, thursday, friday, saturday
+}
+
+extension Set<Weekday> {
+  /// Whether a Rule with these weekdays holds on each one, as one without any does.
+  var areTheWholeWeek: Bool { isEmpty || count == Weekday.allCases.count }
 }

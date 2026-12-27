@@ -3,8 +3,11 @@ import Foundation
 /// The Rule book of the UI journeys, as the JSON a document holds. Every Water,
 /// name and place in it is invented, and so are the values of its fish.
 enum InventedRuleBook {
-  /// A lake with a Predator Rule, a Size window and a daily limit of its own, and
-  /// with notes on what its sources disagree about.
+  /// It has two Waters:
+  /// - a lake with a Predator Rule, a Size window and a daily limit of its own, and
+  ///   with notes on what its sources disagree about;
+  /// - a river whose left Bank is open from July to October, and its right one from
+  ///   May to September, with a weir where fishing is never allowed.
   static let document = """
     {
       "format": 1,
@@ -72,6 +75,55 @@ enum InventedRuleBook {
                 "sources": ["https://www.example.com/mustersee"],
                 "note": "Auf dem Schild am See stehen noch 3 Karpfen pro Tag. Die App folgt der neueren Nachricht."
               }
+            },
+            {
+              "number": 190,
+              "name": "Musterbach",
+              "kind": "river",
+              "state": "lower-saxony",
+              "place": { "latitude": 52.4, "longitude": 8.1 },
+              "page": "https://www.example.com/musterbach",
+              "stretches": [
+                {
+                  "name": "Musterdorf bis Steinbrücke",
+                  "description": "Von der Mühle in Musterdorf bis zur Steinbrücke.",
+                  "banks": ["left", "right"],
+                  "approximateEnd": true
+                },
+                {
+                  "name": "Musterwehr",
+                  "description": "Von der Steinbrücke bis 50 m unterhalb des Wehrs."
+                }
+              ],
+              "rules": [
+                {
+                  "text": "Angeln verboten.",
+                  "kind": "ban",
+                  "periods": [{ "from": "11-01", "to": "06-30" }],
+                  "stretches": ["Musterdorf bis Steinbrücke"],
+                  "banks": ["left"],
+                  "source": "https://www.example.com/musterbach"
+                },
+                {
+                  "text": "Angeln verboten.",
+                  "kind": "ban",
+                  "periods": [{ "from": "10-01", "to": "04-30" }],
+                  "stretches": ["Musterdorf bis Steinbrücke"],
+                  "banks": ["right"],
+                  "source": "https://www.example.com/musterbach"
+                },
+                {
+                  "text": "Angeln verboten.",
+                  "kind": "ban",
+                  "stretches": ["Musterwehr"],
+                  "source": "https://www.example.com/musterbach"
+                },
+                {
+                  "text": "Höchstens 2 Ruten.",
+                  "kind": "rods-and-bait",
+                  "source": "https://www.example.com/musterbach"
+                }
+              ]
             }
           ]
         }

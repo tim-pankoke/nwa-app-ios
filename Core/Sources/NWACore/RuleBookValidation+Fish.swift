@@ -46,9 +46,13 @@ extension RuleBookValidation {
       + self.faults(inPredatorRules: water.predatorRules ?? [], season: ruleBook.season)
   }
 
+  /// The notice on lures is one for the whole Water, so that a Predator Rule can
+  /// name no Stretch or Bank.
   private static func faults(inPredatorRules rules: [Rule], season: Int) -> [String] {
     rules.enumerated().flatMap { index, rule in
-      faults(in: rule, season: season).map { "its Predator Rule \(index + 1) \($0)" }
+      (faults(in: rule, season: season)
+        + (rule.isOfAPart ? ["names Stretches or Banks, but holds for the whole Water"] : []))
+        .map { "its Predator Rule \(index + 1) \($0)" }
     }
   }
 
@@ -60,7 +64,7 @@ extension RuleBookValidation {
       faults.append("its species \(name) is there \(same.count) times")
     }
     for (index, species) in fish.species.enumerated() {
-      guard !species.name.allSatisfy(\.isWhitespace) else {
+      guard !species.name.isBlank else {
         faults.append("its species \(index + 1) has no name")
         continue
       }

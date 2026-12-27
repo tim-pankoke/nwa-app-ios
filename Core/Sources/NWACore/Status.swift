@@ -1,13 +1,15 @@
 import Foundation
 
-/// What the app works out from the Rules for a Water at a moment.
+/// What the app works out from the Rules for a Water, a Stretch or a Bank at a
+/// moment.
 public enum Status: Sendable {
   /// No fishing is allowed.
   case closed
   /// Fishing is allowed, but a Rule that holds for a part of the year limits
-  /// rods or bait.
+  /// rods or bait, or the Stretches and Banks of the Water differ.
   case limited
-  /// Neither holds: no ban, and no such limit.
+  /// Neither holds: no ban, and no such limit. A Stretch or a Bank closed all year
+  /// does not count.
   case open
   /// The app has no valid Rules: nobody has entered them, or the year has no
   /// Rule book.
@@ -24,7 +26,7 @@ public enum Status: Sendable {
   }
 }
 
-/// The Status of a Water at a moment.
+/// The Status of a Water, a Stretch or a Bank at a moment.
 public struct StatusReport: Equatable, Sendable {
   public let status: Status
   /// Why, in one German sentence.
@@ -34,7 +36,15 @@ public struct StatusReport: Equatable, Sendable {
   public let nextChange: NextChange?
 }
 
-/// A moment at which the Status of a Water turns into another one.
+/// The Status of a Stretch, or of one Bank of it, at a moment.
+public struct PartReport: Equatable, Sendable {
+  public let stretch: Stretch
+  /// None where the Rules of the Stretch tell no Banks apart.
+  public let bank: Bank?
+  public let report: StatusReport
+}
+
+/// A moment at which a Status turns into another one.
 public struct NextChange: Equatable, Sendable {
   public enum Cause: Sendable {
     /// A Rule begins or ends on this date.
@@ -62,9 +72,12 @@ public struct WaterAtMoment: Sendable {
   /// The Season of the Rule book.
   let season: Int
   /// The part of the day at the Water's place that the moment lies in.
-  let part: DayPart
-  /// None where the app has no Rules for the Water at the moment: nobody has
-  /// entered them, the day is outside the Season, or it is a Canal Water.
+  let dayPart: DayPart
+  /// The Water's own Rules that count at the moment. They are none where the app
+  /// has none: nobody has entered them, the day is outside the Season, or it is a
+  /// Canal Water.
+  let rules: [Rule]?
+  /// What these Rules make of the Water, and none without them.
   private let finding: Finding?
   /// The species with what holds for them there, also where nobody has entered the
   /// Water's Rules. They are none outside the Season and at a Canal Water.
@@ -75,23 +88,19 @@ public struct WaterAtMoment: Sendable {
   fileprivate init(_ water: Water, of ruleBook: RuleBook, at moment: Date) {
     self.water = water
     season = ruleBook.season
-    let part = DayPart(of: moment, at: water.place)
-    self.part = part
+    let dayPart = DayPart(of: moment, at: water.place)
+    self.dayPart = dayPart
     // Whether the Rule book has a say there at the moment.
-    let counts = water.kind.canHaveRules && part.day.year == season
-    let rules = counts ? water.rules : nil
-    finding = rules.map { Finding(of: $0, in: part) }
+    let counts = water.kind.canHaveRules && dayPart.day.year == season
+    rules = counts ? water.rules : nil
+    finding = rules.map { Finding(of: water.parts(with: $0), in: dayPart) }
     species = counts ? ruleBook.fish?.species(in: water.state, replacedBy: water.fish) : nil
     let predatorRules = counts ? water.predatorRules ?? ruleBook.predatorRules : nil
     // It follows the reason for the Status, which speaks of the Water's own Rules.
-    lureNotice = predatorRules?.lureNotice(on: part.day, beginning: "Unabhängig davon")
+    lureNotice = predatorRules?.lureNotice(on: dayPart.day, beginning: "Unabhängig davon")
   }
 
-  /// The Water's own Rules that count at the moment, or none where the app has
-  /// none.
-  var rules: [Rule]? { finding?.rules }
-
-  var hasOnSiteRule: Bool { finding?.hasOnSiteRule ?? false }
+  var hasOnSiteRule: Bool { rules?.contains(where: \.isOnSite) ?? false }
 
   /// The Status, or none for a Canal Water. It looks at no later moment, unlike
   /// the report.
@@ -101,7 +110,7 @@ public struct WaterAtMoment: Sendable {
   public var statusReport: StatusReport? {
     guard let status else { return nil }
     guard let finding else {
-      let year = part.day.year
+      let year = dayPart.day.year
       let reason =
         year == season
         ? """
@@ -110,8 +119,19 @@ public struct WaterAtMoment: Sendable {
         """ : RuleBook.noRules(for: year)
       return StatusReport(status: status, reason: reason, nextChange: nil)
     }
-    return StatusReport(
-      status: status, reason: finding.reason, nextChange: NextChange(after: finding))
+    return finding.report
+  }
+
+  /// The Status of each Stretch, by its Banks where it has any, in the document's
+  /// order. It is empty where the Water has no Stretches, or the app no Rules.
+  public var partReports: [PartReport] {
+    guard let rules else { return [] }
+    return water.parts(with: rules).compactMap { waterPart in
+      waterPart.stretch.map {
+        PartReport(
+          stretch: $0, bank: waterPart.bank, report: Finding(of: [waterPart], in: dayPart).report)
+      }
+    }
   }
 }
 
@@ -146,39 +166,43 @@ extension RuleBook {
 extension NextChange {
   /// Looks through the parts of the days of the Season after the one of the
   /// finding, or is none where the Status stays the same in all of them.
-  fileprivate init?(after finding: Finding) {
+  init?(after finding: Finding) {
     var (before, after) = (finding, finding)
     repeat {
       before = after
-      after = Finding(of: finding.rules, in: before.part.next)
-      guard after.part.day.year == finding.part.day.year else { return nil }
+      after = before.next
+      guard after.dayPart.day.year == finding.dayPart.day.year else { return nil }
     } while after.status == before.status
 
-    let needsDay = !after.part.isFirstOfItsTurn(after: finding.part)
-    let turnInWords = after.part.beginning(withDay: needsDay)
+    let needsDay = !after.dayPart.isFirstOfItsTurn(after: finding.dayPart)
+    let turnInWords = after.dayPart.beginning(withDay: needsDay)
     let (cause, beginning): (Cause, String) =
-      switch after.part.turn {
+      switch after.dayPart.turn {
       case .sunrise: (.sunrise, turnInWords)
       case .sunset: (.sunset, turnInWords)
       case .midnight: Self.atMidnight(from: before, to: after)
       }
     self.init(
-      moment: after.part.start, status: after.status, cause: cause,
+      moment: after.dayPart.start, status: after.status, cause: cause,
       text: "\(after.status.name) ab \(beginning).")
   }
 
   /// The cause of a change at midnight, and the day that begins there, with the
   /// weekdays or the night that explain it.
   private static func atMidnight(from before: Finding, to after: Finding) -> (Cause, String) {
-    // The Rules of the stricter Status make the change: they begin or end.
+    // The Rules of the stricter Status make the change: they begin or end. They do
+    // so at each Part that changes, since a Water where one Part turns stricter
+    // while another turns milder stays limited.
     let begins = after.status == .closed || before.status == .open
-    let stricter = begins ? after : before
-    let (dayBefore, day) = (before.part.day, after.part.day)
-    let isByWeekday = stricter.deciding.allSatisfy { rule in
+    let changed = zip(before.parts, after.parts).filter { $0.status != $1.status }
+      .map { begins ? $1 : $0 }
+    let deciding = changed.flatMap(\.deciding)
+    let (dayBefore, day) = (before.dayPart.day, after.dayPart.day)
+    let isByWeekday = deciding.allSatisfy { rule in
       rule.weekdays.contains(dayBefore.weekday) != rule.weekdays.contains(day.weekday)
     }
-    let isAtNight = stricter.deciding.allSatisfy(\.isAtNight)
-    let weekdays = isByWeekday ? Set(stricter.deciding.flatMap(\.weekdays)) : []
+    let isAtNight = deciding.allSatisfy(\.isAtNight)
+    let weekdays = isByWeekday ? Set(deciding.flatMap(\.weekdays)) : []
     let cause: Cause = isByWeekday ? .weekday : .date
     var text = day.dayOfYear.text
     if isByWeekday { text = "\(day.weekday.name), \(text)" }
@@ -186,51 +210,12 @@ extension NextChange {
     guard isByWeekday || begins, let times = weekdays.adverb(atNight: isAtNight) else {
       return (cause, text)
     }
+    let isBan = changed.allSatisfy { $0.status == .closed }
+    let scope = changed.count < after.parts.count ? " an einem Teil" : ""
     let because =
-      switch (begins, stricter.status) {
-      case (true, .closed): "\(times) gilt ein Verbot"
-      case (true, _): "\(times) gilt eine Einschränkung"
-      case (false, .closed): "das Verbot gilt \(times)"
-      case (false, _): "die Einschränkung gilt \(times)"
-      }
+      begins
+      ? "\(times) gilt\(scope) \(isBan ? "ein Verbot" : "eine Einschränkung")"
+      : "\(isBan ? "das Verbot" : "die Einschränkung")\(scope) gilt \(times)"
     return (cause, "\(text), denn \(because)")
-  }
-}
-
-/// What the Rules of a Water make of a part of a day.
-private struct Finding {
-  /// All of the Water's own Rules.
-  let rules: [Rule]
-  let part: DayPart
-  let status: Status
-  /// The Rules that decide the Status: none where it is open.
-  let deciding: [Rule]
-
-  init(of rules: [Rule], in part: DayPart) {
-    self.rules = rules
-    self.part = part
-    let holding = rules.filter { $0.holds(in: part) }
-    let bans = holding.filter { $0.kind == .ban }
-    let limits = holding.filter { $0.kind == .rodsAndBait && !$0.holdsAllYear }
-    (status, deciding) =
-      if !bans.isEmpty { (.closed, bans) } else { (limits.isEmpty ? .open : .limited, limits) }
-  }
-
-  var hasOnSiteRule: Bool { rules.contains { $0.isOnSite } }
-
-  /// Why the Status is what it is. Of several Rules it names the one that holds
-  /// the longest from the part on, and of one at night the times of that night.
-  var reason: String {
-    let lastToEnd = deciding.max { $0.end(from: part).start < $1.end(from: part).start }
-    guard let rule = lastToEnd else {
-      let open = "Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt"
-      return open
-        + (hasOnSiteRule ? ", es sei denn, ein Schild am Gewässer sagt etwas anderes." : ".")
-    }
-    let times = rule.times(on: part.day)
-    let tonight = rule.isAtNight ? ", heute Nacht \(rule.timesTonight(in: part))" : ""
-    return status == .closed
-      ? "Angeln ist \(times) verboten\(tonight)."
-      : "Ruten und Köder sind \(times) eingeschränkt\(tonight)."
   }
 }

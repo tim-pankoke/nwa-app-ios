@@ -391,7 +391,40 @@
             "latitude": 52.26184,
             "longitude": 8.11305
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=142&gewaess=fliess"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=142&gewaess=fliess",
+          "stretches": [
+            {
+              "name": "Gut Stockum bis Natberger Brücke",
+              "description": "Vom Anfang des Gewässers am Gut Stockum bis zur Natberger Brücke (Lüstringer Straße).",
+              "banks": [
+                "left",
+                "right"
+              ]
+            },
+            {
+              "name": "Natberger Brücke bis Eisenbahnbrücke Fledder",
+              "description": "Von der Natberger Brücke (Lüstringer Straße) bis zur Eisenbahnbrücke im Osnabrücker Stadtteil Fledder, etwa 100 m unterhalb der Mündung des Schoellergrabens."
+            }
+          ],
+          "rules": [
+            {
+              "text": "Angeln verboten auf der Seite des Gutshofs.",
+              "kind": "ban",
+              "periods": [
+                {
+                  "from": "10-01",
+                  "to": "12-31"
+                }
+              ],
+              "stretches": [
+                "Gut Stockum bis Natberger Brücke"
+              ],
+              "banks": [
+                "left"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=142&gewaess=fliess"
+            }
+          ]
         },
         {
           "number": 143,
@@ -402,7 +435,31 @@
             "latitude": 52.30978,
             "longitude": 7.99509
           },
-          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=143&gewaess=fliess"
+          "page": "https://www.nwaev.de/index.php?section=gew_einz&nr=143&gewaess=fliess",
+          "stretches": [
+            {
+              "name": "Eisenbahnbrücke Fledder bis Schellenbergbrücke",
+              "description": "Von der Eisenbahnbrücke im Osnabrücker Stadtteil Fledder bis zur Schellenbergbrücke."
+            },
+            {
+              "name": "Schellenbergbrücke bis Wehr am Ringlokschuppen",
+              "description": "Entlang der Bahngleise von der Schellenbergbrücke bis zum Wehr am Ringlokschuppen (Hamburger Straße)."
+            },
+            {
+              "name": "Wehr am Ringlokschuppen bis Brücke Halen/Hollage",
+              "description": "Vom Wehr am Ringlokschuppen (Hamburger Straße) durch Osnabrück bis zur Brücke zwischen Halen und Hollage."
+            }
+          ],
+          "rules": [
+            {
+              "text": "Angeln verboten, an beiden Ufern.",
+              "kind": "ban",
+              "stretches": [
+                "Schellenbergbrücke bis Wehr am Ringlokschuppen"
+              ],
+              "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=143&gewaess=fliess"
+            }
+          ]
         },
         {
           "number": 144,

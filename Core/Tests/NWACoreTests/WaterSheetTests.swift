@@ -239,6 +239,144 @@ struct WaterSheetTests {
     )
   }
 
+  // MARK: Stretches and Banks
+
+  @Test func itListsEachStretchWithItsDescriptionStatusAndRules() throws {
+    let sheet = try sheet(
+      withRules: [
+        InventedRuleBook.rule(
+          text: "Im Juni.", periods: [("06-01", "06-30")], stretches: ["Obere Strecke"]),
+        InventedRuleBook.rule("boats", text: "An beiden.", stretches: ["Obere Strecke", "Bucht"]),
+      ],
+      at: [
+        InventedRuleBook.stretch("Obere Strecke", description: "Vom Wehr bis zur Steinbrücke."),
+        InventedRuleBook.stretch("Bucht", description: "Hinter dem Steg."),
+      ])
+
+    let list = try #require(sheet.stretches)
+    #expect(list.title == "Regeln 2027 nach Strecke")
+    #expect(list.stretches.map(\.name) == ["Obere Strecke", "Bucht"])
+    #expect(
+      list.stretches.map(\.description) == ["Vom Wehr bis zur Steinbrücke.", "Hinter dem Steg."])
+    #expect(list.stretches.map { $0.parts.map(\.bank) } == [[nil], [nil]])
+    #expect(
+      list.stretches.map { $0.parts.map(\.look) } == [[.status(.closed)], [.status(.open)]])
+    #expect(list.stretches.map { $0.parts.map(\.answer.title) } == [["Gesperrt"], ["Frei"]])
+    #expect(
+      list.stretches.map { $0.parts.map(\.answer.text) } == [
+        ["Angeln ist vom 1. Juni bis 30. Juni verboten."],
+        ["Zurzeit ist das Angeln hier weder gesperrt noch zeitweise eingeschränkt."],
+      ])
+    #expect(
+      list.stretches.map { $0.parts.map(\.answer.nextChange) } == [
+        ["Frei ab 1. Juli."], ["Das bleibt bis zum Ende der Saison 2027 so."],
+      ])
+    #expect(
+      list.stretches.map { $0.rules.map(\.text) } == [["Im Juni.", "An beiden."], ["An beiden."]])
+    #expect(list.stretches.allSatisfy { $0.parts.allSatisfy(\.rules.isEmpty) })
+    #expect(sheet.look == .status(.limited))
+    #expect(sheet.answer.text == "Angeln ist nur hier erlaubt: Bucht.")
+  }
+
+  /// The Rules of one Bank are listed with it, and those of both with the Stretch.
+  @Test func itListsTheStatusAndTheRulesByBank() throws {
+    let sheet = try sheet(
+      withRules: [
+        InventedRuleBook.rule(
+          "boats", text: "Links im Mai.", periods: [("05-01", "05-31")], banks: ["left"]),
+        InventedRuleBook.rule(
+          text: "Links im Juni.", periods: [("06-01", "06-30")], banks: ["left"]),
+        InventedRuleBook.rule("boats", text: "Beide.", banks: ["left", "right"]),
+        InventedRuleBook.rule("access", text: "Die Strecke.", stretches: ["Obere Strecke"]),
+      ],
+      at: [InventedRuleBook.stretch("Obere Strecke", banks: ["left", "right"])])
+
+    let list = try #require(sheet.stretches)
+    let stretch = try #require(list.stretches.first)
+    #expect(list.title == "Regeln 2027 nach Strecke und Ufer")
+    #expect(
+      stretch.parts.map(\.bank) == [
+        "Linkes Ufer (flussabwärts gesehen)", "Rechtes Ufer (flussabwärts gesehen)",
+      ])
+    #expect(stretch.parts.map(\.look) == [.status(.closed), .status(.open)])
+    #expect(
+      stretch.parts.map { $0.rules.map(\.text) } == [["Links im Juni.", "Links im Mai."], []])
+    #expect(stretch.parts.first?.rules.map(\.today) == ["Gilt heute", nil])
+    #expect(stretch.rules.map(\.text) == ["Beide.", "Die Strecke."])
+    #expect(sheet.rules == nil)
+  }
+
+  @Test func aBankNamedByTheCompassNeedsNoDirectionOfTheWater() throws {
+    let sheet = try sheet(
+      withRules: [InventedRuleBook.rule(banks: ["east"])],
+      at: [
+        InventedRuleBook.stretch("Obere Strecke", banks: ["west", "east"]),
+        InventedRuleBook.stretch("Untere Strecke", banks: ["south", "north", "east"]),
+      ])
+
+    #expect(
+      sheet.stretches?.stretches.map { $0.parts.map(\.bank) } == [
+        ["Ostufer", "Westufer"], ["Nordufer", "Ostufer", "Südufer"],
+      ])
+  }
+
+  /// A Stretch that is one Bank alone is all of what it is.
+  @Test func theRulesOfAStretchOfASingleBankAreThoseOfTheStretch() throws {
+    let sheet = try sheet(
+      withRules: [InventedRuleBook.rule(text: "Kein Angeln.", banks: ["right"])],
+      at: [InventedRuleBook.stretch(banks: ["right"])])
+
+    let stretch = try #require(sheet.stretches?.stretches.first)
+    #expect(stretch.parts.map(\.bank) == ["Rechtes Ufer (flussabwärts gesehen)"])
+    #expect(stretch.parts.map(\.rules) == [[]])
+    #expect(stretch.rules.map(\.text) == ["Kein Angeln."])
+  }
+
+  @Test func whereAnEndIsApproximateItSaysSoAndThatTheSignsCount() throws {
+    let sheet = try sheet(
+      withRules: [],
+      at: [
+        InventedRuleBook.stretch("Obere Strecke", approximateEnd: true),
+        InventedRuleBook.stretch("Untere Strecke"),
+      ])
+
+    #expect(
+      sheet.stretches?.stretches.map(\.approximateEnd) == [
+        "Ein Ende dieser Strecke ist nur ungefähr angegeben. Es zählen die Schilder am Gewässer.",
+        nil,
+      ])
+  }
+
+  @Test func theRulesOfTheWholeWaterAreListedOnTheirOwn() throws {
+    let sheet = try sheet(
+      withRules: [
+        InventedRuleBook.rule(text: "Überall.", periods: [("10-15", "03-15")]),
+        InventedRuleBook.rule(text: "Oben.", stretches: ["Obere Strecke"]),
+      ],
+      at: ["Obere Strecke", "Untere Strecke"].map { InventedRuleBook.stretch($0) })
+
+    #expect(sheet.stretches?.stretches.map { $0.rules.map(\.text) } == [["Oben."], []])
+    #expect(sheet.rules?.title == "Regeln 2027 am ganzen Gewässer")
+    #expect(sheet.rules?.rules.map(\.text) == ["Überall."])
+    #expect(sheet.rules?.hint == nil)
+  }
+
+  @Test func aWaterWithStretchesButWithoutRulesSaysSo() throws {
+    let sheet = try sheet(withRules: [], at: [InventedRuleBook.stretch()])
+
+    #expect(sheet.stretches?.stretches.map(\.rules) == [[]])
+    #expect(sheet.rules?.rules == [])
+    #expect(sheet.rules?.hint?.hasPrefix("Dieses Gewässer hat keine eigenen Regeln.") == true)
+  }
+
+  /// Without Rules there is no Status to list by Stretch.
+  @Test func itListsNoStretchesWhereItHasNoneOrTheAppNoRules() throws {
+    let rules = [InventedRuleBook.rule()]
+
+    #expect(try sheet(withRules: rules, at: []).stretches == nil)
+    #expect(try sheet(withRules: nil, at: [InventedRuleBook.stretch()]).stretches == nil)
+  }
+
   // MARK: The way there
 
   @Test func directionsLeadToItsPlaceInAppleMaps() throws {
@@ -260,6 +398,12 @@ struct WaterSheetTests {
 
   private func sheet(withRules rules: [[String: Any]]?, at moment: String) throws -> WaterSheet {
     try sheet(of: InventedRuleBook.water(rules: rules), at: moment)
+  }
+
+  private func sheet(
+    withRules rules: [[String: Any]]?, at stretches: [[String: Any]]
+  ) throws -> WaterSheet {
+    try sheet(of: InventedRuleBook.water(kind: "river", stretches: stretches, rules: rules))
   }
 
   private func sheet(

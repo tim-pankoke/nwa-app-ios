@@ -40,7 +40,7 @@ extension WaterSheet.FishList {
       .toBeTakenOut(of: species),
     ]
     tables =
-      [.closedSeasons(of: species, on: now.part.day)] + others.filter { !$0.lines.isEmpty }
+      [.closedSeasons(of: species, on: now.dayPart.day)] + others.filter { !$0.lines.isEmpty }
   }
 }
 
