@@ -32,7 +32,7 @@ extension Rule {
   /// Sonnenuntergang um 21:52 Uhr bis Sonnenaufgang um 5:05 Uhr". It has to hold
   /// on that day. In the first and the last night of its times or of the Season,
   /// it begins or ends at midnight.
-  func timesTonight(in dayPart: DayPart) -> String {
+  func nightTimes(in dayPart: DayPart) -> String {
     let night = dayPart.isNight ? dayPart : dayPart.next
     let untilMidnight = night.turn == .sunset ? night : night.previous
     let holdsBeforeMidnight =

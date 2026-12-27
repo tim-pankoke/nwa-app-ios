@@ -52,14 +52,13 @@ public final class MapModel {
     // Also once the Picked day has come.
     if pickedDay == today { pickedDay = nil }
     shownDay = ShownDay(pickedDay: pickedDay, today: today, in: document)
-    let shown = shownMoment(at: now)
-    let ruleBook = document.ruleBook(on: shown.moment)
-    pins = ruleBook?.waters(at: shown).map(WaterPin.init) ?? []
-    let day = Day(of: shown.moment)
+    let moment = shownMoment(at: now)
+    let (ruleBook, day) = (document.ruleBook(on: moment.date), moment.day)
+    pins = ruleBook?.waters(at: moment).map(WaterPin.init) ?? []
     notice =
       ruleBook?.season == day.year
       ? Notice(of: ruleBook?.predatorRules ?? [], on: day) : Notice(noRulesFor: day.year)
-    if let openSheet { open(openSheet.number, at: shown) }
+    if let openSheet { open(openSheet.number, at: moment) }
   }
 
   /// What the map shows at this moment: the Picked day, or the moment itself.
@@ -112,10 +111,10 @@ public final class MapModel {
   /// Opens the Water with that number, as a tap on its pin does.
   public func open(_ number: Int) { open(number, at: shownMoment(at: now())) }
 
-  private func open(_ number: Int, at shown: ShownMoment) {
+  private func open(_ number: Int, at moment: ShownMoment) {
     guard let document else { return }
-    openSheet = document.ruleBook(on: shown.moment)?
-      .water(number, at: shown, among: document.ruleBooks).map(WaterSheet.init)
+    openSheet = document.ruleBook(on: moment.date)?
+      .water(number, at: moment, among: document.ruleBooks).map(WaterSheet.init)
   }
 
   /// Closes the Water that is open.
