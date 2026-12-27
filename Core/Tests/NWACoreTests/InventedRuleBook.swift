@@ -25,15 +25,28 @@ enum InventedRuleBook {
   }
 
   /// One Stretch of a Water. Its defaults describe one whose Banks have the same
-  /// Rules, and whose ends the sources name.
+  /// Rules, whose ends the sources name, and which lies on no Line. Its ends are
+  /// given as latitude and longitude.
   static func stretch(
     _ name: String = "Obere Strecke", description: String = "Vom Wehr bis zur Steinbrücke.",
-    banks: [String]? = nil, approximateEnd: Bool? = nil
+    banks: [String]? = nil, approximateEnd: Bool? = nil, from: [Double]? = nil,
+    to: [Double]? = nil
   ) -> [String: Any] {
     var stretch: [String: Any] = ["name": name, "description": description]
     stretch["banks"] = banks
     stretch["approximateEnd"] = approximateEnd
+    stretch["from"] = from.map(place)
+    stretch["to"] = to.map(place)
     return stretch
+  }
+
+  private static func place(_ point: [Double]) -> [String: Any] {
+    ["latitude": point[0], "longitude": point[1]]
+  }
+
+  /// The Line of a Water, with its points as latitude and longitude.
+  static func line(of water: Int, _ points: [[Double]]) -> [String: Any] {
+    ["water": water, "points": points]
   }
 
   /// One Rule of a Water, with its periods as pairs of days such as "02-15".
@@ -71,13 +84,15 @@ enum InventedRuleBook {
     try #require(try RuleBookDocument(data: document(seasons: [2027: waters])).ruleBooks.first)
   }
 
-  /// A document with one Rule book per Season given.
+  /// A document with one Rule book per Season given, and with the Lines given.
   static func document(
-    format: Int = 1, version: Int = 1, seasons: [Int: [[String: Any]]] = [2027: [water()]]
+    format: Int = 1, version: Int = 1, seasons: [Int: [[String: Any]]] = [2027: [water()]],
+    lines: [[String: Any]]? = nil
   ) throws -> Data {
     let ruleBooks = seasons.sorted { $0.key < $1.key }
       .map { ["season": $0.key, "waters": $0.value] as [String: Any] }
-    return try JSONSerialization.data(
-      withJSONObject: ["format": format, "version": version, "ruleBooks": ruleBooks])
+    var document: [String: Any] = ["format": format, "version": version, "ruleBooks": ruleBooks]
+    document["lines"] = lines.map { ["credit": "© Musterkarte", "courses": $0] }
+    return try JSONSerialization.data(withJSONObject: document)
   }
 }

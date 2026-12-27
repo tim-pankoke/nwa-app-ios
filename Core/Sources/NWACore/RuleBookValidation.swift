@@ -19,15 +19,17 @@ public enum RuleBookValidation {
     if document.ruleBooks.isEmpty {
       faults.append("The document holds no Rule book")
     }
+    faults += self.faults(in: document.lines)
     for ruleBook in document.ruleBooks {
-      faults += self.faults(in: ruleBook).map { "\(ruleBook.season): \($0)" }
+      faults += self.faults(in: ruleBook, lines: document.lines)
+        .map { "\(ruleBook.season): \($0)" }
     }
     return faults
   }
 
   /// Each number of the club's list is there once, and each Water of its kind,
   /// so that the counts per kind are those of the list too.
-  private static func faults(in ruleBook: RuleBook) -> [String] {
+  private static func faults(in ruleBook: RuleBook, lines: [Line]) -> [String] {
     var faults: [String] = []
     let byNumber = Dictionary(grouping: ruleBook.waters, by: \.number)
     for number in ClubsList.kindByNumber.keys.sorted() where byNumber[number] == nil {
@@ -40,6 +42,7 @@ public enum RuleBookValidation {
       for water in same {
         faults +=
           (self.faults(in: water) + stretchesFaults(in: water)
+          + linesFaults(in: water, lines: lines)
           + rulesFaults(in: water, season: ruleBook.season))
           .map { "\(name(of: water)): \($0)" }
       }

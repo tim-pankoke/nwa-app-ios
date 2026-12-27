@@ -178,6 +178,124 @@ struct RuleBookValidationTests {
         == ["2027: 505 Mustersee: its Stretch 1 has no description"])
   }
 
+  // MARK: Lines
+
+  /// The river runs north, with its place on it. A hundred-thousandth of a degree
+  /// of latitude is 1.1 m, and one of longitude 0.7 m.
+  private static let river = [[52.40, 8.0], [52.41, 8.0], [52.42, 8.0]]
+
+  @Test func aLineWithItsStretchesFromOneEndToTheOtherIsNoFault() throws {
+    #expect(
+      try faults(
+        of: Self.river, at: [([52.40, 8.0], [52.415, 8.0]), ([52.415, 8.0], [52.42, 8.0])])
+        == [])
+    #expect(try faults(of: Self.river, at: []) == [])
+  }
+
+  @Test(
+    "a Line that is more than 50 m away from the place of its Water is a fault",
+    arguments: [(8.0007, true), (8.0008, false), (7.9993, true), (7.9992, false)])
+  func aLineAwayFromItsWaterIsAFault(longitude: Double, isThere: Bool) throws {
+    let faults = try faults(of: Self.river.map { [$0[0], longitude] }, at: [])
+
+    #expect(faults == (isThere ? [] : ["2027: 142 Musterbach: its Line 1 is away from it"]))
+  }
+
+  /// The place is beside the first Line, and the arm joins it further down.
+  @Test func aSideArmLiesAtItsWaterWhereItMeetsAnotherLine() throws {
+    let arm = [[52.419, 8.01], [52.419, 8.0]]
+    let elsewhere = [[52.419, 8.03], [52.419, 8.02]]
+
+    #expect(try faults(of: [Self.river, arm], at: []) == [])
+    #expect(
+      try faults(of: [Self.river, elsewhere, arm], at: [])
+        == ["2027: 142 Musterbach: its Line 2 is away from it"])
+  }
+
+  @Test(
+    "a Stretch with an end more than 10 m off the Line is a fault",
+    arguments: [
+      ([52.40, 8.00014], [52.41, 8.0], true), ([52.40, 8.00016], [52.41, 8.0], false),
+      ([52.40, 8.0], [52.41, 7.99986], true), ([52.40, 8.0], [52.41, 7.99984], false),
+      ([52.41, 8.0], [52.42008, 8.0], true), ([52.41, 8.0], [52.4201, 8.0], false),
+    ])
+  func aStretchOffItsLineIsAFault(from: [Double], to: [Double], isOnIt: Bool) throws {
+    let faults = try faults(of: Self.river, at: [(from, to)])
+
+    #expect(
+      faults == (isOnIt ? [] : ["2027: 142 Musterbach: its Stretch 1 lies on none of its Lines"]))
+  }
+
+  @Test func bothEndsOfAStretchLieOnTheSameLine() throws {
+    let arm = [[52.419, 8.01], [52.419, 8.0]]
+
+    #expect(
+      try faults(of: [Self.river, arm], at: [([52.40, 8.0], [52.419, 8.01])])
+        == ["2027: 142 Musterbach: its Stretch 1 lies on none of its Lines"])
+    #expect(try faults(of: [Self.river, arm], at: [([52.419, 8.01], [52.419, 8.001])]) == [])
+  }
+
+  @Test(arguments: [([52.41, 8.0], [52.40, 8.0]), ([52.41, 8.0], [52.41, 8.0])])
+  func aStretchThatDoesNotRunDownstreamIsAFault(from: [Double], to: [Double]) throws {
+    #expect(
+      try faults(of: Self.river, at: [(from, to)])
+        == ["2027: 142 Musterbach: its Stretch 1 does not run downstream"])
+  }
+
+  @Test func aStretchNeedsItsEndsWhereItsWaterHasALineAndNoneElsewhere() throws {
+    let without = InventedRuleBook.stretch("Strecke 1")
+    let with = InventedRuleBook.stretch("Strecke 1", from: [52.40, 8.0], to: [52.41, 8.0])
+
+    #expect(
+      try faults(ofLines: [Self.river], at: [without])
+        == ["2027: 142 Musterbach: its Stretch 1 has no ends on a Line"])
+    #expect(try faults(ofLines: [], at: [without]) == [])
+    #expect(
+      try faults(ofLines: [], at: [with])
+        == ["2027: 142 Musterbach: its Stretch 1 lies on none of its Lines"])
+  }
+
+  @Test func aLineOfNoWaterOfTheClubIsAFault() throws {
+    let document = try InventedRuleBook.document(
+      seasons: [2027: InventedRuleBook.clubsWaters()],
+      lines: [InventedRuleBook.line(of: 999, Self.river)])
+
+    #expect(
+      try RuleBookValidation.faults(in: document)
+        == ["The document has a Line of 999, which is no number of the club's list"])
+  }
+
+  /// The faults of a river with these Lines and Stretches, each from its upper end
+  /// to its lower one.
+  private func faults(
+    of lines: [[[Double]]], at stretches: [(from: [Double], to: [Double])]
+  ) throws -> [String] {
+    try faults(
+      ofLines: lines,
+      at: stretches.enumerated().map {
+        InventedRuleBook.stretch(
+          "Strecke \($0.offset + 1)", from: $0.element.from, to: $0.element.to)
+      })
+  }
+
+  private func faults(
+    of line: [[Double]], at stretches: [(from: [Double], to: [Double])]
+  ) throws -> [String] {
+    try faults(of: [line], at: stretches)
+  }
+
+  private func faults(
+    ofLines lines: [[[Double]]], at stretches: [[String: Any]]
+  ) throws -> [String] {
+    let river = InventedRuleBook.water(
+      142, name: "Musterbach", kind: "river", latitude: 52.405, longitude: 8.0,
+      stretches: stretches)
+    return try RuleBookValidation.faults(
+      in: InventedRuleBook.document(
+        seasons: [2027: InventedRuleBook.clubsWaters(replacing: river)],
+        lines: lines.map { InventedRuleBook.line(of: 142, $0) }))
+  }
+
   @Test(arguments: [0, 1])
   func aCanalWaterWithItsRulesEnteredIsAFault(count: Int) throws {
     let rules = Array(repeating: InventedRuleBook.rule(), count: count)
