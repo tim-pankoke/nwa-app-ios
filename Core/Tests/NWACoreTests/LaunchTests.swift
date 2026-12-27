@@ -72,5 +72,7 @@ struct LaunchTests {
 
 /// A network that gives every address the same answer.
 private struct AnsweringNetwork: Network {
-  func data(from address: URL) async throws -> Data { Data("answer".utf8) }
+  func content(at address: URL, unlessTagged tag: String?) async throws -> WebContent? {
+    WebContent(data: Data("answer".utf8), tag: nil)
+  }
 }

@@ -1,20 +1,34 @@
 import Foundation
 
 /// The check of a document's content, which `make check` runs on the one that
-/// ships with the app.
+/// ships with the app, and the app on each one it downloads.
 public enum RuleBookValidation {
   /// A document has fewer bytes than this, so that the app can download it
   /// anywhere: 1 MB.
   private static let sizeLimit = 1_000_000
+  /// The years that a Rule book can be for. The app counts days in them, and crashes
+  /// on a year so far off that no calendar has it.
+  private static let seasons = 2027...2100
 
   /// What is wrong in the document, one sentence per fault, which names the
   /// Season and the Water. An empty list means that the document is valid. One
   /// that cannot be read has no list: its first error is thrown.
   public static func faults(in data: Data) throws(RuleBookDocumentError) -> [String] {
-    let document = try RuleBookDocument(data: data)
+    faults(in: try RuleBookDocument(data: data), size: data.count)
+  }
+
+  /// The document in the data, or none where it cannot be read or has a fault.
+  static func validDocument(in data: Data) -> RuleBookDocument? {
+    guard let document = try? RuleBookDocument(data: data),
+      faults(in: document, size: data.count).isEmpty
+    else { return nil }
+    return document
+  }
+
+  private static func faults(in document: RuleBookDocument, size: Int) -> [String] {
     var faults: [String] = []
-    if data.count >= sizeLimit {
-      faults.append("The document has \(data.count) bytes, and must stay below \(sizeLimit)")
+    if size >= sizeLimit {
+      faults.append("The document has \(size) bytes, and must stay below \(sizeLimit)")
     }
     if document.ruleBooks.isEmpty {
       faults.append("The document holds no Rule book")
@@ -27,9 +41,12 @@ public enum RuleBookValidation {
     return faults
   }
 
-  /// Each number of the club's list is there once, and each Water of its kind,
-  /// so that the counts per kind are those of the list too.
+  /// The Season is one of the years above. Each number of the club's list is there once,
+  /// and each Water of its kind, so that the counts per kind are those of the list too.
   private static func faults(in ruleBook: RuleBook, of document: RuleBookDocument) -> [String] {
+    guard seasons.contains(ruleBook.season) else {
+      return ["is no Season from \(seasons.lowerBound) to \(seasons.upperBound)"]
+    }
     var faults: [String] = []
     let byNumber = Dictionary(grouping: ruleBook.waters, by: \.number)
     for number in ClubsList.kindByNumber.keys.sorted() where byNumber[number] == nil {

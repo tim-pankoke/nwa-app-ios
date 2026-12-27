@@ -27,19 +27,26 @@ public struct WebNetwork: Network {
     configuration.urlCredentialStorage = nil
     configuration.urlCache = nil
     configuration.timeoutIntervalForResource = timeLimit
+    // Else a wait of 60 seconds within an answer ends it before a longer limit does.
+    configuration.timeoutIntervalForRequest = timeLimit
     configuration.protocolClasses = protocols + (configuration.protocolClasses ?? [])
     session = URLSession(configuration: configuration)
   }
 
   // Off the caller's actor: reading byte by byte on the main one takes seconds.
-  @concurrent public func data(from address: URL) async throws -> Data {
+  @concurrent public func content(
+    at address: URL, unlessTagged tag: String?
+  ) async throws -> WebContent? {
     guard Self.loads(address) else { throw RefusedAddress() }
     var request = URLRequest(url: address)
     request.httpShouldHandleCookies = false
+    request.setValue(tag, forHTTPHeaderField: "If-None-Match")
     let (bytes, response) = try await session.bytes(for: request, delegate: RedirectGuard())
     // Ends the load where the answer is dropped before its end.
     defer { bytes.task.cancel() }
-    if let status = (response as? HTTPURLResponse)?.statusCode, status != 200 {
+    let answer = response as? HTTPURLResponse
+    if let status = answer?.statusCode, status != 200 {
+      if status == 304, tag != nil { return nil }
       throw UnusableAnswer.status(status)
     }
     guard response.expectedContentLength <= Self.sizeLimit else { throw UnusableAnswer.size }
@@ -48,7 +55,7 @@ public struct WebNetwork: Network {
       guard data.count < Self.sizeLimit else { throw UnusableAnswer.size }
       data.append(byte)
     }
-    return data
+    return WebContent(data: data, tag: answer?.value(forHTTPHeaderField: "ETag"))
   }
 
   private static func loads(_ address: URL) -> Bool {

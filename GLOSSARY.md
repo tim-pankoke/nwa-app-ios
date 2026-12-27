@@ -120,8 +120,12 @@ All **Waters**, **Stretches** and **Rules** of one **Season**, the **General Rul
 _Avoid_: Database, dataset
 
 **Document**:
-The file that holds the **Rule books** of one or more **Seasons**, and the **Lines**. It is part of the app, and names its format and its version.
+The file that holds the **Rule books** of one or more **Seasons**, and the **Lines**. It is part of the app, and names its format and its version. The app uses the newest one it has: the one it ships with, or a **Download**.
 _Avoid_: Database, dataset, data file
+
+**Download**:
+The latest **Document** of this repo, as the app loads it when it comes to the front, and keeps it. It counts only where it is valid and not older than the Document the app holds. New **Rules** reach the app by it.
+_Avoid_: Update, which is a new version of the app itself
 
 **Check** (Prüfung):
 The User's comparison of a **Water**'s **Rules** with the club's sources, with its date. It lapses once those Rules change.
