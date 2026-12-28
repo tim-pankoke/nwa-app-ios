@@ -33,6 +33,13 @@ struct WatersMapView: View {
     .overlay(alignment: .bottomTrailing) {
       if let credit = model.creditOfLines { MapCreditView(credit: credit) }
     }
+    .overlay {
+      if let message = model.message {
+        ContentUnavailableView(message, systemImage: "exclamationmark.triangle")
+          .background(.background)
+      }
+    }
+    // Above the message, since "Info" says more where the app has no Rules it can read.
     .overlay(alignment: .topLeading) { infoButton }
     .safeAreaInset(edge: .top) {
       VStack(spacing: 8) {
@@ -47,12 +54,6 @@ struct WatersMapView: View {
       .background { dialogs(on: Color.clear, overTheSheet: false) }
     }
     .webPage($page)
-    .overlay {
-      if let message = model.message {
-        ContentUnavailableView(message, systemImage: "exclamationmark.triangle")
-          .background(.background)
-      }
-    }
     // One sheet for whichever Water is open. With `sheet(item:)`, a tap on
     // another pin would bring a second one, which opens at full height.
     .sheet(isPresented: isWaterOpen) {
