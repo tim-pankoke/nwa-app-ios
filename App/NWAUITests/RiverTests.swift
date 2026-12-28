@@ -12,6 +12,7 @@ final class RiverTests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = [
       "--now", "2027-06-15T12:00:00+02:00", "--without-network", "--empty-storage",
+      "--app-notice-confirmed",
       "--rule-book", InventedRuleBook.document,
     ]
     app.launch()

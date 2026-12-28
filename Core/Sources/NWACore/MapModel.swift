@@ -35,7 +35,8 @@ public final class MapModel {
   /// What `stayCurrent` waits with for the next turn.
   @ObservationIgnored private var waitForTheTurn: Task<Void, Never>?
   /// The document that all of it comes from, or none where the app has none it can read.
-  @ObservationIgnored private var document: RuleBookDocument?
+  /// It is observed, so that an open page "Info" names the new one.
+  private var document: RuleBookDocument?
   /// The Picked day, or none while the map shows today. It is stored nowhere, so
   /// that the app opens on today.
   @ObservationIgnored private var pickedDay: Day?
@@ -208,6 +209,11 @@ public final class MapModel {
     DepthMapModel(at: depthMap.address, pictures: depthMaps)
   }
 
+  /// What the page "Info" says, with the Rule book in use now.
+  public func info(appVersion: String) -> Info {
+    Info(document: document, at: now(), appVersion: appVersion)
+  }
+
   /// Closes the Water that is open.
   public func close() { openSheet = nil }
 }
@@ -222,6 +228,6 @@ extension MapModel.Notice {
 
   fileprivate init(noRulesFor year: Int) {
     text = RuleBook.noRules(for: year)
-    link = WebLink(title: "Website der NWA", address: ClubsWebsite.address)
+    link = .clubsWebsite
   }
 }

@@ -7,10 +7,15 @@ import SwiftUI
 struct WatersMapView: View {
   let model: MapModel
 
+  /// What the buttons on the map open.
+  private enum Dialog {
+    case dayPicker, info
+  }
+
   /// The sheet that was open last, which still shows while it closes.
   @State private var lastOpenSheet: WaterSheet?
   @State private var page: WebPage?
-  @State private var isPickingDay = false
+  @State private var dialog: Dialog?
   @Environment(\.scenePhase) private var scenePhase
 
   var body: some View {
@@ -28,34 +33,35 @@ struct WatersMapView: View {
     .overlay(alignment: .bottomTrailing) {
       if let credit = model.creditOfLines { MapCreditView(credit: credit) }
     }
-    .safeAreaInset(edge: .top) {
-      VStack(spacing: 8) {
-        if let day = model.shownDay {
-          ShownDayView(
-            day: day, pickDay: { isPickingDay = true }, returnToToday: model.returnToToday
-          )
-          .dayPicker(isPresented: isPickingDay(overTheSheet: false), for: model)
-        }
-        if let notice = model.notice {
-          MapNoticeView(notice: notice, page: $page)
-        }
-      }
-    }
-    .webPage($page)
     .overlay {
       if let message = model.message {
         ContentUnavailableView(message, systemImage: "exclamationmark.triangle")
           .background(.background)
       }
     }
+    // Above the message, since "Info" says more where the app has no Rules it can read.
+    .overlay(alignment: .topLeading) { infoButton }
+    .safeAreaInset(edge: .top) {
+      VStack(spacing: 8) {
+        if let day = model.shownDay {
+          ShownDayView(
+            day: day, pickDay: { dialog = .dayPicker }, returnToToday: model.returnToToday)
+        }
+        if let notice = model.notice {
+          MapNoticeView(notice: notice, page: $page)
+        }
+      }
+      .background { dialogs(on: Color.clear, overTheSheet: false) }
+    }
+    .webPage($page)
     // One sheet for whichever Water is open. With `sheet(item:)`, a tap on
     // another pin would bring a second one, which opens at full height.
-    .sheet(isPresented: isOpen) {
+    .sheet(isPresented: isWaterOpen) {
       if let sheet = model.openSheet ?? lastOpenSheet {
-        WaterSheetView(
-          sheet: sheet, depthMapModel: model.depthMapModel, returnToToday: model.returnToToday
-        )
-        .dayPicker(isPresented: isPickingDay(overTheSheet: true), for: model)
+        dialogs(
+          on: WaterSheetView(
+            sheet: sheet, depthMapModel: model.depthMapModel, returnToToday: model.returnToToday),
+          overTheSheet: true)
       }
     }
     .onChange(of: model.openSheet) { before, now in lastOpenSheet = now ?? before }
@@ -84,21 +90,40 @@ struct WatersMapView: View {
     .mapStyle(.standard(emphasis: .muted, pointsOfInterest: .excludingAll))
   }
 
-  /// Whether the User is picking a day, over the sheet of a Water or over the map
-  /// alone. While the sheet is open, the map can present nothing else.
-  private func isPickingDay(overTheSheet: Bool) -> Binding<Bool> {
-    Binding {
-      isPickingDay && (model.openSheet != nil) == overTheSheet
-    } set: {
-      isPickingDay = $0
-    }
+  /// The button that opens the page "Info".
+  private var infoButton: some View {
+    Button("Info", systemImage: "info.circle") { dialog = .info }
+      .labelStyle(.iconOnly)
+      .buttonStyle(MapButtonStyle())
+      // A larger one would only cover the map; the system shows its name in large while a
+      // finger rests on it.
+      .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+      .accessibilityShowsLargeContentViewer { Label("Info", systemImage: "info.circle") }
+      .padding(.horizontal)
+      .padding(.vertical, 8)
   }
 
-  private var isOpen: Binding<Bool> {
+  /// Opens what a button on the map leads to, over the sheet of a Water or over the map
+  /// alone. While the sheet is open, the map can present nothing else.
+  private func dialogs(on view: some View, overTheSheet: Bool) -> some View {
+    func isPresented(_ wanted: Dialog) -> Binding<Bool> {
+      Binding {
+        dialog == wanted && (model.openSheet != nil) == overTheSheet
+      } set: { isPresented in
+        if !isPresented { dialog = nil }
+      }
+    }
+    return
+      view
+      .dayPicker(isPresented: isPresented(.dayPicker), for: model)
+      .infoPage(isPresented: isPresented(.info), for: model)
+  }
+
+  private var isWaterOpen: Binding<Bool> {
     Binding {
       model.openSheet != nil
-    } set: { isOpen in
-      if !isOpen { model.close() }
+    } set: { isWaterOpen in
+      if !isWaterOpen { model.close() }
     }
   }
 }
