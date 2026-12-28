@@ -15,9 +15,8 @@ public final class NewsModel {
     case nothing(title: String, text: String)
   }
 
-  /// How long ago the last answer has to be, in seconds, before the tab loads the
-  /// list again.
-  private static let pause: TimeInterval = 15 * 60
+  /// How long ago the last answer has to be before the tab loads the list again.
+  private static let pause = Pause(seconds: 15 * 60)
 
   public private(set) var content = Content.loading
   /// The round of tries for the pictures. Each list that loads begins the next one,
@@ -26,7 +25,7 @@ public final class NewsModel {
 
   @ObservationIgnored private let seams: Seams
   @ObservationIgnored private let kept: KeptNews
-  @ObservationIgnored private let pictures: NewsPictures
+  @ObservationIgnored private let pictures: ClubsPictures
   @ObservationIgnored private var list: NewsList?
   /// When the club's website last answered, be it without a list. A load without an
   /// answer does not count, so that the tab tries again as soon as it opens the
@@ -38,7 +37,7 @@ public final class NewsModel {
   public init(launch: Launch) {
     seams = launch.seams
     kept = KeptNews(in: launch.seams.storage)
-    pictures = NewsPictures(network: launch.seams.network, kept: kept)
+    pictures = ClubsPictures(network: launch.seams.network, kept: kept)
     list = kept.listAtLaunch
     lastAnswer = list?.loadedAt
     if let list { content = .items(list) }
@@ -46,12 +45,7 @@ public final class NewsModel {
 
   /// Loads the list where the last answer is old enough, as each time the tab opens.
   public func open() async {
-    if let lastAnswer {
-      // Less than none where the clock was set back since.
-      let age = seams.now().timeIntervalSince(lastAnswer)
-      if (0..<Self.pause).contains(age) { return }
-    }
-    await refresh()
+    if Self.pause.isOver(at: seams.now(), since: lastAnswer) { await refresh() }
   }
 
   /// Loads the list at once, as a pull does, or waits for the load under way.

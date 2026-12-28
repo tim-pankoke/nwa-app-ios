@@ -7,7 +7,7 @@ public struct WebNetwork: Network {
   /// Where the connection fails or takes too long, there is a `URLError` instead.
   public struct RefusedAddress: Error {}
 
-  private static let hosts: Set = ["nwaev.de", "www.nwaev.de", "raw.githubusercontent.com"]
+  private static let gitHubsRawHost = "raw.githubusercontent.com"
 
   /// The most bytes an answer may have. The largest one the app asks for is the
   /// document of the Rule book, below 1 MB.
@@ -27,19 +27,26 @@ public struct WebNetwork: Network {
     configuration.urlCredentialStorage = nil
     configuration.urlCache = nil
     configuration.timeoutIntervalForResource = timeLimit
+    // Else a wait of 60 seconds within an answer ends it before a longer limit does.
+    configuration.timeoutIntervalForRequest = timeLimit
     configuration.protocolClasses = protocols + (configuration.protocolClasses ?? [])
     session = URLSession(configuration: configuration)
   }
 
   // Off the caller's actor: reading byte by byte on the main one takes seconds.
-  @concurrent public func data(from address: URL) async throws -> Data {
+  @concurrent public func content(
+    at address: URL, unlessTagged tag: String?
+  ) async throws -> WebContent? {
     guard Self.loads(address) else { throw RefusedAddress() }
     var request = URLRequest(url: address)
     request.httpShouldHandleCookies = false
+    request.setValue(tag, forHTTPHeaderField: "If-None-Match")
     let (bytes, response) = try await session.bytes(for: request, delegate: RedirectGuard())
     // Ends the load where the answer is dropped before its end.
     defer { bytes.task.cancel() }
-    if let status = (response as? HTTPURLResponse)?.statusCode, status != 200 {
+    let answer = response as? HTTPURLResponse
+    if let status = answer?.statusCode, status != 200 {
+      if status == 304, tag != nil { return nil }
       throw UnusableAnswer.status(status)
     }
     guard response.expectedContentLength <= Self.sizeLimit else { throw UnusableAnswer.size }
@@ -48,12 +55,12 @@ public struct WebNetwork: Network {
       guard data.count < Self.sizeLimit else { throw UnusableAnswer.size }
       data.append(byte)
     }
-    return data
+    return WebContent(data: data, tag: answer?.value(forHTTPHeaderField: "ETag"))
   }
 
   private static func loads(_ address: URL) -> Bool {
-    guard address.scheme?.lowercased() == "https", let host = address.host() else { return false }
-    return hosts.contains(host.lowercased())
+    guard address.scheme?.lowercased() == "https" else { return false }
+    return ClubsWebsite.holds(address) || address.host()?.lowercased() == gitHubsRawHost
   }
 
   /// Follows a redirect only to an address the adapter loads from.

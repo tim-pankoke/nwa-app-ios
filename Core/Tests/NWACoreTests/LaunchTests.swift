@@ -47,6 +47,12 @@ struct LaunchTests {
     #expect(one != other)
   }
 
+  @MainActor @Test func aTestStartsWithTheNoticeOnTheAppConfirmed() {
+    #expect(AppNoticeModel(launch: launch("--empty-storage")).notice != nil)
+    #expect(
+      AppNoticeModel(launch: launch("--empty-storage", "--app-notice-confirmed")).notice == nil)
+  }
+
   @Test func aTestBringsAnInventedRuleBook() throws {
     let invented = try InventedRuleBook.document(version: 7)
     let launch = launch("--rule-book", String(decoding: invented, as: UTF8.self))
@@ -72,5 +78,7 @@ struct LaunchTests {
 
 /// A network that gives every address the same answer.
 private struct AnsweringNetwork: Network {
-  func data(from address: URL) async throws -> Data { Data("answer".utf8) }
+  func content(at address: URL, unlessTagged tag: String?) async throws -> WebContent? {
+    WebContent(data: Data("answer".utf8), tag: nil)
+  }
 }

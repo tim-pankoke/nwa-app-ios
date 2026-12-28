@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Tests what the app is built as: in German, for the iPhone alone, upright, and
-# without the UI tests' launch arguments in a release build. make check runs it.
+# Tests what the app is built as: in German, for the iPhone alone, upright, with
+# the User's location only while in use, and without the UI tests' launch
+# arguments in a release build. make check runs it.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -14,6 +15,28 @@ is() { [ "$(setting "$settings" "$1")" = "$2" ]; }
 check "the app's language is German" is DEVELOPMENT_LANGUAGE de
 check "it is for the iPhone alone" is TARGETED_DEVICE_FAMILY 1
 check "it stays upright" is INFOPLIST_KEY_UISupportedInterfaceOrientations UIInterfaceOrientationPortrait
+
+# What the system says where it asks the User for the location.
+location=$(setting "$settings" INFOPLIST_KEY_NSLocationWhenInUseUsageDescription)
+check "it says what the location is for" grep -qF 'an welchem Gewässer' <<<"$location"
+check "and that it never leaves the phone" grep -qF 'verlässt nie das Telefon' <<<"$location"
+check "it asks for it while in use only" fails grep -q 'INFOPLIST_KEY_NSLocationAlways' <<<"$settings"
+# Only the system's map knows the location: the app's own code reads none, so it
+# can neither store nor send it. A camera of the map counts as a read too, since
+# its centre is the location once the map has moved there.
+# `location(in:)` is none: a gesture says by it where on a view the finger is.
+reads_location() {
+  grep -rqE 'CLLocation\b|CLLocationUpdate|CLMonitor|didUpdateLocations|(start|request)[A-Za-z]*Location|\.location([^A-Za-z0-9_(]|$)|UserLocation\b|userLocation\.|MapCamera\b|centerCoordinate' "$@"
+}
+for read in 'manager.startUpdatingLocation()' 'manager.location?.coordinate' \
+  'UserAnnotation { $0.location }' 'let center = $0.camera.centerCoordinate' \
+  '@State private var camera: MapCamera?'; do
+  printf '%s\n' "$read" >"$tmp/reads.swift"
+  check "a read of the location is found: $read" reads_location "$tmp/reads.swift"
+done
+printf '%s\n' 'let point = tap.location(in: imageView)' >"$tmp/reads.swift"
+check "where a finger is on a view is none" fails reads_location "$tmp/reads.swift"
+check "the app's code reads no location" fails reads_location "$root/App/NWA" "$root/Core/Sources"
 
 # LaunchArguments, in Core/Sources/NWACore/Launch.swift, replaces the app's
 # clock, network, storage and Rule book for the UI tests.

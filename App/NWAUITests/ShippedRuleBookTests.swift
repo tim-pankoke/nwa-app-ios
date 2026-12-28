@@ -15,6 +15,7 @@ final class ShippedRuleBookTests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = [
       "--now", "2027-06-15T12:00:00+02:00", "--without-network", "--empty-storage",
+      "--app-notice-confirmed",
     ]
     app.launch()
 
@@ -40,10 +41,12 @@ final class ShippedRuleBookTests: XCTestCase {
     }
     screenshot("01-map")
 
+    let place = canal.frame
     canal.tap()
     XCTAssertTrue(app.staticTexts["Hier gelten die Regeln des AVN"].waitForExistence(timeout: 10))
     XCTAssertTrue(app.buttons["Regeln des AVN"].isHittable)
     screenshot("02-canal-water")
+    XCTAssertEqual(canal.frame, place, "the tap has moved the map")
     app.buttons["Schließen"].tap()
     XCTAssertTrue(app.buttons["Schließen"].waitForNonExistence(timeout: 10))
 
@@ -67,7 +70,7 @@ final class ShippedRuleBookTests: XCTestCase {
     try app.performAccessibilityAudit(for: .dynamicType)
     screenshot("05-closed-water")
 
-    XCUIDevice.shared.appearance = .dark
+    turn(.dark)
     ponds[0].tap()
     XCTAssertTrue(app.staticTexts["Dalumer Teich 1 (großer)"].waitForExistence(timeout: 10))
     XCTAssertTrue(app.staticTexts["Frei"].exists)
@@ -75,7 +78,12 @@ final class ShippedRuleBookTests: XCTestCase {
     XCTAssertTrue(app.staticTexts.matching(nightBan).firstMatch.isHittable)
     XCTAssertTrue(ponds[0].isHittable, "the sheet covers more than half of the map")
     screenshot("06-night-ban-dark")
-    scroll(to: app.buttons["Route in Apple Karten"], in: app)
+    // The end of the sheet: "Noch nicht geprüft", until the User enters a Check of this
+    // Water, which must not break the journey.
+    let check = NSPredicate(
+      format: "label == 'Noch nicht geprüft' OR label BEGINSWITH 'Regeln zuletzt geprüft am '")
+    scroll(to: app.staticTexts.matching(check).firstMatch, in: app)
+    XCTAssertTrue(app.buttons["Route in Apple Karten"].isHittable)
     screenshot("07-rules-to-the-end-dark")
 
     let page = app.buttons["Seite der NWA zu diesem Gewässer"]

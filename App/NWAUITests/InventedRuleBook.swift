@@ -3,9 +3,12 @@ import Foundation
 /// The Rule book of the UI journeys, as the JSON a document holds. Every Water,
 /// name and place in it is invented, and so are the values of its fish.
 enum InventedRuleBook {
+  /// Where the Depth map of its lake lies.
+  static let depthMap = "https://www.example.com/tiefenkarte.jpg"
+
   /// It has two Waters:
-  /// - a lake with a Predator Rule, a Size window and a daily limit of its own, and
-  ///   with notes on what its sources disagree about;
+  /// - a lake with a Predator Rule, a Size window and a daily limit of its own, with
+  ///   notes on what its sources disagree about, and with a Depth map;
   /// - a river whose left Bank is open from July to October, in October by day only,
   ///   and its right one from May to September, with a weir where fishing is never
   ///   allowed. It runs north for 125 m with a bend to the west: too short for lines
@@ -55,6 +58,7 @@ enum InventedRuleBook {
               "state": "lower-saxony",
               "place": { "latitude": 52.4, "longitude": 8.0015 },
               "page": "https://www.example.com/mustersee",
+              "depthMap": "\(depthMap)",
               "rules": [
                 {
                   "text": "Höchstens 2 Ruten.",

@@ -4,7 +4,10 @@ import Testing
 
 @Suite("The adapter for the network")
 struct WebNetworkTests {
-  private let network = WebNetwork(protocols: [InventedWeb.self])
+  /// An answer waits for its turn among all the tests that run at the same time,
+  /// on a busy machine for longer than the 30 seconds the app allows. So the time
+  /// limit is an hour here, and only the test of the limit itself has a short one.
+  private let network = WebNetwork(protocols: [InventedWeb.self], timeLimit: 3600)
 
   @Test(arguments: ["www.nwaev.de", "nwaev.de", "WWW.NWAEV.DE", "raw.githubusercontent.com"])
   func itLoadsFromTheClubsWebsiteAndGitHubsRawAddress(host: String) async throws {
@@ -71,6 +74,26 @@ struct WebNetworkTests {
     InventedWeb.answer(address, with: .data(Data("new".utf8)))
 
     #expect(try await network.data(from: address) == Data("new".utf8))
+  }
+
+  /// GitHub marks the tag of a compressed answer as a weak one, by a `W/`.
+  @Test(arguments: [#""one""#, #"W/"one""#])
+  func contentThatStillHasTheTagGivenIsNotLoadedAgain(tag: String) async throws {
+    let address = address()
+    InventedWeb.answer(address, with: .data(Data("old".utf8), headers: ["ETag": tag]))
+    let content = try await network.content(at: address, unlessTagged: nil)
+    #expect(content == WebContent(data: Data("old".utf8), tag: tag))
+
+    InventedWeb.answer(address, with: .data(Data(), status: 304))
+    #expect(try await network.content(at: address, unlessTagged: tag) == nil)
+
+    InventedWeb.answer(address, with: .data(Data("new".utf8)))
+    #expect(
+      try await network.content(at: address, unlessTagged: tag)
+        == WebContent(data: Data("new".utf8), tag: nil))
+    #expect(
+      InventedWeb.requests(for: address).map { $0.value(forHTTPHeaderField: "If-None-Match") }
+        == [nil, tag, tag])
   }
 
   @Test(arguments: [404, 500, 304])

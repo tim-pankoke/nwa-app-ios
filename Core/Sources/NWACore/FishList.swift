@@ -4,13 +4,14 @@ extension WaterSheet {
   /// What may be kept at the Water on the day.
   public struct FishList: Equatable, Sendable {
     public let title: String
-    /// What the tables alone don't say about the fish of this Water, such as where
-    /// the sources disagree.
-    public let note: String?
     /// First the species in Closed season on the day, and then those that may not
     /// be kept at all, the sizes, the daily limits and the species that have to be
     /// taken out, as far as there are any.
     public let tables: [FishTable]
+    /// What the tables alone don't say about the fish of this Water, such as where
+    /// the sources disagree. It stands below them, so that the Closed seasons come
+    /// first.
+    public let note: String?
   }
 
   /// One thing that the list says about several species.
@@ -34,21 +35,21 @@ extension WaterSheet.FishList {
   init?(_ shown: WaterAtMoment) {
     guard let species = shown.species else { return nil }
     title = "Fische"
-    note = shown.water.fish?.note
     let others: [WaterSheet.FishTable] = [
       .notToBeKept(of: species), .sizes(of: species), .dailyLimits(of: species),
       .toBeTakenOut(of: species),
     ]
     tables =
       [.closedSeasons(of: species, at: shown.moment)] + others.filter { !$0.lines.isEmpty }
+    note = shown.water.fish?.note
   }
 }
 
 extension WaterSheet.FishTable {
   fileprivate static func closedSeasons(of species: [Species], at moment: ShownMoment) -> Self {
     let day = moment.day.dayOfYear
-    let lines = lines(of: species.filter { $0.keeping == .allowed }) { values in
-      values.closedSeason.flatMap { $0.contains(day) ? $0.endInWords : nil }
+    let lines = lines(of: species) { species in
+      species.closedSeason.flatMap { $0.contains(day) ? $0.endInWords : nil }
     }
     let then = moment.adverb.capitalizedAtItsStart
     return Self(
@@ -63,8 +64,7 @@ extension WaterSheet.FishTable {
   }
 
   fileprivate static func sizes(of species: [Species]) -> Self {
-    let species = species.filter(\.mayBeKept)
-    let windows = species.filter { $0.values.maximumSize != nil }
+    let windows = species.filter(\.hasSizeWindow)
     let withoutSizeAsBait = species.filter(\.hasNoMinimumSizeAsBait)
     var hints: [String] = []
     if !windows.isEmpty {
@@ -85,7 +85,7 @@ extension WaterSheet.FishTable {
   fileprivate static func dailyLimits(of species: [Species]) -> Self {
     Self(
       title: "Höchstens pro Tag",
-      lines: lines(of: species.filter(\.mayBeKept)) { $0.dailyLimit.map(String.init) },
+      lines: lines(of: species) { $0.dailyLimit.map(String.init) },
       hints: [])
   }
 
@@ -102,10 +102,10 @@ extension WaterSheet.FishTable {
 
   /// A line for each of the species of which the table has something to say.
   private static func lines(
-    of species: [Species], saying value: (SpeciesValues) -> String?
+    of species: [Species], saying value: (Species) -> String?
   ) -> [WaterSheet.FishLine] {
     species.compactMap { species in
-      value(species.values).map { WaterSheet.FishLine(species: species.name, value: $0) }
+      value(species).map { WaterSheet.FishLine(species: species.name, value: $0) }
     }
   }
 
@@ -119,14 +119,5 @@ extension [Species] {
   /// Their names, such as "Barsch, Hecht und Zander".
   fileprivate var inWords: String {
     map(\.name).formatted(.list(type: .and).locale(.german))
-  }
-}
-
-extension SpeciesValues {
-  /// Between which sizes one may be kept, such as "45 bis 75 cm", or its minimum
-  /// size alone.
-  fileprivate var sizes: String? {
-    guard let minimumSize else { return nil }
-    return maximumSize.map { "\(minimumSize) bis \($0) cm" } ?? "\(minimumSize) cm"
   }
 }

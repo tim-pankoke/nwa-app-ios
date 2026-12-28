@@ -19,11 +19,11 @@ The one point on the map that stands for a **Water**: its pin is there, and dire
 _Avoid_: Location, which is where the User is; position
 
 **Stretch** (Strecke):
-A part of a Water with **Rules** of its own, between two points of a river, or a marked part of a lake's shore. Where a Water has one, the rest of it is a Stretch too, or several, so that they make up the whole Water. A river that runs through a lake with a number of its own has a Stretch above the lake and one below it, also without such Rules. Any other Water without such parts is one Stretch, which the **Rule book** holds only where its **Banks** differ or an end of it is approximate. An end of a Stretch that the sources leave open is approximate, and the signs at the Water count there.
+A part of a Water with **Rules** of its own, between two points of a river, or a marked part of a lake's shore. Where a Water has one, the rest of it is a Stretch too, or several, so that they make up the whole Water. A river that runs through a lake with a number of its own has a Stretch above the lake and one below it, also without such Rules. A part of a river that the **Permit** doesn't cover is in no Stretch, and where it covers one **Bank** alone, the Stretch has only that one. Any other Water without such parts is one Stretch, which the **Rule book** holds only where its **Banks** differ or an end of it is approximate. An end of a Stretch that the sources leave open is approximate, and the signs at the Water count there.
 _Avoid_: Track, section, segment
 
 **Line** (Linie):
-The course of a river as the **Document** holds it: points taken from OpenStreetMap, in the order downstream, so that left and right follow from them. A **Water** may have several, such as one more for a pond beside the river, which is drawn by hand through the pond's outline there and has no left or right. Each of its **Stretches** lies on one of them, between two points. The map draws it zoomed in, one line for each **Part**, in the colour of the Part's **Status**.
+The course of a river as the **Document** holds it: points taken from OpenStreetMap, in the order downstream, so that left and right follow from them. A **Water** may have several, such as one more for a side arm, or for a pond beside the river, which has no left or right. A pond, and a side arm without a course there, has one drawn by hand through its outline. Each of its **Stretches** lies on one of them, between two points. The map draws it zoomed in, one line for each **Part**, in the colour of the Part's **Status**.
 _Avoid_: Track, path, route, which is the way that directions lead to a Water
 
 **Bank** (Ufer):
@@ -33,6 +33,18 @@ _Avoid_: Side, shore
 **Part** (Teil):
 What has a **Status** of its own at a **Water**, whose Status follows from those of its Parts: a **Stretch** or, where it is split into its **Banks**, one Bank of it. A Water without Stretches is a single Part.
 _Avoid_: **Place**, which is the Water's point on the map
+
+**Search** (Suche):
+Finds the **Waters** whose name has a text in it, or whose number begins with it, also with the name after the number, such as "505 Alf". A name with an umlaut is found by each of the usual spellings: the Düte by "Düte", "Dute" and "Duete". An umlaut in the text finds only an umlaut, or the same letter written out.
+_Avoid_: Filter, which would hide Waters on the map
+
+**Kind of map** (Karte, Satellitenbild):
+What the pins and the **Lines** lie on: the map, or the satellite view, which shows paths and banks. The User switches it, and the app keeps it.
+_Avoid_: **Kind** alone, which is a Water's; map type, layer
+
+**Location** (Standort):
+Where the User is. The map shows it once the User has tapped its button and allowed it. Only the system's map knows it: the app's own code neither reads, stores nor sends it.
+_Avoid_: **Place**, which is a Water's; position
 
 **Canal Water** (Kanalstrecke):
 A **Water** on a canal, for which the regional association AVN issues the permit and makes the rules, not the club. The app shows no **Rules** for it.
@@ -67,6 +79,9 @@ What the app says while a **Predator Rule** holds, with its last day: on the map
 
 **Species** (Art):
 A fish or a crayfish as the **Permit** names it, such as Hecht, or a group of them for which it sets one value, such as Weißfische. It has a **Closed season**, a minimum size and a **daily limit**, or some of these. A few have to be taken out whenever they are caught, and at some **Waters** one may not be kept at all.
+
+**Bycatch** (Beifang):
+A **Species** that the User has caught without setting out to. At some **Waters** nobody may set out to catch crayfish that are not native, and whoever has a Signalkrebs or a Kamberkrebs as Bycatch has to take it out all the same.
 
 **On-site Rule** (Regel vor Ort):
 A **Rule** that depends on what a sign or a person at the **Water** says, such as a closure on hunting days, so that no date decides whether it holds.
@@ -120,12 +135,20 @@ All **Waters**, **Stretches** and **Rules** of one **Season**, the **General Rul
 _Avoid_: Database, dataset
 
 **Document**:
-The file that holds the **Rule books** of one or more **Seasons**, and the **Lines**. It is part of the app, and names its format and its version.
+The file that holds the **Rule books** of one or more **Seasons**, and the **Lines**. It is part of the app, and names its format and its version. The app uses the newest one it has: the one it ships with, or a **Download**.
 _Avoid_: Database, dataset, data file
 
+**Download**:
+The latest **Document** of this repo, as the app loads it when it comes to the front, and keeps it. It counts only where it is valid and not older than the Document the app holds. New **Rules** reach the app by it.
+_Avoid_: Update, which is a new version of the app itself
+
 **Check** (Prüfung):
-The User's comparison of a **Water**'s **Rules** with the club's sources, with its date. It lapses once those Rules change.
+The User's comparison of a **Water**'s **Rules** with the club's sources, with its date. It covers all that the Water has of its own: its Rules, **Stretches** and **Banks**, its **Predator Rules** and its fish. It counts only while their **Fingerprint** is the same as on that day, so it lapses once they change, and the Water is unchecked again (noch nicht geprüft).
 _Avoid_: Verification, review
+
+**Sheet for the Check**:
+What the app states about each **Water**, as a list for the User to compare with the club's sources: its **Status** through the year and all that a **Check** covers, with the links to them.
+_Avoid_: Sheet alone, which is what the app shows of a Water
 
 ### The club's website
 
@@ -134,7 +157,7 @@ A page of the club's website on which the **Rules** rest: one of its three lists
 _Avoid_: Source, which is where a single **Rule** comes from
 
 **Fingerprint**:
-A short code worked out from a text, which shows that the text has changed without holding any of it. The repo keeps one of each **Club page**'s own text.
+A short code worked out from a text, which shows that the text has changed without holding any of it. The repo keeps one of each **Club page**'s own text, and each **Check** has that of the **Rules** it is for.
 _Avoid_: Hash, checksum
 
 **Weekly check**:
@@ -158,3 +181,13 @@ _Avoid_: Post, story
 **Excerpt**:
 The first words of a **News item**'s **Article**, as the **News page** has them.
 _Avoid_: Summary, teaser
+
+### The app itself
+
+**Notice on the app** (Hinweis zur App):
+What the app says of itself: that it is no app of the club, that it can be wrong or out of date, and that the **Permit** and the signs at the **Water** count. It stands before everything else at the first launch, until the User confirms it, and at the top of **Info**.
+_Avoid_: Notice alone, which may be the **notice on lures**; disclaimer
+
+**Info**:
+The page on the app itself, which a button on the map opens: the **Notice on the app**, the **Season** and version of the **Rule book** in use, the version of the app, the sources, and what the app does with the User's data. The version of the Rule book is that of the **Document** it is in.
+_Avoid_: About, imprint, settings

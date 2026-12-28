@@ -37,7 +37,9 @@ struct NewsView: View {
       .listStyle(.plain)
       .refreshable { await model.refresh() }
     case .nothing(let title, let text):
-      NothingLoadedView(title: title, text: text) { await model.refresh() }
+      NothingLoadedView(title: title, text: text, systemImage: "newspaper") {
+        await model.refresh()
+      }
     }
   }
 

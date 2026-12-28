@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 /// The club's list of News items, as it was at one time.
@@ -10,7 +9,7 @@ struct NewsList: Codable, Equatable, Sendable {
 /// What the app keeps of the news for use without a network: the last list, the
 /// pages of the Articles of its items that were opened, and the pictures of both
 /// that were loaded.
-actor KeptNews {
+actor KeptNews: KeptPictures {
   private static let listName = "list.json"
 
   /// The list as it was kept when the app started.
@@ -37,39 +36,32 @@ actor KeptNews {
   }
 
   /// The picture with that address, or none where it is not kept.
-  func picture(at address: URL) -> Data? { files.read(Self.name(for: address)) }
+  func picture(at address: URL) -> Data? { files.read(KeptFiles.name(for: address)) }
 
   /// Keeps the picture, unless its item has left the list since.
   func keep(_ picture: Data, from address: URL) {
-    let name = Self.name(for: address)
+    let name = KeptFiles.name(for: address)
     guard names.contains(name) else { return }
     try? files.write(picture, as: name)
   }
 
   /// The Article of the News item, or none where it is not kept.
   func article(of item: NewsItem) -> Article? {
-    files.read(Self.name(for: item.original))
+    files.read(KeptFiles.name(for: item.original))
       .flatMap { try? ArticlePage.article(in: $0, of: item) }
   }
 
   /// Keeps the Article with its page, unless its item has left the list since.
   func keep(_ article: Article, page: Data, of item: NewsItem) {
-    let name = Self.name(for: item.original)
+    let name = KeptFiles.name(for: item.original)
     guard names.contains(name), (try? files.write(page, as: name)) != nil else { return }
-    names.formUnion(article.pictures.map(Self.name))
+    names.formUnion(article.pictures.map(KeptFiles.name))
   }
 
   private func names(for list: NewsList?) -> Set<String> {
     let addresses = (list?.items ?? []).flatMap { item in
       [item.original] + [item.picture].compactMap(\.self) + (article(of: item)?.pictures ?? [])
     }
-    return Set(addresses.map(Self.name))
-  }
-
-  /// A name for the file of that address, which can hold what no name of a file
-  /// may.
-  private static func name(for address: URL) -> String {
-    SHA256.hash(data: Data(address.absoluteString.utf8))
-      .map { String(format: "%02x", $0) }.joined()
+    return Set(addresses.map(KeptFiles.name))
   }
 }

@@ -1,7 +1,7 @@
 import Foundation
 
 /// The document that holds the Rule books of one or more Seasons. It is part of
-/// the app, and an installed app is to download later versions from this repo
+/// the app, and an installed app downloads later versions from this repo
 /// (ADR 0003).
 public struct RuleBookDocument: Equatable, Sendable {
   /// The one format this app reads. The document names it, and so does the
@@ -9,11 +9,17 @@ public struct RuleBookDocument: Equatable, Sendable {
   public static let format = 1
 
   /// The name of its file in the package's resources. That path in the repo is
-  /// the address of the download, so the file never moves.
+  /// part of its `address`, so the file never moves.
   public static let fileName = "rule-book.v\(format).json"
 
+  /// Where the app asks for its latest version: the file on `main` in this repo, at
+  /// GitHub's raw address. Every installed app asks there, so it never changes.
+  public static let address = URL(
+    string: "https://raw.githubusercontent.com/tim-pankoke/nwa-app-ios/main/"
+      + "Core/Sources/NWACore/Resources/\(fileName)")!
+
   /// Tells a later document from an older one: each change of the document
-  /// raises it by one.
+  /// raises it to one above the version on `main`.
   public let version: Int
   public let ruleBooks: [RuleBook]
   /// The Lines of the rivers, for every Season.
@@ -43,8 +49,11 @@ public struct RuleBookDocument: Equatable, Sendable {
   /// year has none: the Waters stay, but their Rules don't count then.
   func ruleBook(on moment: Date) -> RuleBook? {
     let year = Day(of: moment).year
-    return ruleBooks.first { $0.season == year } ?? ruleBooks.max { $0.season < $1.season }
+    return ruleBooks.first { $0.season == year } ?? newestRuleBook
   }
+
+  /// The one of the latest Season.
+  var newestRuleBook: RuleBook? { ruleBooks.max { $0.season < $1.season } }
 
   func hasRuleBook(for year: Int) -> Bool { ruleBooks.contains { $0.season == year } }
 

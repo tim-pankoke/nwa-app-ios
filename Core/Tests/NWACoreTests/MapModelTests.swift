@@ -163,6 +163,83 @@ struct MapModelTests {
     #expect(map.openSheet == nil)
   }
 
+  // MARK: Above the sheet
+
+  /// The map would move from under the finger.
+  @Test func aTapOnAPinLeavesTheMapWhereItIs() throws {
+    let map = try mapOfTwoWaters()
+
+    map.open(505)
+    #expect(!map.staysAboveTheSheet)
+
+    map.open(506)
+    #expect(!map.staysAboveTheSheet)
+  }
+
+  @Test func whatTheSearchFindsStaysAboveItsSheetUntilThatCloses() throws {
+    let map = try mapOfTwoWaters()
+    #expect(!map.staysAboveTheSheet)
+
+    _ = map.goTo(505)
+    #expect(map.staysAboveTheSheet)
+
+    // A tap on another pin leaves the map where it is now.
+    map.open(506)
+    #expect(map.staysAboveTheSheet)
+
+    map.close()
+    #expect(!map.staysAboveTheSheet)
+
+    map.open(505)
+    #expect(!map.staysAboveTheSheet)
+  }
+
+  @Test func theUsersLocationStaysAboveAnOpenSheet() throws {
+    let map = try mapOfTwoWaters()
+    map.open(505)
+
+    map.goToTheUsersLocation()
+
+    #expect(map.staysAboveTheSheet)
+  }
+
+  /// Without a sheet there is nothing to stay above, also once a tap opens one.
+  @Test func theUsersLocationWithoutASheetLeavesTheNextTapAsItIs() throws {
+    let map = try mapOfTwoWaters()
+
+    map.goToTheUsersLocation()
+    #expect(!map.staysAboveTheSheet)
+
+    map.open(505)
+    #expect(!map.staysAboveTheSheet)
+  }
+
+  @Test func aWaterThatIsNotThereLeavesTheMapWhereItIs() throws {
+    let map = try mapOfTwoWaters()
+    map.open(505)
+
+    #expect(map.goTo(999) == nil)
+
+    #expect(!map.staysAboveTheSheet)
+  }
+
+  // MARK: The compass
+
+  /// It is in degrees from north, clockwise, and shows the compass from one on.
+  @Test(arguments: [
+    (0, false), (0.99, false), (1, true), (180, true), (359, true), (359.01, false),
+  ])
+  func itIsTurnedWhereNorthIsNotAtTheTop(heading: Double, isTurned: Bool) throws {
+    let map = try map(of: [])
+    #expect(!map.isTurned)
+
+    map.turn(to: heading)
+    #expect(map.isTurned == isTurned)
+
+    map.turn(to: 0)
+    #expect(!map.isTurned)
+  }
+
   // MARK: The time
 
   @Test func anOpenWaterFollowsTheTimeToo() throws {
@@ -213,15 +290,14 @@ struct MapModelTests {
     try await stayCurrentUntilItIsOpen(map)
   }
 
-  /// The clock runs from a tenth of a second before midnight on.
+  /// The clock stands a tenth of a second before midnight, and runs once the app is open.
   @Test(.timeLimit(.minutes(1)))
   func whileTheAppIsOpenThePinsTurnAtTheNextChange() async throws {
-    let start = try date("2027-07-01T00:00:00+02:00") - 0.1
-    let launched = Date.now
-    let map = try mapWithAWaterClosedInJune(
-      now: { start + Date.now.timeIntervalSince(launched) })
+    let clock = Clock(try date("2027-07-01T00:00:00+02:00") - 0.1)
+    let map = try mapWithAWaterClosedInJune(now: { clock.now })
     #expect(map.pins.map(\.look) == [.status(.closed)])
 
+    clock.run()
     try await stayCurrentUntilItIsOpen(map)
   }
 
@@ -236,9 +312,9 @@ struct MapModelTests {
     try await stayCurrentUntilItIsOpen(map)
   }
 
-  /// The clock runs from a tenth of a second before the sunrise or the sunset of
-  /// the second Water. At the first one, further west, both come later. The third
-  /// one is closed by day too, and the last one never.
+  /// The clock stands a tenth of a second before the sunrise or the sunset of the
+  /// second Water, and runs once the app is open. At the first one, further west, both
+  /// come later. The third one is closed by day too, and the last one never.
   @Test(
     .timeLimit(.minutes(1)),
     arguments: [
@@ -257,15 +333,14 @@ struct MapModelTests {
         InventedRuleBook.water(4, rules: []),
       ]
     ])
-    let start = try date(turn) - 0.1
-    let launched = Date.now
-    let map = MapModel(
-      launch: .invented(with: document, now: { start + Date.now.timeIntervalSince(launched) }))
+    let clock = Clock(try date(turn) - 0.1)
+    let map = MapModel(launch: .invented(with: document, now: { clock.now }))
     #expect(
       map.pins.map(\.look) == [
         .status(before), .status(before), .status(.closed), .status(.open),
       ])
 
+    clock.run()
     try await stayCurrent(
       map, until: [.status(before), .status(after), .status(.closed), .status(.open)])
   }
@@ -301,6 +376,10 @@ struct MapModelTests {
       2027: [InventedRuleBook.water(1, rules: rules)],
       2028: [InventedRuleBook.water(2, rules: rules)],
     ])
+  }
+
+  private func mapOfTwoWaters() throws -> MapModel {
+    try map(of: [InventedRuleBook.water(505), InventedRuleBook.water(506)])
   }
 
   private func map(of waters: [[String: Any]]) throws -> MapModel {

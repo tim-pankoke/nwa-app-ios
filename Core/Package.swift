@@ -16,6 +16,12 @@ let package = Package(
       resources: [.copy("Resources/rule-book.v1.json")],
       swiftSettings: [.treatAllWarnings(as: .error)]
     ),
+    // The commands for the User's Check, make sheet-for-check and make enter-check.
+    .executableTarget(
+      name: "CheckTool",
+      dependencies: ["NWACore"],
+      swiftSettings: [.treatAllWarnings(as: .error)]
+    ),
     .testTarget(
       name: "NWACoreTests",
       dependencies: ["NWACore"],

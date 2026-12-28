@@ -26,10 +26,27 @@ public final class MapModel {
   /// The day that all of it is for.
   public private(set) var shownDay: ShownDay?
   /// The sheet of the Water that is open, or none.
-  public private(set) var openSheet: WaterSheet?
+  public private(set) var openSheet: WaterSheet? {
+    didSet { if openSheet == nil { staysAboveTheSheet = false } }
+  }
+  /// Whether the map keeps what it shows above the open sheet: once it has moved to a
+  /// Water from the search or to the User's location, until the sheet closes. A tap that
+  /// opens a Water leaves the map where it is.
+  public private(set) var staysAboveTheSheet = false
+  public private(set) var kindOfMap: KindOfMap
+  /// Whether north is not at the top, by a degree or more. The map then has a compass.
+  public private(set) var isTurned = false
 
   @ObservationIgnored private let now: @Sendable () -> Date
-  @ObservationIgnored private var document: RuleBookDocument?
+  @ObservationIgnored private let latestDocument: LatestDocument
+  @ObservationIgnored private let keptKindOfMap: KeptKindOfMap
+  @ObservationIgnored private let depthMaps: ClubsPictures
+  @ObservationIgnored private let load = SingleLoad()
+  /// What `stayCurrent` waits with for the next turn.
+  @ObservationIgnored private var waitForTheTurn: Task<Void, Never>?
+  /// The document that all of it comes from, or none where the app has none it can read.
+  /// It is observed, so that an open page "Info" names the new one.
+  private var document: RuleBookDocument?
   /// The Picked day, or none while the map shows today. It is stored nowhere, so
   /// that the app opens on today.
   @ObservationIgnored private var pickedDay: Day?
@@ -39,11 +56,13 @@ public final class MapModel {
 
   public init(launch: Launch) {
     now = launch.seams.now
-    do {
-      document = try launch.document()
-    } catch {
-      message = "Das Regelwerk der App lässt sich nicht lesen."
-    }
+    latestDocument = LatestDocument(launch: launch)
+    keptKindOfMap = KeptKindOfMap(in: launch.seams.storage)
+    kindOfMap = keptKindOfMap.read()
+    depthMaps = ClubsPictures(
+      network: launch.seams.network, kept: KeptDepthMaps(in: launch.seams.storage))
+    document = latestDocument.atLaunch
+    if document == nil { message = "Das Regelwerk der App lässt sich nicht lesen." }
     update()
     start = MapRegion(around: pins.map(\.place)) ?? .club
   }
@@ -101,10 +120,23 @@ public final class MapModel {
     update()
   }
 
+  /// Asks for the latest document, as each time the app comes to the front. What the map
+  /// shows stays until a newer one is there, and then changes to its Rules.
+  public func askForNewRules() async {
+    await load.run {
+      guard let newer = await self.latestDocument.download() else { return }
+      self.document = newer
+      self.message = nil
+      self.update()
+      // The new Rules may turn earlier than the old ones.
+      self.waitForTheTurn?.cancel()
+    }
+  }
+
   /// Keeps what the map shows right while the app is in front: works it out anew
   /// now, at each midnight in Berlin, and at sunrise and sunset where a Rule holds
   /// at night only, until its task ends. Every change by date or weekday falls on
-  /// a midnight, as does the turn of the year.
+  /// a midnight, as does the turn of the year. New Rules count from their arrival on.
   public func stayCurrent() async {
     while !Task.isCancelled {
       let moment = now()
@@ -112,7 +144,18 @@ public final class MapModel {
       // From the moment it worked with, so that no turn slips by unseen.
       let turn =
         document?.ruleBook(on: moment)?.nextTurn(after: moment) ?? Day(of: moment).next.start
-      try? await Task.sleep(for: .seconds(turn.timeIntervalSince(now())))
+      await wait(for: turn.timeIntervalSince(now()))
+    }
+  }
+
+  /// Waits that many seconds, or until its task ends or new Rules are there.
+  private func wait(for seconds: TimeInterval) async {
+    let wait = Task { _ = try? await Task.sleep(for: .seconds(seconds)) }
+    waitForTheTurn = wait
+    await withTaskCancellationHandler {
+      await wait.value
+    } onCancel: {
+      wait.cancel()
     }
   }
 
@@ -125,11 +168,20 @@ public final class MapModel {
     updateLines()
   }
 
+  /// Takes in where the top of the map points to, in degrees from north.
+  public func turn(to heading: Double) { isTurned = (1...359).contains(heading) }
+
   private func updateLines() {
     guard let document, let scale else { return }
     lines = waters.flatMap { water in
       water.drawnLines(along: document.lines(of: water.water), at: scale)
     }
+  }
+
+  /// The notice for a text of that size. In a much larger one it gives way while the map
+  /// stays above a sheet, or it would leave no room there. The sheet has its own.
+  public func notice(inAMuchLargerText isMuchLarger: Bool) -> Notice? {
+    isMuchLarger && staysAboveTheSheet ? nil : notice
   }
 
   /// Whom the map has to name for its lines, while it shows any.
@@ -173,8 +225,37 @@ public final class MapModel {
       .water(number, at: moment, among: document.ruleBooks).map(WaterSheet.init)
   }
 
+  /// Opens a Water that the search has found, and gives the part of the map to go to. It
+  /// is none where the Water is no longer there, since new Rules have come.
+  public func goTo(_ number: Int) -> MapRegion? {
+    guard let document, let water = waters.first(where: { $0.water.number == number })?.water
+    else { return nil }
+    open(number)
+    staysAboveTheSheet = true
+    return MapRegion(for: water, along: document.lines(of: water))
+  }
+
+  /// Takes in that the map moves to the User's location, which only the map knows.
+  public func goToTheUsersLocation() { staysAboveTheSheet = openSheet != nil }
+
+  /// What loads the Depth map of the open sheet.
+  public func depthMapModel(for depthMap: WaterSheet.DepthMap) -> DepthMapModel {
+    DepthMapModel(at: depthMap.address, pictures: depthMaps)
+  }
+
+  /// What the page "Info" says, with the Rule book in use now.
+  public func info(appVersion: String) -> Info {
+    Info(document: document, at: now(), appVersion: appVersion)
+  }
+
   /// Closes the Water that is open.
   public func close() { openSheet = nil }
+
+  /// Switches between the map and the satellite view, also for the next launches.
+  public func switchKindOfMap() {
+    kindOfMap = kindOfMap.other
+    keptKindOfMap.keep(kindOfMap)
+  }
 }
 
 extension MapModel.Notice {
@@ -187,6 +268,6 @@ extension MapModel.Notice {
 
   fileprivate init(noRulesFor year: Int) {
     text = RuleBook.noRules(for: year)
-    link = WebLink(title: "Website der NWA", address: ClubsWebsite.address)
+    link = .clubsWebsite
   }
 }

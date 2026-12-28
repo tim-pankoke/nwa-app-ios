@@ -1,17 +1,15 @@
 import NWACore
 import SwiftUI
 
-/// The fish of a Water in its sheet, one table below the other.
+/// The fish of a Water in its sheet, one table below the other, and the note below them.
 struct FishListView: View {
   let fish: WaterSheet.FishList
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      Text(fish.title)
-        .font(.headline)
-        .accessibilityAddTraits(.isHeader)
-      if let note = fish.note { NoteView(note: note) }
+      SheetTitleView(title: fish.title)
       ForEach(fish.tables, id: \.title) { FishTableView(table: $0) }
+      if let note = fish.note { NoteView(note: note) }
     }
   }
 }
