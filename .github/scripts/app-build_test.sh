@@ -16,10 +16,22 @@ check "the app's language is German" is DEVELOPMENT_LANGUAGE de
 check "it is for the iPhone alone" is TARGETED_DEVICE_FAMILY 1
 check "it stays upright" is INFOPLIST_KEY_UISupportedInterfaceOrientations UIInterfaceOrientationPortrait
 
-# What the system says where it asks the User for the location.
-location=$(setting "$settings" INFOPLIST_KEY_NSLocationWhenInUseUsageDescription)
-check "it says what the location is for" grep -qF 'an welchem Gewässer' <<<"$location"
-check "and that it never leaves the phone" grep -qF 'verlässt nie das Telefon' <<<"$location"
+# What the system says where it asks the User for the location, in a release and in
+# the debug build that make run launches.
+ends_with() { [[ $1 == *"$2" ]]; }
+for build in "$settings" "$(app_settings "$root" Debug)"; do
+  configuration=$(setting "$build" CONFIGURATION)
+  location=$(setting "$build" INFOPLIST_KEY_NSLocationWhenInUseUsageDescription)
+  check "it says what the location is for: $configuration" \
+    grep -qF 'an welchem Gewässer' <<<"$location"
+  check "and that the app neither stores nor sends it: $configuration" \
+    ends_with "$location" ' Die App speichert und sendet den Standort nicht.'
+done
+# Apple learns roughly where the User is, since its map loads the area around the
+# location. So no text may say that the location never leaves the phone.
+check "no text says that the location stays on the phone" \
+  fails grep -rqE '(verlässt nie das|bleibt auf dem) Telefon|never leaves the phone' \
+  "$root/App/NWA" "$root/App/NWA.xcodeproj" "$root/Core/Sources" "$root/README.md"
 check "it asks for it while in use only" fails grep -q 'INFOPLIST_KEY_NSLocationAlways' <<<"$settings"
 # Only the system's map knows the location: the app's own code reads none, so it
 # can neither store nor send it. A camera of the map counts as a read too, since
