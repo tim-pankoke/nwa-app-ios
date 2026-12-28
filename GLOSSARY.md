@@ -35,7 +35,7 @@ What has a **Status** of its own at a **Water**, whose Status follows from those
 _Avoid_: **Place**, which is the Water's point on the map
 
 **Search** (Suche):
-Finds the **Waters** whose name has a text in it, or whose number begins with it. It takes an umlaut written in any of the usual ways: "Düte", "Dute" and "Duete" are the same.
+Finds the **Waters** whose name has a text in it, or whose number begins with it, also with the name after the number, such as "505 Alf". A name with an umlaut is found by each of the usual spellings: the Düte by "Düte", "Dute" and "Duete". An umlaut in the text finds only an umlaut, or the same letter written out.
 _Avoid_: Filter, which would hide Waters on the map
 
 **Kind of map** (Karte, Satellitenbild):
