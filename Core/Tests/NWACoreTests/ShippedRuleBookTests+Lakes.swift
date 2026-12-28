@@ -277,22 +277,6 @@ extension ShippedRuleBookTests {
     #expect(report.nextChange == nil)
   }
 
-  @Test(
-    "a lake whose sources name bait boats says whether they are allowed",
-    arguments: [
-      (505, "Keine Köder- und Futterboote."), (720, "Keine Köder- und Futterboote."),
-      (725, "Keine Köder- und Futterboote, auch keine anderen Modellboote."),
-    ]
-      + [550, 560, 710, 711, 721, 727, 740, 748, 755, 765, 770].map {
-        ($0, baitBoatsAreAllowed.start)
-      })
-  func baitBoats(number: Int, text: String) throws {
-    let rules = try #require(try water(number).rules).filter { $0.text.contains(text) }
-
-    #expect(rules.map(\.kind) == [.boats])
-    #expect(rules.first?.periods == [])
-  }
-
   // MARK: What else the sources say
 
   @Test(
@@ -303,7 +287,8 @@ extension ShippedRuleBookTests {
         [
           (.other, "Am Reservebecken neben dem Alfsee ist das Angeln verboten"),
           (.other, "Schilder zeigen, wo die Abschnitte"), (.rodsAndBait, "Nicht vorfüttern"),
-          (.boats, "Nur vom Ufer aus angeln."), (.access, "Den See nicht betreten"),
+          (.boats, "Nur vom Ufer aus angeln. Keine Köder- und Futterboote."),
+          (.access, "Den See nicht betreten"),
           (.access, "Überlaufschwelle und Ausgleichsbauwerk"),
           (.access, "Unbefestigte Flächen außerhalb der Abschnitte"),
           (.access, "Für die Zufahrt gelten eigene Schilder."),
@@ -349,7 +334,10 @@ extension ShippedRuleBookTests {
           (.access, "Der Stellplatz am Südufer"),
         ] + atBothHeideseen
       ),
-      (725, [(.boats, "Keine Köder- und Futterboote"), needsAKey]),
+      (
+        725,
+        [(.boats, "Keine Köder- und Futterboote, auch keine anderen Modellboote."), needsAKey]
+      ),
       (727, [baitBoatsAreAllowed, parkOnTheLakesGrounds, needsAKey]),
       (728, [parkOnTheLakesGrounds, needsAKey]),
       (
@@ -431,7 +419,7 @@ extension ShippedRuleBookTests {
   private static let needsAKey: (RuleKind, String) = (
     .access, "Für den Zugang wird ein Schlüssel gebraucht."
   )
-  private static let baitBoatsAreAllowed: (kind: RuleKind, start: String) = (
+  private static let baitBoatsAreAllowed: (RuleKind, String) = (
     .boats, "Köder- und Futterboote sind erlaubt."
   )
   private static let parkOnTheLakesGrounds: (RuleKind, String) = (
