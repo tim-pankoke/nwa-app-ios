@@ -407,6 +407,7 @@ As version 12 of the Rule book has them. All were compared on 2026-12-27 with th
 | 734, 735 | At most 2 rods, and not in both ponds at once; no tents, only an umbrella | page and PDF |
 | 734, 735 | No fishing at the small pond (736) and at the biotope beside the ponds | page and PDF |
 | 734, 735 | A key | PDF, by its symbol |
+| 734, 735, 736 | Crayfish that are not native may not be targeted; a Signalkrebs or Kamberkrebs caught as bycatch has to be taken out | the board's order [92](https://www.nwaev.de/index.php?section=weisu&id=92), of 26 November 2025; on bycatch, the app's reading of it (The fish) |
 | 736 Dalumer Teich 3 | Closed all year, as is the biotope beside the ponds | page and PDF |
 | 745 Larbergsee | None of its own | page and PDF |
 | 760 Recker Teiche | On site: the part that belongs to the municipality of Recke is closed | page and PDF |
