@@ -94,7 +94,8 @@ extension ShippedRuleBookTests {
   }
 
   /// Both ends of the named ones are in the club's text. Of the others, one is only in
-  /// its sketch, or as about so many metres in the text.
+  /// its sketch, or as about so many metres in the text, or the sketch has it elsewhere
+  /// than the text, as the end of the closure at 143.
   @Test(
     arguments: [
       (115, []), (118, []), (142, ["Natberger Brücke bis Eisenbahnbrücke Fledder"]),
@@ -102,7 +103,7 @@ extension ShippedRuleBookTests {
       (148, ["Meschers Brücke bis Nabers Brücke"]),
       (171, ["Niederrielager Bach bis Knollmeyers Mühle"]), (172, []),
     ] as [(Int, [String])])
-  func anEndIsApproximateUnlessTheTextNamesIt(number: Int, exact: [String]) throws {
+  func anEndIsApproximateUnlessTheSourcesSettleIt(number: Int, exact: [String]) throws {
     let stretches = try water(number).stretches
 
     #expect(stretches.filter { !$0.hasApproximateEnd }.map(\.name) == exact)
@@ -123,18 +124,16 @@ extension ShippedRuleBookTests {
     }
   }
 
-  /// Where the description gives an end by its distance from a bridge or a weir, whose
-  /// place is OpenStreetMap's: how many metres below it the Stretch begins and ends,
-  /// and above it where negative. In their order the Von-Galen-Straße, the Tecklenburger
-  /// Fußweg, the weir at the Ringlokschuppen, the Klosterstraße, the Haster Berg, Am
-  /// Forellenteich and the two bridges of the Östringer Weg.
+  /// Where the description gives an end by its distance from a bridge, whose place is
+  /// OpenStreetMap's: how many metres below it the Stretch begins and ends, and above it
+  /// where negative. In their order the Von-Galen-Straße, the Tecklenburger Fußweg, the
+  /// Klosterstraße, the Haster Berg, Am Forellenteich and the two bridges of the
+  /// Östringer Weg.
   @Test(
     arguments: [
       (115, "Am Reiterhof in Holzhausen", [52.22065, 8.02549], [260, 620]),
       (115, "Reiterhof in Holzhausen bis Im Dütetal", [52.22065, 8.02549], [620, nil]),
       (115, "Vor dem Tecklenburger Fußweg", [52.25872, 7.97607], [-200, nil]),
-      (143, "Schellenbergbrücke bis Wehr am Ringlokschuppen", [52.27186, 8.06282], [nil, 100]),
-      (143, "Wehr am Ringlokschuppen bis Brücke Halen/Hollage", [52.27186, 8.06282], [100, nil]),
       (171, "Hinter dem Gasthaus Zum alten Kloster", [52.33990, 8.05254], [350, nil]),
       (171, "Erlengrund bis Am Haupthügel", [52.32541, 8.06578], [nil, -270]),
       (171, "Am Haupthügel", [52.32541, 8.06578], [nil, -240]),

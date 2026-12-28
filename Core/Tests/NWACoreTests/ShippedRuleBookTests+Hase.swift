@@ -29,7 +29,7 @@ extension ShippedRuleBookTests {
   }
 
   @Test(
-    "the Hase 143 is closed all year from the Schellenbergbrücke to the Ringlokschuppen, and else open",
+    "the Hase 143 is closed all year from the Schellenbergbrücke to the weir at the Ringlokschuppen, and else open",
     arguments: throughTheYear)
   func theHase143(moment: String) throws {
     let hase = try water(143, at: moment)
@@ -50,11 +50,36 @@ extension ShippedRuleBookTests {
         + "das ganze Jahr gesperrt: Schellenbergbrücke bis Wehr am Ringlokschuppen.")
   }
 
+  /// The place of the weir is OpenStreetMap's.
+  @Test func theClosureOfTheHase143EndsAtTheWeir() throws {
+    let stretches = try water(143).stretches
+    let closed = try #require(stretches.first { $0.name.hasPrefix("Schellenbergbrücke bis") })
+    let below = try #require(stretches.last)
+    let river = FlatLine(try #require(try lines(of: 143).first).points)
+    let weir = river.position(of: FlatLine.point([52.27186, 8.06282]))
+
+    let end = river.position(of: FlatLine.point(try #require(closed.ends).to))
+    let start = river.position(of: FlatLine.point(try #require(below.ends).from))
+    #expect(abs(end - weir) < 5, "\(end - weir) m")
+    #expect(start == end)
+    #expect(closed.description.contains("bis zum Wehr am Ringlokschuppen"))
+    #expect(below.description.hasPrefix("Vom Wehr am Ringlokschuppen"))
+    for stretch in [closed, below] {
+      #expect(!stretch.description.contains("100 m"))
+      #expect(stretch.hasApproximateEnd)
+    }
+  }
+
   /// In the sketch the closure ends below the weir that the text names.
   @Test func theHase143SaysWhereTheTextAndTheSketchDisagreeOnTheWeir() throws {
-    let rule = try #require(try water(143).rules?.first)
+    let note = try #require(try water(143).rules?.first?.note)
 
-    #expect(rule.note?.contains("Skizze") ?? false)
+    for word in [
+      "Seite der NWA", "Erlaubnisschein vom Dezember 2025", "Wehr", "Skizze", "100 m",
+      "Die App folgt dem Text.",
+    ] {
+      #expect(note.contains(word), "\(word)")
+    }
   }
 
   /// 5 January, 26 October, 2 November and 28 December 2027 are Tuesdays, 3 November

@@ -179,7 +179,7 @@ Placed in the same way on 2026-12-27, on the ways with a `waterway` and the name
 | 142 | Natberger Brücke (Lüstringer Straße) | 52.25883, 8.15105 | text |
 | 142, 143 | Railway bridge in Fledder, below its last track | 52.26793, 8.09124 | text and sketch |
 | 143 | Schellenbergbrücke | 52.26877, 8.08429 | text |
-| 143 | Approximate: about 100 m below the footbridge at the weir beside the Ringlokschuppen | 52.27143, 8.06166 | sketch, where the closure ends; the text names the weir, which is at 52.27186, 8.06282 |
+| 143 | Approximate: the footbridge at the weir beside the Ringlokschuppen | 52.27186, 8.06282 | text and PDF, which name the weir; the sketch has the closure end about 100 m below it, at 52.27143, 8.06166 |
 | 143, 144 | Bridge between Halen and Hollage (Hollager Straße) | 52.33782, 7.94773 | text |
 | 144 | Where the Hase goes under the Mittellandkanal | 52.39083, 7.95150 | text |
 | 145 | Distribution structure at Sögeln, the bridge over the weir of the Tiefe Hase | 52.43606, 7.99475 | text and sketch |
@@ -255,14 +255,14 @@ Placed in the same way on 2026-12-27, on the ways with a `waterway` and the name
 
 Where an end is only in a sketch, the sketch was fitted to OpenStreetMap's course of the river and the end read off. Measured for four of the sketches, such a fit is off by 4 to 8 m on the water on average.
 
-An end is marked as approximate where only a sketch, OpenStreetMap or an aerial image shows it, where the text gives it as "about" so many metres or doesn't say from where, and where the sources differ on it. A stretch with such an end is approximate in the Rule book, also where the end is at a bridge or where the river parts: no text confirms it, so the signs count there. The descriptions in the Rule book give some of these ends by their distance from a bridge or a weir, measured along the river's line.
+An end is marked as approximate where only a sketch, OpenStreetMap or an aerial image shows it, where the text gives it as "about" so many metres or doesn't say from where, and where the sources differ on it. A stretch with such an end is approximate in the Rule book, also where the end is at a bridge or where the river parts: no text confirms it, so the signs count there. The descriptions in the Rule book give some of these ends by their distance from a bridge, measured along the river's line.
 
-Their rules, as version 9 of the Rule book has them, with "none of its own" as at the streams. "General rules" are the [PDF of the permit's general rules](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf) of December 2025. All were compared with the pages and the PDFs on 2026-12-27.
+Their rules, as version 13 of the Rule book has them, with "none of its own" as at the streams. "General rules" are the [PDF of the permit's general rules](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf) of December 2025. All were compared with the pages and the PDFs on 2026-12-27.
 
 | Water | Rules | From |
 | --- | --- | --- |
 | 142 Hase | The left bank, on the side of the manor, is closed from 1 October to 31 December between Gut Stockum and the Natberger Brücke | text and PDF |
-| 143 Hase | Closed all year from the Schellenbergbrücke to about 100 m below the weir at the Ringlokschuppen | text and PDF, which end it at the weir; the 100 m below it by the sketch |
+| 143 Hase | Closed all year from the Schellenbergbrücke to the weir at the Ringlokschuppen | text and PDF; the sketch goes on for about 100 m, see below |
 | 144 Hase Halener Feld | None of its own | text and PDF |
 | 145 Tiefe Hase | Closed on each Tuesday in November and December | text and PDF |
 | 145 | The Schwarzmundgrundel is allowed as dead bait | general rules |
@@ -304,6 +304,7 @@ Their rules, as version 9 of the Rule book has them, with "none of its own" as a
 
 What the sources leave open there, and what the app does:
 
+- **The end of the closure at 143.** The page and the PDF of December 2025, both read again on 2026-12-28, end it at the weir at the Ringlokschuppen. The sketch draws it about 100 m further, almost to the bridge of the Hamburger Straße. The app follows the text, which the User decided on 2026-12-28, and says so in a note. The end stays approximate, since the sources differ on it.
 - **The ramp of 115.** The club closes 50 m above and below "the ramp" (Sohlgleite) without saying which. The app closes the one in Atter, 250 m above the Birkenallee: the state's terrain model has the river fall by 1.3 m there, and the aerial image shows rough water on both sides of the bridge of a track. That it is the one the club means is an assumption. The model has more such steps outside the closed parts, which the app doesn't mark: 1.5 m about 550 m below the start of 115, where trees hide the river in the image, 0.9 m at the Von-Galen-Straße and in the wood 1.05 km above the Lengericher Landstraße, and 0.7 m about 480 m above the ramp in Atter. The text of the Rule says to keep the distance at every other ramp too.
 - **The end of 115.** The page and the PDF of December 2025 have 115 end, and 118 begin, at the border of the states. The sketches of both change from 115 to 118 at the bridge of the Birkenallee, 1.9 km above. The app follows the page and the PDF, which agree and of which the PDF is the newest source. The part between is a stretch of its own at 115, and its description says that the sketches count it to 118, as that of the first stretch of 118 does. It has no ban, since fishing is allowed there by each source, in the same periods and with the same limits on rods. Only the fish differ, by the state: the zander has its closed season from 15 March to 15 May in Lower Saxony, where this part lies, and from 1 April to 31 May in North Rhine-Westphalia.
 - **The side arm of 148.** The club closes a fenced side arm on the west bank of the Hase without its place. Between the two ends of 148, two arms open into the river on that bank, 400 m and 1.2 km below the K 138. The aerial image shows no fence, so the app closes both until somebody has seen it. Their lines are drawn by hand through OpenStreetMap's outlines, the ways 241667986 and 1357157069: the upper one from the northern end of its outline, and the lower one from the south-eastern end, each down to its mouth.

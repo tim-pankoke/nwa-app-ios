@@ -1145,24 +1145,24 @@
             },
             {
               "name": "Schellenbergbrücke bis Wehr am Ringlokschuppen",
-              "description": "Entlang der Bahngleise von der Schellenbergbrücke bis etwa 100 m unterhalb des Wehrs am Ringlokschuppen (Hamburger Straße).",
+              "description": "Entlang der Bahngleise von der Schellenbergbrücke bis zum Wehr am Ringlokschuppen (Hamburger Straße).",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.26877,
                 "longitude": 8.08429
               },
               "to": {
-                "latitude": 52.27143,
-                "longitude": 8.06166
+                "latitude": 52.27186,
+                "longitude": 8.06282
               }
             },
             {
               "name": "Wehr am Ringlokschuppen bis Brücke Halen/Hollage",
-              "description": "Von etwa 100 m unterhalb des Wehrs am Ringlokschuppen (Hamburger Straße) durch Osnabrück bis zur Brücke zwischen Halen und Hollage.",
+              "description": "Vom Wehr am Ringlokschuppen (Hamburger Straße) durch Osnabrück bis zur Brücke zwischen Halen und Hollage.",
               "approximateEnd": true,
               "from": {
-                "latitude": 52.27143,
-                "longitude": 8.06166
+                "latitude": 52.27186,
+                "longitude": 8.06282
               },
               "to": {
                 "latitude": 52.33782,
@@ -1178,7 +1178,7 @@
                 "Schellenbergbrücke bis Wehr am Ringlokschuppen"
               ],
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=143&gewaess=fliess",
-              "note": "Der Text der NWA nennt als Ende das Wehr. In ihrer Skizze reicht die Sperre etwa 100 m weiter, fast bis zur Brücke der Hamburger Straße. Die App folgt der Skizze."
+              "note": "Die Seite der NWA und der Erlaubnisschein vom Dezember 2025 nennen als Ende das Wehr. In der Skizze der NWA reicht die Sperre etwa 100 m weiter, fast bis zur Brücke der Hamburger Straße. Die App folgt dem Text."
             }
           ]
         },
