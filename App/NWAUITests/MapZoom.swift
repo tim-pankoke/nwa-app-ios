@@ -13,8 +13,8 @@ extension XCTestCase {
     waitForRest(of: pins, movedFrom: frames)
   }
 
-  /// Closes the sheet of the open Water. The map keeps what it shows clear of a sheet, so
-  /// it glides down again, unless a zoom or a pan has moved it since.
+  /// Closes the sheet of a Water from the search. The map has kept the Water above the
+  /// sheet, and glides down now, unless a zoom or a pan has moved it since.
   @MainActor
   func closeTheSheet(over pins: [XCUIElement], in app: XCUIApplication) {
     let frames = pins.map(\.frame)

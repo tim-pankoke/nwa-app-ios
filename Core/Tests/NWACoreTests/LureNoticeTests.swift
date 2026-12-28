@@ -87,6 +87,20 @@ struct LureNoticeTests {
 
   // MARK: Where it is absent
 
+  /// The sheet of the Water has its own. Only there and then does the text leave no room.
+  @Test func inAMuchLargerTextItGivesWayToAWaterFromTheSearch() throws {
+    let map = try map(of: [InventedRuleBook.water(505)], at: "2027-04-10T12:00:00+02:00")
+    #expect(map.notice(inAMuchLargerText: true)?.text == Self.onTheMap)
+
+    _ = map.goTo(505)
+    #expect(map.notice(inAMuchLargerText: true) == nil)
+    #expect(map.notice(inAMuchLargerText: false)?.text == Self.onTheMap)
+    #expect(map.openSheet?.lureNotice?.text == Self.general)
+
+    map.close()
+    #expect(map.notice(inAMuchLargerText: true)?.text == Self.onTheMap)
+  }
+
   @Test func atACanalWaterItIsAbsent() throws {
     let map = try map(
       of: [InventedRuleBook.water(505, kind: "canal")], at: "2027-04-10T12:00:00+02:00")

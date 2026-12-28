@@ -14,8 +14,8 @@ struct WatersMapView: View {
   }
 
   @State private var position: MapCameraPosition
-  /// How much of the map a Water's sheet covers at first: about the lower half.
-  @State private var heightOfSheet: CGFloat = 0
+  /// How much of the map a Water's sheet covers at first.
+  @State private var heightUnderTheSheet: CGFloat = 0
   /// The sheet that was open last, which still shows while it closes.
   @State private var lastOpenSheet: WaterSheet?
   @State private var page: WebPage?
@@ -23,6 +23,7 @@ struct WatersMapView: View {
   @State private var location: UsersLocation
   @Namespace private var mapScope
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   init(model: MapModel, permission: LocationPermission) {
     self.model = model
@@ -33,7 +34,7 @@ struct WatersMapView: View {
 
   var body: some View {
     MapReader { proxy in
-      map
+      dialogs(on: map, overTheSheet: false)
         .onMapCameraChange(frequency: .continuous) {
           if let scale = proxy.metresPerPoint { model.zoom(toMetresPerPoint: scale) }
         }
@@ -44,10 +45,13 @@ struct WatersMapView: View {
           if let place = proxy.place(at: point) { model.tap(at: place) }
         }
     }
-    .onGeometryChange(for: CGFloat.self) {
-      $0.size.height / 2
+    .onGeometryChange(for: CGFloat.self) { map in
+      // The sheet covers the lower half of the whole screen, and the bar with the tabs
+      // keeps the map out of a part of that anyway.
+      let (inset, height) = (map.safeAreaInsets, map.size.height)
+      return (inset.top + height + inset.bottom) / 2 - inset.bottom
     } action: {
-      heightOfSheet = $0
+      heightUnderTheSheet = $0
     }
     .overlay(alignment: .bottomTrailing) {
       if let credit = model.creditOfLines { MapCreditView(credit: credit) }
@@ -65,11 +69,10 @@ struct WatersMapView: View {
           ShownDayView(
             day: day, pickDay: { dialog = .dayPicker }, returnToToday: model.returnToToday)
         }
-        if let notice = model.notice {
+        if let notice = model.notice(inAMuchLargerText: dynamicTypeSize.isAccessibilitySize) {
           MapNoticeView(notice: notice, page: $page)
         }
       }
-      .background { dialogs(on: Color.clear, overTheSheet: false) }
     }
     .webPage($page)
     .overlay {
@@ -116,8 +119,7 @@ struct WatersMapView: View {
     .mapStyle(model.kindOfMap.style)
     // The compass is among the buttons, which would cover the map's own one.
     .mapControls { MapScaleView() }
-    // What the map moves to stays above the sheet.
-    .safeAreaPadding(.bottom, model.openSheet == nil ? 0 : heightOfSheet)
+    .safeAreaPadding(.bottom, model.staysAboveTheSheet ? heightUnderTheSheet : 0)
   }
 
   /// Opens what a button on the map leads to, over the sheet of a Water or over the map
@@ -148,8 +150,13 @@ struct WatersMapView: View {
     switch step {
     case .ask: permission.ask()
     case .goThere:
-      // Until the system knows the location, the map stays where it is.
-      withAnimation { position = .userLocation(fallback: position) }
+      model.goToTheUsersLocation()
+      // Over a sheet at once: on the way to the location, the map would not take in how
+      // much of it the sheet covers. Until the system knows the location, it stays where
+      // it is.
+      withAnimation(model.staysAboveTheSheet ? nil : .default) {
+        position = .userLocation(fallback: position)
+      }
     case .sayWhereToAllowIt: dialog = .locationHint
     case nil: break
     }

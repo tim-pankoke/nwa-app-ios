@@ -26,7 +26,13 @@ public final class MapModel {
   /// The day that all of it is for.
   public private(set) var shownDay: ShownDay?
   /// The sheet of the Water that is open, or none.
-  public private(set) var openSheet: WaterSheet?
+  public private(set) var openSheet: WaterSheet? {
+    didSet { if openSheet == nil { staysAboveTheSheet = false } }
+  }
+  /// Whether the map keeps what it shows above the open sheet: once it has moved to a
+  /// Water from the search or to the User's location, until the sheet closes. A tap that
+  /// opens a Water leaves the map where it is.
+  public private(set) var staysAboveTheSheet = false
   public private(set) var kindOfMap: KindOfMap
   /// Whether north is not at the top, by a degree or more. The map then has a compass.
   public private(set) var isTurned = false
@@ -168,6 +174,12 @@ public final class MapModel {
     }
   }
 
+  /// The notice for a text of that size. In a much larger one it gives way while the map
+  /// stays above a sheet, or it would leave no room there. The sheet has its own.
+  public func notice(inAMuchLargerText isMuchLarger: Bool) -> Notice? {
+    isMuchLarger && staysAboveTheSheet ? nil : notice
+  }
+
   /// Whom the map has to name for its lines, while it shows any.
   public var creditOfLines: String? { lines.isEmpty ? nil : document?.creditOfLines }
 
@@ -215,8 +227,12 @@ public final class MapModel {
     guard let document, let water = waters.first(where: { $0.water.number == number })?.water
     else { return nil }
     open(number)
+    staysAboveTheSheet = true
     return MapRegion(for: water, along: document.lines(of: water))
   }
+
+  /// Takes in that the map moves to the User's location, which only the map knows.
+  public func goToTheUsersLocation() { staysAboveTheSheet = openSheet != nil }
 
   /// Closes the Water that is open.
   public func close() { openSheet = nil }

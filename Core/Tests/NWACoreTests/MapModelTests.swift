@@ -163,6 +163,66 @@ struct MapModelTests {
     #expect(map.openSheet == nil)
   }
 
+  // MARK: Above the sheet
+
+  /// The map would move from under the finger.
+  @Test func aTapOnAPinLeavesTheMapWhereItIs() throws {
+    let map = try mapOfTwoWaters()
+
+    map.open(505)
+    #expect(!map.staysAboveTheSheet)
+
+    map.open(506)
+    #expect(!map.staysAboveTheSheet)
+  }
+
+  @Test func whatTheSearchFindsStaysAboveItsSheetUntilThatCloses() throws {
+    let map = try mapOfTwoWaters()
+    #expect(!map.staysAboveTheSheet)
+
+    _ = map.goTo(505)
+    #expect(map.staysAboveTheSheet)
+
+    // A tap on another pin leaves the map where it is now.
+    map.open(506)
+    #expect(map.staysAboveTheSheet)
+
+    map.close()
+    #expect(!map.staysAboveTheSheet)
+
+    map.open(505)
+    #expect(!map.staysAboveTheSheet)
+  }
+
+  @Test func theUsersLocationStaysAboveAnOpenSheet() throws {
+    let map = try mapOfTwoWaters()
+    map.open(505)
+
+    map.goToTheUsersLocation()
+
+    #expect(map.staysAboveTheSheet)
+  }
+
+  /// Without a sheet there is nothing to stay above, also once a tap opens one.
+  @Test func theUsersLocationWithoutASheetLeavesTheNextTapAsItIs() throws {
+    let map = try mapOfTwoWaters()
+
+    map.goToTheUsersLocation()
+    #expect(!map.staysAboveTheSheet)
+
+    map.open(505)
+    #expect(!map.staysAboveTheSheet)
+  }
+
+  @Test func aWaterThatIsNotThereLeavesTheMapWhereItIs() throws {
+    let map = try mapOfTwoWaters()
+    map.open(505)
+
+    #expect(map.goTo(999) == nil)
+
+    #expect(!map.staysAboveTheSheet)
+  }
+
   // MARK: The compass
 
   /// It is in degrees from north, clockwise, and shows the compass from one on.
@@ -316,6 +376,10 @@ struct MapModelTests {
       2027: [InventedRuleBook.water(1, rules: rules)],
       2028: [InventedRuleBook.water(2, rules: rules)],
     ])
+  }
+
+  private func mapOfTwoWaters() throws -> MapModel {
+    try map(of: [InventedRuleBook.water(505), InventedRuleBook.water(506)])
   }
 
   private func map(of waters: [[String: Any]]) throws -> MapModel {

@@ -39,17 +39,20 @@ final class ShippedRuleBookTests: XCTestCase {
     }
     screenshot("01-map")
 
+    let place = canal.frame
     canal.tap()
     XCTAssertTrue(app.staticTexts["Hier gelten die Regeln des AVN"].waitForExistence(timeout: 10))
     XCTAssertTrue(app.buttons["Regeln des AVN"].isHittable)
     screenshot("02-canal-water")
+    XCTAssertEqual(canal.frame, place, "the tap has moved the map")
+    app.buttons["Schließen"].tap()
+    XCTAssertTrue(app.buttons["Schließen"].waitForNonExistence(timeout: 10))
 
     let ponds = [
       "734 Dalumer Teich 1 (großer), Stillgewässer, Frei",
       "735 Dalumer Teich 2 (mittlerer), Stillgewässer, Frei",
       "736 Dalumer Teich 3 (kleiner), Stillgewässer, Gesperrt",
     ].map { app.buttons[$0] }
-    closeTheSheet(over: ponds, in: app)
     // Two steps closer, the pins beside the open one of the Recker Aa no longer
     // cover it.
     for step in 0..<2 { zoomIn(on: ponds, step: step, in: app) }
