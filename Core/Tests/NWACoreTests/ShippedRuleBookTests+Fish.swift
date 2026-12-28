@@ -99,7 +99,8 @@ extension ShippedRuleBookTests {
     #expect(try numbers == waters().filter { $0.kind != .canal }.map(\.number))
   }
 
-  /// The same Board order forbids to set out to catch them there.
+  /// The Board order of 26 November 2025 forbids to catch them there, which the app
+  /// reads as a ban on setting out to catch them.
   @Test(arguments: [171, 734, 735, 736])
   func aNoteSaysThatCrayfishAreTakenOutAsBycatchAlone(number: Int) throws {
     #expect(try sheet(of: number, on: "2027-06-15").fish?.note == Self.noteOnCrayfish)
@@ -276,10 +277,8 @@ extension ShippedRuleBookTests {
 
   /// The numbers of the Waters whose fish meet the condition on a day in June.
   private func numbers(where condition: (WaterSheet.FishList) -> Bool) throws -> [Int] {
-    let ruleBook = try ruleBook()
-    let day = try noon(of: "2027-06-15")
-    return ruleBook.waters.map(\.number).filter { number in
-      ruleBook.water(number, at: day).flatMap { WaterSheet($0).fish }.map(condition) ?? false
+    try waters().map(\.number).filter { number in
+      try sheet(of: number, on: "2027-06-15").fish.map(condition) ?? false
     }
   }
 
