@@ -14,8 +14,6 @@ struct WatersMapView: View {
   }
 
   @State private var position: MapCameraPosition
-  /// Where the map was when it last came to rest.
-  @State private var camera: MapCamera?
   /// How much of the map a Water's sheet covers at first: about the lower half.
   @State private var heightOfSheet: CGFloat = 0
   /// The sheet that was open last, which still shows while it closes.
@@ -39,7 +37,7 @@ struct WatersMapView: View {
         .onMapCameraChange(frequency: .continuous) {
           if let scale = proxy.metresPerPoint { model.zoom(toMetresPerPoint: scale) }
         }
-        .onMapCameraChange { camera = $0.camera }
+        .onMapCameraChange { model.turn(to: $0.camera.heading) }
         // The map has no selection of its own: it would know the pins alone, and
         // close the Water again that a tap on a line has opened.
         .onTapGesture { point in
@@ -57,7 +55,7 @@ struct WatersMapView: View {
     .overlay(alignment: .topTrailing) {
       MapButtonsView(
         kindOfMap: model.kindOfMap, isLocationOnTheMap: location.isOnTheMap,
-        isTurned: camera?.isTurned ?? false, map: mapScope,
+        isTurned: model.isTurned, map: mapScope,
         search: { dialog = .search }, switchKindOfMap: model.switchKindOfMap,
         showLocation: { take(location.tap()) })
     }
@@ -151,8 +149,7 @@ struct WatersMapView: View {
     case .ask: permission.ask()
     case .goThere:
       // Until the system knows the location, the map stays where it is.
-      let here = camera.map(MapCameraPosition.camera) ?? position
-      withAnimation { position = .userLocation(fallback: here) }
+      withAnimation { position = .userLocation(fallback: position) }
     case .sayWhereToAllowIt: dialog = .locationHint
     case nil: break
     }
@@ -192,11 +189,6 @@ extension MapProxy {
     convert(point, from: .local)
       .flatMap { Place(latitude: $0.latitude, longitude: $0.longitude) }
   }
-}
-
-extension MapCamera {
-  /// Whether north is not at the top, by a degree or more.
-  fileprivate var isTurned: Bool { (1...359).contains(heading) }
 }
 
 extension CLLocationCoordinate2D {

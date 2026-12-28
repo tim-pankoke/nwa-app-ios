@@ -28,6 +28,8 @@ public final class MapModel {
   /// The sheet of the Water that is open, or none.
   public private(set) var openSheet: WaterSheet?
   public private(set) var kindOfMap: KindOfMap
+  /// Whether north is not at the top, by a degree or more. The map then has a compass.
+  public private(set) var isTurned = false
 
   @ObservationIgnored private let now: @Sendable () -> Date
   @ObservationIgnored private let latestDocument: LatestDocument
@@ -155,6 +157,9 @@ public final class MapModel {
     self.scale = scale
     updateLines()
   }
+
+  /// Takes in where the top of the map points to, in degrees from north.
+  public func turn(to heading: Double) { isTurned = (1...359).contains(heading) }
 
   private func updateLines() {
     guard let document, let scale else { return }

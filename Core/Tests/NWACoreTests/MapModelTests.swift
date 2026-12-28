@@ -163,6 +163,23 @@ struct MapModelTests {
     #expect(map.openSheet == nil)
   }
 
+  // MARK: The compass
+
+  /// It is in degrees from north, clockwise, and shows the compass from one on.
+  @Test(arguments: [
+    (0, false), (0.99, false), (1, true), (180, true), (359, true), (359.01, false),
+  ])
+  func itIsTurnedWhereNorthIsNotAtTheTop(heading: Double, isTurned: Bool) throws {
+    let map = try map(of: [])
+    #expect(!map.isTurned)
+
+    map.turn(to: heading)
+    #expect(map.isTurned == isTurned)
+
+    map.turn(to: 0)
+    #expect(!map.isTurned)
+  }
+
   // MARK: The time
 
   @Test func anOpenWaterFollowsTheTimeToo() throws {
