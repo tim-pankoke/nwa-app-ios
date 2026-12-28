@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": 12,
+  "version": 13,
   "ruleBooks": [
     {
       "season": 2027,
@@ -1145,24 +1145,24 @@
             },
             {
               "name": "Schellenbergbrücke bis Wehr am Ringlokschuppen",
-              "description": "Entlang der Bahngleise von der Schellenbergbrücke bis etwa 100 m unterhalb des Wehrs am Ringlokschuppen (Hamburger Straße).",
+              "description": "Entlang der Bahngleise von der Schellenbergbrücke bis zum Wehr am Ringlokschuppen (Hamburger Straße).",
               "approximateEnd": true,
               "from": {
                 "latitude": 52.26877,
                 "longitude": 8.08429
               },
               "to": {
-                "latitude": 52.27143,
-                "longitude": 8.06166
+                "latitude": 52.27186,
+                "longitude": 8.06282
               }
             },
             {
               "name": "Wehr am Ringlokschuppen bis Brücke Halen/Hollage",
-              "description": "Von etwa 100 m unterhalb des Wehrs am Ringlokschuppen (Hamburger Straße) durch Osnabrück bis zur Brücke zwischen Halen und Hollage.",
+              "description": "Vom Wehr am Ringlokschuppen (Hamburger Straße) durch Osnabrück bis zur Brücke zwischen Halen und Hollage.",
               "approximateEnd": true,
               "from": {
-                "latitude": 52.27143,
-                "longitude": 8.06166
+                "latitude": 52.27186,
+                "longitude": 8.06282
               },
               "to": {
                 "latitude": 52.33782,
@@ -1178,7 +1178,7 @@
                 "Schellenbergbrücke bis Wehr am Ringlokschuppen"
               ],
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=143&gewaess=fliess",
-              "note": "Der Text der NWA nennt als Ende das Wehr. In ihrer Skizze reicht die Sperre etwa 100 m weiter, fast bis zur Brücke der Hamburger Straße. Die App folgt der Skizze."
+              "note": "Die Seite der NWA und der Erlaubnisschein vom Dezember 2025 nennen als Ende das Wehr. In der Skizze der NWA reicht die Sperre etwa 100 m weiter, fast bis zur Brücke der Hamburger Straße. Die App folgt dem Text."
             }
           ]
         },
@@ -3375,6 +3375,12 @@
               "source": "https://www.nwaev.de/index.php?section=weisu&id=19"
             },
             {
+              "text": "Vom Boot oder Belly-Boot aus keine Montagen, keine Köder und kein Futter auslegen. Boote und Belly-Boote dürfen nicht in Schilf oder Röhricht, nicht in gesperrte Teile des Sees und nicht in Laichschongebiete.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf",
+              "note": "Der Erlaubnisschein vom Dezember 2025 nennt beim Verbot, etwas auszulegen, Boote und Belly-Boote, bei Schilf, gesperrten Teilen und Laichschongebieten aber nur Boote. Ob dort auch Belly-Boote gemeint sind, lässt er offen. Die App folgt der strengeren Lesart."
+            },
+            {
               "text": "Zufahrt nur über die Langelager Straße.",
               "kind": "access",
               "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf",
@@ -3506,6 +3512,12 @@
               "source": "https://www.nwaev.de/index.php?section=weisu&id=19"
             },
             {
+              "text": "Vom Boot oder Belly-Boot aus keine Montagen, keine Köder und kein Futter auslegen. Boote und Belly-Boote dürfen nicht in Schilf oder Röhricht, nicht in gesperrte Teile des Sees und nicht in Laichschongebiete.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf",
+              "note": "Der Erlaubnisschein vom Dezember 2025 nennt beim Verbot, etwas auszulegen, Boote und Belly-Boote, bei Schilf, gesperrten Teilen und Laichschongebieten aber nur Boote. Ob dort auch Belly-Boote gemeint sind, lässt er offen. Die App folgt der strengeren Lesart."
+            },
+            {
               "text": "Der kleine Teich im Nordosten, an der Linner Landstraße, gehört nicht zum Linner See. Dort ist das Angeln verboten.",
               "kind": "other",
               "source": "https://www.nwaev.de/06gewaesser/748/748_skizze.jpg"
@@ -3575,6 +3587,12 @@
               "text": "Auf einem Boot sind höchstens 2 Personen, und nur Mitglieder der NWA angeln. Die Mitgliedsnummer steht auf beiden Seiten so groß, dass man sie vom Ufer aus mit einem Fernglas lesen kann. In der Dämmerung und im Dunkeln ein weißes Licht führen, das von allen Seiten zu sehen ist. Kein Alkohol und keine anderen Rauschmittel. Es gelten sinngemäß die Regeln der Binnenschifffahrt.",
               "kind": "boats",
               "source": "https://www.nwaev.de/index.php?section=weisu&id=19"
+            },
+            {
+              "text": "Vom Boot oder Belly-Boot aus keine Montagen, keine Köder und kein Futter auslegen. Boote und Belly-Boote dürfen nicht in Schilf oder Röhricht, nicht in gesperrte Teile des Sees und nicht in Laichschongebiete.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf",
+              "note": "Der Erlaubnisschein vom Dezember 2025 nennt beim Verbot, etwas auszulegen, Boote und Belly-Boote, bei Schilf, gesperrten Teilen und Laichschongebieten aber nur Boote. Ob dort auch Belly-Boote gemeint sind, lässt er offen. Die App folgt der strengeren Lesart."
             },
             {
               "text": "Den Weg nur bis zum Sperrschild befahren.",
@@ -3691,6 +3709,12 @@
               "text": "Köder- und Futterboote sind erlaubt.",
               "kind": "boats",
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=765&gewaess=still"
+            },
+            {
+              "text": "Vom Belly-Boot aus keine Montagen, keine Köder und kein Futter auslegen. Belly-Boote dürfen nicht in Schilf oder Röhricht, nicht in gesperrte Teile des Sees und nicht in Laichschongebiete.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf",
+              "note": "Der Erlaubnisschein vom Dezember 2025 nennt beim Verbot, etwas auszulegen, Boote und Belly-Boote, bei Schilf, gesperrten Teilen und Laichschongebieten aber nur Boote. Ob dort auch Belly-Boote gemeint sind, lässt er offen. Die App folgt der strengeren Lesart."
             }
           ]
         },

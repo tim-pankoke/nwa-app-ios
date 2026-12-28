@@ -61,10 +61,7 @@ final class FirstLaunchTests: XCTestCase {
     licence.tap()
     closeSafarisView(on: "openstreetmap.org", in: app)
 
-    scroll(
-      to: app.staticTexts[
-        "Dein Standort bleibt auf dem Telefon. Die App speichert und sendet ihn nicht."],
-      in: app)
+    scroll(to: app.staticTexts["Die App speichert und sendet deinen Standort nicht."], in: app)
     screenshot("33-info-to-the-end")
     try audit(app)
     app.buttons["Schließen"].tap()

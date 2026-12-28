@@ -82,7 +82,7 @@ struct InfoTests {
         "Sie lädt nur von zwei Adressen: Nachrichten und Tiefenkarten von nwaev.de, neue Regeln "
           + "von GitHub. Was sie lädt, speichert sie auf dem Telefon.",
         "Die Karte kommt von Apple. Webseiten, die du öffnest, lädt Safari.",
-        "Dein Standort bleibt auf dem Telefon. Die App speichert und sendet ihn nicht.",
+        "Die App speichert und sendet deinen Standort nicht.",
       ])
     #expect(data.links.isEmpty)
   }

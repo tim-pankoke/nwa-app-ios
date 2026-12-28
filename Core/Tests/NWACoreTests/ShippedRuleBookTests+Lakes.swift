@@ -259,15 +259,50 @@ extension ShippedRuleBookTests {
   /// From the first moment of the Season on, no Status follows but the open one. At the
   /// Kronensee, the bathing bay has dates of its own.
   @Test(
-    "a season for boats changes no Status",
+    "the Rules on boats change no Status",
     arguments: [(740, "Übriges Ufer"), (748, "Übriger See"), (755, nil), (765, nil)])
-  func aSeasonForBoatsChangesNoStatus(number: Int, stretch: String?) throws {
+  func theRulesOnBoatsChangeNoStatus(number: Int, stretch: String?) throws {
     let lake = try water(number, at: "2027-01-01T00:00:00+01:00")
     let part = lake.partReports.first { $0.stretch.name == stretch }?.report
     let report = try #require(stretch == nil ? lake.statusReport : part)
 
     #expect(report.status == .open)
     #expect(report.nextChange == nil)
+  }
+
+  /// At 765 belly boats are the only ones allowed. The Permit names them where it forbids
+  /// to lay something out, but not where it says where a boat may not go, so the Rule has
+  /// a note. `theOtherRulesOfTheLakes` shows that it holds all year.
+  @Test(
+    "a Rule on boats says what may not be laid out from one, and where it may not go",
+    arguments: [
+      (740, "Vom Boot oder Belly-Boot aus", "Boote und Belly-Boote dürfen nicht"),
+      (748, "Vom Boot oder Belly-Boot aus", "Boote und Belly-Boote dürfen nicht"),
+      (755, "Vom Boot oder Belly-Boot aus", "Boote und Belly-Boote dürfen nicht"),
+      (765, "Vom Belly-Boot aus", "Belly-Boote dürfen nicht"),
+    ])
+  func whatABoatMayNotDo(number: Int, start: String, boats: String) throws {
+    let rules = try #require(try water(number).rules).filter { $0.text.contains("auslegen") }
+    let rule = try #require(rules.first)
+
+    #expect(rules.count == 1)
+    #expect(rule.kind == .boats)
+    #expect(rule.text.hasPrefix(start))
+    #expect(rule.text.contains(". \(boats)"))
+    for word in ["Montagen", "Köder", "Futter", "Schilf", "gesperrte", "Laichschongebiete"] {
+      #expect(rule.text.contains(word), "\(word)")
+    }
+    #expect(rule.stretches == [])
+    let note = try #require(rule.note)
+    for word in [
+      "Erlaubnisschein vom Dezember 2025", "nur Boote", "Belly-Boote", "lässt er offen",
+      "Die App folgt der strengeren Lesart.",
+    ] {
+      #expect(note.contains(word), "\(word)")
+    }
+    #expect(
+      rule.source.absoluteString
+        == "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf")
   }
 
   // MARK: What else the sources say
@@ -336,7 +371,7 @@ extension ShippedRuleBookTests {
       (
         740,
         [
-          baitBoatsAreAllowed, (.boats, "Auf einem Boot"),
+          baitBoatsAreAllowed, (.boats, "Auf einem Boot"), nothingIsLaidOutFromABoat,
           (.access, "Zufahrt nur über die Langelager Straße."), needsAKey,
         ]
       ),
@@ -345,14 +380,14 @@ extension ShippedRuleBookTests {
         [
           (.access, "Die Flachwasserzone nicht betreten"),
           (.boats, "Boote und Belly-Boote dürfen nicht in die Flachwasserzone."),
-          baitBoatsAreAllowed, (.boats, "Auf einem Boot"),
+          baitBoatsAreAllowed, (.boats, "Auf einem Boot"), nothingIsLaidOutFromABoat,
           (.other, "Der kleine Teich im Nordosten"), needsAKey,
         ]
       ),
       (
         755,
         [
-          baitBoatsAreAllowed, (.boats, "Auf einem Boot"),
+          baitBoatsAreAllowed, (.boats, "Auf einem Boot"), nothingIsLaidOutFromABoat,
           (.access, "Den Weg nur bis zum Sperrschild befahren."), needsAKey,
         ]
       ),
@@ -366,8 +401,8 @@ extension ShippedRuleBookTests {
       (
         765,
         [
-          (.boats, "Außer Belly-Booten sind keine Boote"),
-          baitBoatsAreAllowed,
+          (.boats, "Außer Belly-Booten sind keine Boote"), baitBoatsAreAllowed,
+          (.boats, "Vom Belly-Boot aus"),
         ]
       ),
       (
@@ -414,6 +449,9 @@ extension ShippedRuleBookTests {
   )
   private static let baitBoatsAreAllowed: (RuleKind, String) = (
     .boats, "Köder- und Futterboote sind erlaubt."
+  )
+  private static let nothingIsLaidOutFromABoat: (RuleKind, String) = (
+    .boats, "Vom Boot oder Belly-Boot aus"
   )
   private static let parkOnTheLakesGrounds: (RuleKind, String) = (
     .access, "Nur auf dem eingezäunten Seegelände parken."

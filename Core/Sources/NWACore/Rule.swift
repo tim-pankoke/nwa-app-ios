@@ -23,7 +23,8 @@ public struct Rule: Decodable, Equatable, Sendable {
   public let banks: Set<Bank>
   /// Where the Rule comes from, over HTTPS.
   public let source: URL
-  /// Where the sources disagree: how, and which one the Rule follows.
+  /// Where the sources disagree, or one leaves open what it means: how, and which
+  /// source or reading the Rule follows.
   public let note: String?
   /// Whether it holds on every day of the year, or in every night, also where its
   /// periods or its weekdays spell that out.
