@@ -15,6 +15,7 @@ final class ShippedRuleBookTests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = [
       "--now", "2027-06-15T12:00:00+02:00", "--without-network", "--empty-storage",
+      "--app-notice-confirmed",
     ]
     app.launch()
 
@@ -68,7 +69,7 @@ final class ShippedRuleBookTests: XCTestCase {
     try app.performAccessibilityAudit(for: .dynamicType)
     screenshot("05-closed-water")
 
-    XCUIDevice.shared.appearance = .dark
+    turn(.dark)
     ponds[0].tap()
     XCTAssertTrue(app.staticTexts["Dalumer Teich 1 (großer)"].waitForExistence(timeout: 10))
     XCTAssertTrue(app.staticTexts["Frei"].exists)

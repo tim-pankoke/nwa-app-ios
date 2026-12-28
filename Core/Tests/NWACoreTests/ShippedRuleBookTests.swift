@@ -80,6 +80,29 @@ struct ShippedRuleBookTests {
     }
   }
 
+  /// The names are those in the club's pages of the Depth maps. The other six lakes
+  /// have none there.
+  @Test func the24LakesWithADepthMapHaveTheOneOnTheClubsWebsite() throws {
+    let names = [
+      (149, "haseteich1"), (520, "holsten"), (530, "kiese"), (540, "lordsee"), (550, "mammut"),
+      (560, "rubben"), (710, "busch_mi"), (711, "busch_oi"), (720, "heidesee"),
+      (721, "heideseengr"), (725, "hengemuehlen"), (727, "horstmersch"), (728, "knippen"),
+      (730, "kelling"), (731, "holle"), (740, "kronen"), (745, "larberg"), (748, "linner"),
+      (755, "niedring"), (760, "recker"), (765, "schlep"), (770, "stockum"), (775, "mehner"),
+      (780, "nieder"),
+    ]
+
+    let depthMaps = try waters().compactMap { water in
+      water.depthMap.map { (water.number, $0.absoluteString) }
+    }
+
+    #expect(names.count == 24)
+    #expect(depthMaps.map(\.0) == names.map(\.0))
+    #expect(
+      depthMaps.map(\.1)
+        == names.map { "https://www.nwaev.de/00/script_bild.php?schub=42&bild=\($0.1).jpg" })
+  }
+
   /// The three ponds at Dalum are the closest to one another. A map zoomed in as
   /// far as it goes shows their pins well apart.
   @Test func noTwoWatersHaveTheirPlacesWithin50Metres() throws {

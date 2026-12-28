@@ -378,6 +378,34 @@ struct WaterSheetTests {
     #expect(try sheet(withRules: nil, at: [InventedRuleBook.stretch()]).stretches == nil)
   }
 
+  // MARK: The Depth map
+
+  @Test func itHasTheDepthMapOfALakeAndNamesTheClubAsItsSource() throws {
+    let address = "https://www.nwaev.de/00/script_bild.php?schub=42&bild=muster.jpg"
+    let sheet = try sheet(of: InventedRuleBook.water(505, name: "Mustersee", depthMap: address))
+
+    #expect(sheet.depthMap?.title == "Tiefenkarte")
+    #expect(sheet.depthMap?.address.absoluteString == address)
+    #expect(sheet.depthMap?.source == "Quelle: Website der NWA (nwaev.de)")
+    #expect(sheet.depthMap?.accessibilityLabel == "Tiefenkarte: Mustersee")
+  }
+
+  @Test func aWaterWithoutADepthMapShowsNone() throws {
+    #expect(try sheet(of: InventedRuleBook.water(depthMap: nil)).depthMap == nil)
+  }
+
+  /// How deep a lake is depends on no Rule.
+  @Test(
+    "the Depth map is there on every day, whether the Rules are entered or not",
+    arguments: [true, false], ["2026-12-27T12:00:00+01:00", "2027-06-15T12:00:00+02:00"])
+  func theDepthMapIsThereWithoutRules(areEntered: Bool, moment: String) throws {
+    let water = InventedRuleBook.water(
+      rules: areEntered ? [InventedRuleBook.rule()] : nil,
+      depthMap: "https://www.nwaev.de/muster.jpg")
+
+    #expect(try sheet(of: water, at: moment).depthMap != nil)
+  }
+
   // MARK: The Check
 
   /// It still shows its Status and its Rules.

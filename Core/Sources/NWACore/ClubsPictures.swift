@@ -1,12 +1,13 @@
 import CoreGraphics
 import Foundation
 
-/// The pictures of the News items and of their Articles.
-struct NewsPictures: Sendable {
+/// The pictures of one purpose that the app loads from the club's website and keeps,
+/// such as those of the news.
+struct ClubsPictures: Sendable {
   private let network: any Network
-  private let kept: KeptNews
+  private let kept: any KeptPictures
 
-  init(network: any Network, kept: KeptNews) {
+  init(network: any Network, kept: any KeptPictures) {
     self.network = network
     self.kept = kept
   }
@@ -30,4 +31,12 @@ struct NewsPictures: Sendable {
   @concurrent private static func picture(from data: Data, longestSide: Int) async -> CGImage? {
     PictureReader.picture(from: data, longestSide: longestSide)
   }
+}
+
+/// Pictures that are kept as they came, for use without a network.
+protocol KeptPictures: Sendable {
+  /// The picture with that address, or none where it is not kept.
+  func picture(at address: URL) async -> Data?
+  /// Keeps the picture, where it still belongs to something that the app shows.
+  func keep(_ picture: Data, from address: URL) async
 }

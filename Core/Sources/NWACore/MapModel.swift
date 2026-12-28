@@ -40,11 +40,13 @@ public final class MapModel {
   @ObservationIgnored private let now: @Sendable () -> Date
   @ObservationIgnored private let latestDocument: LatestDocument
   @ObservationIgnored private let keptKindOfMap: KeptKindOfMap
+  @ObservationIgnored private let depthMaps: ClubsPictures
   @ObservationIgnored private let load = SingleLoad()
   /// What `stayCurrent` waits with for the next turn.
   @ObservationIgnored private var waitForTheTurn: Task<Void, Never>?
   /// The document that all of it comes from, or none where the app has none it can read.
-  @ObservationIgnored private var document: RuleBookDocument?
+  /// It is observed, so that an open page "Info" names the new one.
+  private var document: RuleBookDocument?
   /// The Picked day, or none while the map shows today. It is stored nowhere, so
   /// that the app opens on today.
   @ObservationIgnored private var pickedDay: Day?
@@ -57,6 +59,8 @@ public final class MapModel {
     latestDocument = LatestDocument(launch: launch)
     keptKindOfMap = KeptKindOfMap(in: launch.seams.storage)
     kindOfMap = keptKindOfMap.read()
+    depthMaps = ClubsPictures(
+      network: launch.seams.network, kept: KeptDepthMaps(in: launch.seams.storage))
     document = latestDocument.atLaunch
     if document == nil { message = "Das Regelwerk der App lässt sich nicht lesen." }
     update()
@@ -234,6 +238,16 @@ public final class MapModel {
   /// Takes in that the map moves to the User's location, which only the map knows.
   public func goToTheUsersLocation() { staysAboveTheSheet = openSheet != nil }
 
+  /// What loads the Depth map of the open sheet.
+  public func depthMapModel(for depthMap: WaterSheet.DepthMap) -> DepthMapModel {
+    DepthMapModel(at: depthMap.address, pictures: depthMaps)
+  }
+
+  /// What the page "Info" says, with the Rule book in use now.
+  public func info(appVersion: String) -> Info {
+    Info(document: document, at: now(), appVersion: appVersion)
+  }
+
   /// Closes the Water that is open.
   public func close() { openSheet = nil }
 
@@ -254,6 +268,6 @@ extension MapModel.Notice {
 
   fileprivate init(noRulesFor year: Int) {
     text = RuleBook.noRules(for: year)
-    link = WebLink(title: "Website der NWA", address: ClubsWebsite.address)
+    link = .clubsWebsite
   }
 }

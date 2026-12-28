@@ -1,8 +1,21 @@
 import Foundation
 
-/// The club's website, from which the app reads the News items.
+extension WebLink {
+  /// The first page of the club's website.
+  static let clubsWebsite = WebLink(title: "Website der NWA", address: ClubsWebsite.address)
+}
+
+/// The club's website, from which the app reads the News items and the Depth maps.
 enum ClubsWebsite {
   static let address = URL(string: "https://www.nwaev.de/")!
+  /// The hosts at which it answers, in small letters.
+  private static let hosts: Set = ["nwaev.de", "www.nwaev.de"]
+
+  /// Whether the address lies on it, at any of its hosts, in small letters or not.
+  static func holds(_ address: URL) -> Bool {
+    guard let host = address.host() else { return false }
+    return hosts.contains(host.lowercased())
+  }
 
   /// The address of a page of it, by the names and values of its query.
   static func page(_ query: KeyValuePairs<String, String>) -> URL {

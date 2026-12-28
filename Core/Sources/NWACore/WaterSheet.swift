@@ -77,6 +77,17 @@ public struct WaterSheet: Equatable, Sendable {
     let source: URL
   }
 
+  /// The club's Depth map of a lake. A `DepthMapModel` loads the picture.
+  public struct DepthMap: Equatable, Sendable {
+    public let title: String
+    /// Where it lies on the club's website.
+    public let address: URL
+    /// Names the club, whose picture it is.
+    public let source: String
+    /// The picture's name for VoiceOver.
+    public let accessibilityLabel: String
+  }
+
   public let number: Int
   public let name: String
   public let numberAndKind: String
@@ -96,6 +107,8 @@ public struct WaterSheet: Equatable, Sendable {
   public let rules: RuleList?
   /// None where the app has no Rules for the day's year, and at a Canal Water.
   public let fish: FishList?
+  /// None where the club has none of the Water.
+  public let depthMap: DepthMap?
   /// The way to the Water by car, in Apple Maps.
   public let directions: URL
   /// The club's own page of the Water.
@@ -117,6 +130,7 @@ public struct WaterSheet: Equatable, Sendable {
     stretches = StretchList(shown)
     rules = RuleList(shown)
     fish = FishList(shown)
+    depthMap = DepthMap(of: water)
     directions = water.place.directions
     clubsPage = WebLink(title: "Seite der NWA zu diesem Gewässer", address: water.page)
     check = shown.ruleBookCounts ? water.checkInWords : nil
@@ -214,6 +228,16 @@ extension WaterSheet.RuleList {
       rules.isEmpty
       ? "Dieses Gewässer hat keine eigenen Regeln. Es gelten die allgemeinen des Erlaubnisscheins."
       : nil
+  }
+}
+
+extension WaterSheet.DepthMap {
+  fileprivate init?(of water: Water) {
+    guard let address = water.depthMap else { return nil }
+    title = "Tiefenkarte"
+    self.address = address
+    source = "Quelle: Website der NWA (nwaev.de)"
+    accessibilityLabel = "\(title): \(water.name)"
   }
 }
 
