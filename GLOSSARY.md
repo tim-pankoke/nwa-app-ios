@@ -80,6 +80,9 @@ What the app says while a **Predator Rule** holds, with its last day: on the map
 **Species** (Art):
 A fish or a crayfish as the **Permit** names it, such as Hecht, or a group of them for which it sets one value, such as Weißfische. It has a **Closed season**, a minimum size and a **daily limit**, or some of these. A few have to be taken out whenever they are caught, and at some **Waters** one may not be kept at all.
 
+**Bycatch** (Beifang):
+A **Species** that the User has caught without setting out to. At some **Waters** nobody may set out to catch crayfish that are not native, and whoever has a Signalkrebs or a Kamberkrebs as Bycatch has to take it out all the same.
+
 **On-site Rule** (Regel vor Ort):
 A **Rule** that depends on what a sign or a person at the **Water** says, such as a closure on hunting days, so that no date decides whether it holds.
 

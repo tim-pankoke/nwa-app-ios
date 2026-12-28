@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": 10,
+  "version": 11,
   "ruleBooks": [
     {
       "season": 2027,
@@ -2040,7 +2040,7 @@
             "sources": [
               "https://www.nwaev.de/index.php?section=weisu&id=92"
             ],
-            "note": "Eine Weisung der NWA vom 26. November 2025 verbietet hier, Signalkrebse, Kamberkrebse und andere nicht heimische Krebse zu fangen."
+            "note": "Signalkrebse, Kamberkrebse und andere nicht heimische Krebse dürfen hier nicht gezielt gefangen werden. Wer einen Signal- oder Kamberkrebs als Beifang hat, muss ihn trotzdem entnehmen. Quelle: Weisung der NWA vom 26. November 2025."
           }
         },
         {
@@ -2128,7 +2128,7 @@
                 }
               ],
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=172&gewaess=fliess",
-              "note": "Die Seite der NWA und der Erlaubnisschein vom Dezember 2025 erlauben stattdessen auch 1 Krebsteller. Die App folgt der strengeren Weisung vom 26. November 2025, nach der hier keine nicht heimischen Krebse gefangen werden dürfen."
+              "note": "Die Seite der NWA und der Erlaubnisschein vom Dezember 2025 erlauben stattdessen auch 1 Krebsteller. Die App folgt der strengeren Weisung vom 26. November 2025, nach der nicht heimische Krebse hier nicht gezielt gefangen werden dürfen."
             },
             {
               "text": "Nur Schonhaken oder Haken mit angedrücktem Widerhaken.",
@@ -2152,7 +2152,7 @@
               "https://www.nwaev.de/index.php?section=gew_einz&nr=172&gewaess=fliess",
               "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512fliessgewaesser.pdf"
             ],
-            "note": "Eine Weisung der NWA vom 26. November 2025 verbietet hier, Signalkrebse, Kamberkrebse und andere nicht heimische Krebse zu fangen. Die Seite des Gewässers und der Erlaubnisschein vom Dezember 2025 erlauben dagegen vom 16. Mai bis 14. Oktober einen Krebsteller. Die App folgt dem strengeren Verbot."
+            "note": "Signalkrebse, Kamberkrebse und andere nicht heimische Krebse dürfen hier nicht gezielt gefangen werden. Wer einen Signal- oder Kamberkrebs als Beifang hat, muss ihn trotzdem entnehmen. Quelle: Weisung der NWA vom 26. November 2025. Die Seite des Gewässers und der Erlaubnisschein vom Dezember 2025 erlauben dagegen vom 16. Mai bis 14. Oktober einen Krebsteller. Die App folgt der strengeren Weisung."
           }
         },
         {
@@ -3021,7 +3021,7 @@
             "sources": [
               "https://www.nwaev.de/index.php?section=weisu&id=92"
             ],
-            "note": "Eine Weisung der NWA vom 26. November 2025 verbietet hier, Signalkrebse, Kamberkrebse und andere nicht heimische Krebse zu fangen."
+            "note": "Signalkrebse, Kamberkrebse und andere nicht heimische Krebse dürfen hier nicht gezielt gefangen werden. Wer einen Signal- oder Kamberkrebs als Beifang hat, muss ihn trotzdem entnehmen. Quelle: Weisung der NWA vom 26. November 2025."
           }
         },
         {
@@ -3072,7 +3072,7 @@
             "sources": [
               "https://www.nwaev.de/index.php?section=weisu&id=92"
             ],
-            "note": "Eine Weisung der NWA vom 26. November 2025 verbietet hier, Signalkrebse, Kamberkrebse und andere nicht heimische Krebse zu fangen."
+            "note": "Signalkrebse, Kamberkrebse und andere nicht heimische Krebse dürfen hier nicht gezielt gefangen werden. Wer einen Signal- oder Kamberkrebs als Beifang hat, muss ihn trotzdem entnehmen. Quelle: Weisung der NWA vom 26. November 2025."
           }
         },
         {
@@ -3102,7 +3102,7 @@
             "sources": [
               "https://www.nwaev.de/index.php?section=weisu&id=92"
             ],
-            "note": "Eine Weisung der NWA vom 26. November 2025 verbietet hier, Signalkrebse, Kamberkrebse und andere nicht heimische Krebse zu fangen."
+            "note": "Signalkrebse, Kamberkrebse und andere nicht heimische Krebse dürfen hier nicht gezielt gefangen werden. Wer einen Signal- oder Kamberkrebs als Beifang hat, muss ihn trotzdem entnehmen. Quelle: Weisung der NWA vom 26. November 2025."
           }
         },
         {

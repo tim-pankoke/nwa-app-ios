@@ -89,25 +89,39 @@ extension ShippedRuleBookTests {
       ])
   }
 
-  /// The same Board order.
-  @Test func atFiveWatersANoteSaysThatCrayfishMayNotBeCaught() throws {
-    let ruleBook = try ruleBook()
-    let day = try noon(of: "2027-06-15")
-
-    let numbers = ruleBook.waters.map(\.number).filter { number in
-      let fish = ruleBook.water(number, at: day).flatMap { WaterSheet($0).fish }
-      return fish?.note?.contains("verbietet hier, Signalkrebse") ?? false
+  /// Also where nobody may set out to catch them.
+  @Test func atEachWaterTheTwoCrayfishHaveToBeTakenOut() throws {
+    let numbers = try numbers { fish in
+      let entries = fish.tables.first { $0.title == "Immer entnehmen" }?.entries ?? []
+      return ["Kamberkrebs", "Signalkrebs"].allSatisfy(entries.contains)
     }
+
+    #expect(try numbers == waters().filter { $0.kind != .canal }.map(\.number))
+  }
+
+  /// The Board order of 26 November 2025 forbids to catch them there, which the app
+  /// reads as a ban on setting out to catch them.
+  @Test(arguments: [171, 734, 735, 736])
+  func aNoteSaysThatCrayfishAreTakenOutAsBycatchAlone(number: Int) throws {
+    #expect(try sheet(of: number, on: "2027-06-15").fish?.note == Self.noteOnCrayfish)
+  }
+
+  /// Its page and the Permit allow a crayfish net there.
+  @Test func atTheNetteInOsnabrueckTheNoteNamesTheCrayfishNetToo() throws {
+    #expect(
+      try sheet(of: 172, on: "2027-06-15").fish?.note == Self.noteOnCrayfish
+        + " Die Seite des Gewässers und der Erlaubnisschein vom Dezember 2025 erlauben dagegen vom 16. Mai bis 14. Oktober einen Krebsteller. Die App folgt der strengeren Weisung."
+    )
+  }
+
+  @Test func noOtherWaterHasANoteOnCrayfish() throws {
+    let numbers = try numbers { $0.note?.contains("krebs") ?? false }
 
     #expect(numbers == [171, 172, 734, 735, 736])
   }
 
-  /// Its page and the Permit allow a crayfish net there.
-  @Test func atTheNetteInOsnabrueckTheNoteNamesTheCrayfishNet() throws {
-    let note = try sheet(of: 172, on: "2027-06-15").fish?.note
-
-    #expect(note?.contains("vom 16. Mai bis 14. Oktober einen Krebsteller") == true)
-  }
+  private static let noteOnCrayfish =
+    "Signalkrebse, Kamberkrebse und andere nicht heimische Krebse dürfen hier nicht gezielt gefangen werden. Wer einen Signal- oder Kamberkrebs als Beifang hat, muss ihn trotzdem entnehmen. Quelle: Weisung der NWA vom 26. November 2025."
 
   // MARK: What a Water has of its own
 
@@ -132,6 +146,27 @@ extension ShippedRuleBookTests {
     ])
   func theAlfseesClosedSeasons(species: String, at time: (day: String, season: String?)) throws {
     #expect(try closedSeason(of: species, at: 505, on: time.day) == time.season)
+  }
+
+  /// The Permit's "Gewässerordnung" points to a special rule for the Alfsee at this
+  /// number, which the app takes for a slip for 505.
+  @Test(
+    "the Alfsee's feeder has the general Closed seasons",
+    arguments: [
+      ("2027-01-31", nil, nil), ("2027-02-01", "bis 15. Mai", nil),
+      ("2027-03-14", "bis 15. Mai", nil), ("2027-03-15", "bis 15. Mai", "bis 15. Mai"),
+      ("2027-05-15", "bis 15. Mai", "bis 15. Mai"), ("2027-05-16", nil, nil),
+    ])
+  func theAlfseesFeedersClosedSeasons(day: String, hecht: String?, zander: String?) throws {
+    #expect(try closedSeason(of: "Hecht", at: 504, on: day) == hecht)
+    #expect(try closedSeason(of: "Zander", at: 504, on: day) == zander)
+  }
+
+  @Test func theAlfseesFeederHasNoNoteOnFishOrLures() throws {
+    let sheet = try sheet(of: 504, on: "2027-04-10")
+
+    #expect(try #require(sheet.fish).note == nil)
+    #expect(try #require(sheet.lureNotice).note == nil)
   }
 
   @Test(
@@ -163,12 +198,8 @@ extension ShippedRuleBookTests {
   }
 
   @Test func noOtherWaterHasASizeWindow() throws {
-    let day = try noon(of: "2027-06-15")
-    let ruleBook = try ruleBook()
-
-    let numbers = ruleBook.waters.map(\.number).filter { number in
-      let fish = ruleBook.water(number, at: day).flatMap { WaterSheet($0).fish }
-      return fish?.tables.contains { $0.title == "Mindest- und Höchstmaße" } ?? false
+    let numbers = try numbers { fish in
+      fish.tables.contains { $0.title == "Mindest- und Höchstmaße" }
     }
 
     #expect(numbers == [151, 152, 720, 721, 740, 748, 755])
@@ -202,12 +233,15 @@ extension ShippedRuleBookTests {
 
   // MARK: The notice on lures
 
-  /// 730 has no Rules of its own.
+  /// 730 has no Rules of its own, and those of the Alfsee's feeder (504) leave the
+  /// general dates as they are.
   @Test(
     "from 1 February to 15 May neither lures nor dead bait",
     arguments: [
       (730, "2027-01-31", nil), (730, "2027-02-01", "15. Mai"), (730, "2027-05-15", "15. Mai"),
       (730, "2027-05-16", nil),
+      (504, "2027-01-31", nil), (504, "2027-02-01", "15. Mai"), (504, "2027-05-15", "15. Mai"),
+      (504, "2027-05-16", nil),
       (505, "2027-01-01", "30. April"), (505, "2027-04-30", "30. April"), (505, "2027-05-01", nil),
       (505, "2027-12-31", nil),
     ])
@@ -239,6 +273,13 @@ extension ShippedRuleBookTests {
 
     #expect(try notice?.text == sheet(of: 730, on: day).lureNotice?.text)
     #expect(notice?.note?.contains("erlauben hier Kunstköder") == (isThere ? true : nil))
+  }
+
+  /// The numbers of the Waters whose fish meet the condition on a day in June.
+  private func numbers(where condition: (WaterSheet.FishList) -> Bool) throws -> [Int] {
+    try waters().map(\.number).filter { number in
+      try sheet(of: number, on: "2027-06-15").fish.map(condition) ?? false
+    }
   }
 
   private func closedSeason(
