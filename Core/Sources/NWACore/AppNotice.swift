@@ -11,7 +11,7 @@ public final class AppNoticeModel {
 
   public init(launch: Launch) {
     kept = KeptConfirmation(in: launch.seams.storage)
-    if !launch.isNoticeConfirmed, !kept.isThere { notice = .appNotice }
+    if !launch.isAppNoticeConfirmed, !kept.isThere { notice = .appNotice }
   }
 
   public func confirm() {

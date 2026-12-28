@@ -6,12 +6,12 @@ public struct Launch: Sendable {
   /// The document to use in place of the one that ships with the app.
   private let documentData: Data?
   /// Whether it goes without the Notice on the app, as if the User had confirmed it.
-  let isNoticeConfirmed: Bool
+  let isAppNoticeConfirmed: Bool
 
-  public init(seams: Seams, documentData: Data? = nil, isNoticeConfirmed: Bool = false) {
+  public init(seams: Seams, documentData: Data? = nil, isAppNoticeConfirmed: Bool = false) {
     self.seams = seams
     self.documentData = documentData
-    self.isNoticeConfirmed = isNoticeConfirmed
+    self.isAppNoticeConfirmed = isAppNoticeConfirmed
   }
 
   /// The app's own launch: the real clock and storage, the network given, and
@@ -24,7 +24,7 @@ public struct Launch: Sendable {
       let replacements = LaunchArguments(arguments)
       self.init(
         seams: replacements.seams(in: own), documentData: replacements.ruleBook,
-        isNoticeConfirmed: replacements.isNoticeConfirmed)
+        isAppNoticeConfirmed: replacements.isAppNoticeConfirmed)
     #else
       self.init(seams: own)
     #endif
@@ -80,8 +80,8 @@ public struct Launch: Sendable {
     /// `--rule-book <JSON>` gives the document in place of the shipped one.
     var ruleBook: Data? { value(of: "--rule-book").map { Data($0.utf8) } }
 
-    /// `--notice-confirmed` opens the app on the map, as at each launch but the first.
-    var isNoticeConfirmed: Bool { arguments.contains("--notice-confirmed") }
+    /// `--app-notice-confirmed` opens the app on the map, as at each launch but the first.
+    var isAppNoticeConfirmed: Bool { arguments.contains("--app-notice-confirmed") }
 
     private func value(of name: String) -> String? {
       guard let index = arguments.firstIndex(of: name) else { return nil }

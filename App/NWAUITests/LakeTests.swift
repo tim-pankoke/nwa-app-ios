@@ -11,7 +11,7 @@ final class LakeTests: XCTestCase {
   func testTheNoticeOnLuresAndALakeWithItsFishAndDepthMap() throws {
     let app = XCUIApplication()
     app.launchArguments = [
-      "--now", "2027-04-10T12:00:00+02:00", "--empty-storage", "--notice-confirmed",
+      "--now", "2027-04-10T12:00:00+02:00", "--empty-storage", "--app-notice-confirmed",
       "--rule-book", InventedRuleBook.document,
     ]
     app.launchArguments += try InventedAnswers.launchArguments([

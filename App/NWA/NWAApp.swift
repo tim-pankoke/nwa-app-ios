@@ -3,14 +3,14 @@ import SwiftUI
 
 @main
 struct NWAApp: App {
-  @State private var notice: AppNoticeModel
+  @State private var appNotice: AppNoticeModel
   @State private var map: MapModel
   @State private var news: NewsModel
   @Environment(\.scenePhase) private var scenePhase
 
   init() {
     let launch = Launch(arguments: ProcessInfo.processInfo.arguments, network: WebNetwork())
-    _notice = State(initialValue: AppNoticeModel(launch: launch))
+    _appNotice = State(initialValue: AppNoticeModel(launch: launch))
     _map = State(initialValue: MapModel(launch: launch))
     _news = State(initialValue: NewsModel(launch: launch))
   }
@@ -18,8 +18,8 @@ struct NWAApp: App {
   var body: some Scene {
     WindowGroup {
       // In the place of the tabs, so that nothing loads before the User confirms it.
-      if let notice = notice.notice {
-        AppNoticeView(notice: notice, confirm: self.notice.confirm)
+      if let notice = appNotice.notice {
+        AppNoticeView(notice: notice, confirm: appNotice.confirm)
       } else {
         TabView {
           Tab("Karte", systemImage: "map") { WatersMapView(model: map) }

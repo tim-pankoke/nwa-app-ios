@@ -50,7 +50,7 @@ struct LaunchTests {
   @MainActor @Test func aTestStartsWithTheNoticeOnTheAppConfirmed() {
     #expect(AppNoticeModel(launch: launch("--empty-storage")).notice != nil)
     #expect(
-      AppNoticeModel(launch: launch("--empty-storage", "--notice-confirmed")).notice == nil)
+      AppNoticeModel(launch: launch("--empty-storage", "--app-notice-confirmed")).notice == nil)
   }
 
   @Test func aTestBringsAnInventedRuleBook() throws {

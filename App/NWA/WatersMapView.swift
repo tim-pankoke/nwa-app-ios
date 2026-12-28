@@ -55,7 +55,7 @@ struct WatersMapView: View {
     }
     // One sheet for whichever Water is open. With `sheet(item:)`, a tap on
     // another pin would bring a second one, which opens at full height.
-    .sheet(isPresented: isOpen) {
+    .sheet(isPresented: isWaterOpen) {
       if let sheet = model.openSheet ?? lastOpenSheet {
         dialogs(
           on: WaterSheetView(
@@ -105,24 +105,24 @@ struct WatersMapView: View {
   /// Opens what a button on the map leads to, over the sheet of a Water or over the map
   /// alone. While the sheet is open, the map can present nothing else.
   private func dialogs(on view: some View, overTheSheet: Bool) -> some View {
-    func isOpen(_ dialog: Dialog) -> Binding<Bool> {
+    func isPresented(_ wanted: Dialog) -> Binding<Bool> {
       Binding {
-        self.dialog == dialog && (model.openSheet != nil) == overTheSheet
-      } set: { isOpen in
-        if !isOpen { self.dialog = nil }
+        dialog == wanted && (model.openSheet != nil) == overTheSheet
+      } set: { isPresented in
+        if !isPresented { dialog = nil }
       }
     }
     return
       view
-      .dayPicker(isPresented: isOpen(.dayPicker), for: model)
-      .infoPage(isPresented: isOpen(.info), for: model)
+      .dayPicker(isPresented: isPresented(.dayPicker), for: model)
+      .infoPage(isPresented: isPresented(.info), for: model)
   }
 
-  private var isOpen: Binding<Bool> {
+  private var isWaterOpen: Binding<Bool> {
     Binding {
       model.openSheet != nil
-    } set: { isOpen in
-      if !isOpen { model.close() }
+    } set: { isWaterOpen in
+      if !isWaterOpen { model.close() }
     }
   }
 }
