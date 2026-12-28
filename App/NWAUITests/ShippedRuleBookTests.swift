@@ -67,7 +67,7 @@ final class ShippedRuleBookTests: XCTestCase {
     try app.performAccessibilityAudit(for: .dynamicType)
     screenshot("05-closed-water")
 
-    XCUIDevice.shared.appearance = .dark
+    turn(.dark)
     ponds[0].tap()
     XCTAssertTrue(app.staticTexts["Dalumer Teich 1 (großer)"].waitForExistence(timeout: 10))
     XCTAssertTrue(app.staticTexts["Frei"].exists)

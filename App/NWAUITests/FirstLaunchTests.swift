@@ -31,7 +31,7 @@ final class FirstLaunchTests: XCTestCase {
     XCTAssertFalse(app.tabBars.firstMatch.exists, "the map can be used before")
     screenshot("29-notice-on-the-app")
     try audit(app)
-    XCUIDevice.shared.appearance = .dark
+    turn(.dark)
     screenshot("30-notice-on-the-app-dark")
 
     confirm.tap()
@@ -50,7 +50,7 @@ final class FirstLaunchTests: XCTestCase {
     screenshot("32-info-dark")
     try audit(app)
 
-    XCUIDevice.shared.appearance = .light
+    turn(.light)
     let licence = app.buttons["Lizenz der Daten von OpenStreetMap"]
     scroll(to: licence, in: app)
     XCTAssertTrue(
