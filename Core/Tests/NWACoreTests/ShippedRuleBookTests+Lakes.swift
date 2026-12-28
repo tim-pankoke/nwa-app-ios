@@ -270,8 +270,9 @@ extension ShippedRuleBookTests {
     #expect(report.nextChange == nil)
   }
 
-  /// At 765 belly boats are the only ones allowed. `theOtherRulesOfTheLakes` shows that
-  /// the Rule holds all year.
+  /// At 765 belly boats are the only ones allowed. The Permit names them where it forbids
+  /// to lay something out, but not where it says where a boat may not go, so the Rule has
+  /// a note. `theOtherRulesOfTheLakes` shows that it holds all year.
   @Test(
     "a Rule on boats says what may not be laid out from one, and where it may not go",
     arguments: [
@@ -292,7 +293,13 @@ extension ShippedRuleBookTests {
       #expect(rule.text.contains(word), "\(word)")
     }
     #expect(rule.stretches == [])
-    #expect(rule.note == nil)
+    let note = try #require(rule.note)
+    for word in [
+      "Erlaubnisschein vom Dezember 2025", "nur Boote", "Belly-Boote", "lässt er offen",
+      "Die App folgt der strengeren Lesart.",
+    ] {
+      #expect(note.contains(word), "\(word)")
+    }
     #expect(
       rule.source.absoluteString
         == "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf")

@@ -217,9 +217,10 @@ struct ShippedRuleBookTests {
 
   // MARK: The Rules of several Waters
 
-  /// A note is there for a disagreement of the sources alone. What else is worth
-  /// knowing belongs into the text, or into the description of a Stretch.
-  @Test func eachNoteOnARuleSaysWhichSourceTheAppFollows() throws {
+  /// A note is there only where the sources disagree, or where one leaves open what it
+  /// means. What else is worth knowing belongs into the text, or into the description of
+  /// a Stretch.
+  @Test func eachNoteOnARuleSaysWhichSourceOrReadingTheAppFollows() throws {
     for water in try waters() {
       for rule in (water.rules ?? []) + (water.predatorRules ?? []) {
         guard let note = rule.note else { continue }
