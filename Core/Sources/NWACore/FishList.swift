@@ -4,13 +4,14 @@ extension WaterSheet {
   /// What may be kept at the Water on the day.
   public struct FishList: Equatable, Sendable {
     public let title: String
-    /// What the tables alone don't say about the fish of this Water, such as where
-    /// the sources disagree.
-    public let note: String?
     /// First the species in Closed season on the day, and then those that may not
     /// be kept at all, the sizes, the daily limits and the species that have to be
     /// taken out, as far as there are any.
     public let tables: [FishTable]
+    /// What the tables alone don't say about the fish of this Water, such as where
+    /// the sources disagree. It stands below them, so that the Closed seasons come
+    /// first.
+    public let note: String?
   }
 
   /// One thing that the list says about several species.
@@ -34,13 +35,13 @@ extension WaterSheet.FishList {
   init?(_ shown: WaterAtMoment) {
     guard let species = shown.species else { return nil }
     title = "Fische"
-    note = shown.water.fish?.note
     let others: [WaterSheet.FishTable] = [
       .notToBeKept(of: species), .sizes(of: species), .dailyLimits(of: species),
       .toBeTakenOut(of: species),
     ]
     tables =
       [.closedSeasons(of: species, at: shown.moment)] + others.filter { !$0.lines.isEmpty }
+    note = shown.water.fish?.note
   }
 }
 

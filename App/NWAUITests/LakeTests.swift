@@ -46,10 +46,21 @@ final class LakeTests: XCTestCase {
 
     let title = app.staticTexts["Tiefenkarte"]
     scroll(to: title, in: app)
-    for text in ["Hecht, 55 bis 80 cm", "Karpfen, 1", "Immer entnehmen"] {
+    let note =
+      "Auf dem Schild am See stehen noch 3 Karpfen pro Tag. Die App folgt der neueren Nachricht."
+    for text in ["Hecht, 55 bis 80 cm", "Karpfen, 1", "Immer entnehmen", note] {
       XCTAssertTrue(app.staticTexts[text].isHittable, text)
       XCTAssertLessThan(app.staticTexts[text].frame.minY, title.frame.minY, text)
     }
+    XCTAssertGreaterThan(
+      app.staticTexts[note].frame.minY, app.staticTexts["Immer entnehmen"].frame.maxY)
+    // VoiceOver reads them in this order.
+    let order = [
+      "In der Schonzeit", "Mindest- und Höchstmaße", "Höchstens pro Tag", "Immer entnehmen", note,
+      "Tiefenkarte",
+    ]
+    XCTAssertEqual(
+      app.staticTexts.allElementsBoundByIndex.map(\.label).filter(order.contains), order)
     screenshot("17-sizes-and-daily-limits")
 
     let small = app.buttons["Tiefenkarte: Mustersee"]
