@@ -3024,6 +3024,13 @@
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=727&gewaess=still"
             },
             {
+              "text": "An Laichschongebieten ist das Angeln verboten. Es zählen die Schilder am See.",
+              "kind": "ban",
+              "onSite": true,
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf",
+              "note": "Ein älteres Gewässerporträt der NWA nennt das schmale Ende des Sees als Laichschongebiet. Die Seite des Gewässers und der Erlaubnisschein vom Dezember 2025 nennen keines. Ob es dort noch eines gibt, ist nicht geklärt. Die App folgt dem neueren Erlaubnisschein und zeigt diesen Teil des Sees nicht als gesperrt."
+            },
+            {
               "text": "Köder- und Futterboote sind erlaubt.",
               "kind": "boats",
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=727&gewaess=still"

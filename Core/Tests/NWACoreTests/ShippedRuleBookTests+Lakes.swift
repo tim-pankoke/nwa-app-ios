@@ -25,18 +25,23 @@ extension ShippedRuleBookTests {
 
   /// It is not settled whether there still is one, so no Stretch is closed.
   @Test(
-    "a lake where only an older portrait names a spawning ground has one On-site Rule and is open all year",
-    arguments: [530, 731])
+    "a lake where only an older portrait names a spawning ground has an On-site Rule on it and is open all year",
+    arguments: [530, 727, 731])
   func aSpawningGroundThatOnlyAnOlderPortraitNames(number: Int) throws {
     let lake = try water(number)
+    let rules = try #require(lake.rules).filter { $0.text.contains("Laichschongebiet") }
 
     expect(
-      try #require(lake.rules),
-      toHoldAllYearAs: [(.ban, "An Laichschongebieten ist das Angeln verboten.")],
+      rules, toHoldAllYearAs: [(.ban, "An Laichschongebieten ist das Angeln verboten.")],
       signs: ["An Laichschongebieten ist das Angeln verboten."])
-    #expect(lake.rules?.first?.text.contains("Schilder am See") == true)
+    #expect(rules.first?.text.contains("Schilder am See") == true)
     #expect(lake.stretches == [])
     try expectOpenAllYear(number)
+  }
+
+  @Test(arguments: [530, 731])
+  func theRuleOnSpawningGroundsIsTheOnlyOneOfTheseLakes(number: Int) throws {
+    #expect(try water(number).rules?.count == 1)
   }
 
   private func expectOpenAllYear(
@@ -166,18 +171,6 @@ extension ShippedRuleBookTests {
     #expect(there.statusReport?.status == .open)
   }
 
-  /// Only the signs there tell the days.
-  @Test func onHuntingDaysASignClosesAllOfTheStockumerSee() throws {
-    let bans = try #require(try water(770).rules).filter { $0.kind == .ban && $0.isOnSite }
-
-    #expect(bans.count == 1)
-    #expect(bans.first?.text.hasPrefix("Kein Angeln an Jagdtagen") == true)
-    #expect(bans.first?.text.contains("Schilder") == true)
-    #expect(bans.first?.periods == [])
-    #expect(bans.first?.weekdays == [])
-    #expect(bans.first?.stretches == [])
-  }
-
   /// No source says exactly where the parts of these three begin and end, unlike the
   /// sketches of the Rubbenbruchsee, the large Heidesee and the Linner See.
   @Test func thePartsThatNoSketchShowsAreApproximate() throws {
@@ -194,24 +187,24 @@ extension ShippedRuleBookTests {
     #expect(marked.description.contains("Keine Skizze der NWA"))
   }
 
-  /// No source says where they are, so the Rule is for the whole Water and leaves its
-  /// Status open.
+  /// No source says where the closed parts of 727 and 760 are, or which days are hunting
+  /// days at 770, so the Rule is for the whole Water and leaves its Status open.
   @Test(
-    "a closed part that only signs show is an On-site Rule",
+    "what only signs show as closed is an On-site Rule",
     arguments: [
-      (727, ["Einzelne Strecken sind gesperrt", "abbrechen", "Schilder"]),
-      (760, ["Gemeinde Recke", "gesperrt", "Schilder der NWA"]),
+      (727, "Einzelne Strecken sind gesperrt", ["abbrechen", "Schilder"]),
+      (760, "Der Teil, der der Gemeinde Recke gehört, ist gesperrt.", ["Schilder der NWA"]),
+      (770, "Kein Angeln an Jagdtagen", ["Schilder"]),
     ])
-  func aClosedPartThatOnlySignsShow(number: Int, words: [String]) throws {
-    let bans = try #require(try water(number).rules).filter { $0.kind == .ban }
-    let ban = try #require(bans.first)
+  func whatOnlySignsShowAsClosed(number: Int, start: String, words: [String]) throws {
+    let bans = try #require(try water(number).rules).filter {
+      $0.kind == .ban && $0.text.hasPrefix(start)
+    }
 
-    #expect(bans.count == 1)
-    #expect(ban.isOnSite)
-    #expect(ban.stretches == [])
-    #expect(ban.periods.isEmpty && ban.weekdays.isEmpty && !ban.isAtNight)
-    for word in words { #expect(ban.text.contains(word), "\(word)") }
-    #expect(try water(number, at: "2027-06-15T12:00:00+02:00").statusReport?.status == .open)
+    expect(bans, toHoldAllYearAs: [(.ban, start)], signs: [start])
+    #expect(bans.first?.stretches == [])
+    for word in words { #expect(bans.first?.text.contains(word) == true, "\(word)") }
+    try expectOpenAllYear(number)
   }
 
   @Test func atTheRubbenbruchseeSignsShowTheReleasedPlaces() throws {
@@ -453,7 +446,10 @@ extension ShippedRuleBookTests {
   @Test(
     "a Rule on which the sources disagree says which one it follows",
     arguments: [
-      (530, "An Laichschongebieten", ["ganze Nordufer"] + spawningGroundOfAPortrait),
+      (
+        530, "An Laichschongebieten",
+        ["ganze Nordufer", "keinen Teil des Sees als gesperrt"] + spawningGroundOfAPortrait
+      ),
       (
         540, "Angeln verboten.",
         ["Sonnenuntergang als Anfang und als Ende", "Erlaubnisschein vom Dezember 2025"]
@@ -466,7 +462,14 @@ extension ShippedRuleBookTests {
         721, "Der Stellplatz am Südufer",
         ["Skizze", "keinen Schlüssel", "neueren", "2. Dezember 2026"]
       ),
-      (731, "An Laichschongebieten", ["ersten Parkplatz"] + spawningGroundOfAPortrait),
+      (
+        727, "An Laichschongebieten",
+        ["schmale Ende", "diesen Teil des Sees nicht als gesperrt"] + spawningGroundOfAPortrait
+      ),
+      (
+        731, "An Laichschongebieten",
+        ["ersten Parkplatz", "keinen Teil des Sees als gesperrt"] + spawningGroundOfAPortrait
+      ),
       (
         740, "Wenn Schilder",
         ["Mai bis September", "15. Mai bis 15. September", "strengeren", "25. Mai 2025"]
@@ -510,7 +513,7 @@ extension ShippedRuleBookTests {
 
   private static let spawningGroundOfAPortrait = [
     "älteres Gewässerporträt", "Erlaubnisschein vom Dezember 2025", "nennen keines",
-    "nicht geklärt", "keinen Teil des Sees als gesperrt",
+    "nicht geklärt",
   ]
   private static let olderLeaflet = [
     "2012", "1. September bis 31. Dezember", "Erlaubnisschein vom Dezember 2025",
