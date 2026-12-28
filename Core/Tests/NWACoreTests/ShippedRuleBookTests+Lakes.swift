@@ -2,10 +2,58 @@ import Foundation
 import NWACore
 import Testing
 
-// The eight lakes with parts of their own, with seasons for boats or with hunting
-// days, in the Rule book that ships with the app.
+// The lakes and ponds in the Rule book that ships with the app.
 
 extension ShippedRuleBookTests {
+  @Test func theRulesOfEveryStillWaterAreEntered() throws {
+    #expect(try stillWaters().filter { $0.rules == nil }.map(\.number) == [])
+  }
+
+  /// Neither the page of these nor the Permit names a Rule.
+  @Test func fourStillWatersHaveNoRulesOfTheirOwn() throws {
+    let withoutRules = try stillWaters().filter { $0.rules == [] }
+
+    #expect(withoutRules.map(\.number) == [520, 730, 745, 780])
+    for water in withoutRules { try expectOpenAllYear(water.number) }
+  }
+
+  /// Its page names no Rule, and the Permit has the symbol of a key beside its name.
+  @Test func theHaseteichNeedsAKeyAndHasNoOtherRule() throws {
+    expect(try #require(try water(149).rules), toHoldAllYearAs: [Self.needsAKey])
+    try expectOpenAllYear(149)
+  }
+
+  /// It is not settled whether there still is one, so no Stretch is closed.
+  @Test(
+    "a lake where only an older portrait names a spawning ground has an On-site Rule on it and is open all year",
+    arguments: [530, 727, 731])
+  func aSpawningGroundThatOnlyAnOlderPortraitNames(number: Int) throws {
+    let lake = try water(number)
+    let rules = try #require(lake.rules).filter { $0.text.contains("Laichschongebiet") }
+
+    expect(
+      rules, toHoldAllYearAs: [(.ban, "An Laichschongebieten ist das Angeln verboten.")],
+      signs: ["An Laichschongebieten ist das Angeln verboten."])
+    #expect(rules.first?.text.contains("Schilder am See") == true)
+    #expect(lake.stretches == [])
+    try expectOpenAllYear(number)
+  }
+
+  @Test(arguments: [530, 731])
+  func theRuleOnSpawningGroundsIsTheOnlyOneOfTheseLakes(number: Int) throws {
+    #expect(try water(number).rules?.count == 1)
+  }
+
+  private func expectOpenAllYear(
+    _ number: Int, sourceLocation: SourceLocation = #_sourceLocation
+  ) throws {
+    let report = try #require(
+      try water(number, at: "2027-01-01T00:00:00+01:00").statusReport,
+      sourceLocation: sourceLocation)
+    #expect(report.status == .open, "\(number)", sourceLocation: sourceLocation)
+    #expect(report.nextChange == nil, "\(number)", sourceLocation: sourceLocation)
+  }
+
   // MARK: The Alfsee
 
   /// The numbers are those of the club. By the US Naval Observatory the sun rises at
@@ -104,10 +152,12 @@ extension ShippedRuleBookTests {
   @Test(
     "a part of the lake is closed all year, and the rest is open",
     arguments: [
+      (560, ["Angelstrecke am Westufer", "Übriges Ufer"], [.open, .closed]),
       (720, ["Markierte Angelstrecken", "Übriges Ufer"], [.open, .closed]),
       (721, ["Markierte Angelstrecken", "Übriges Ufer"], [.open, .closed]),
       (748, ["Flachwasserzone", "Übriger See"], [.closed, .open]),
       (770, ["Markierter Teil am Ost- und Südufer", "Übriges Ufer"], [.open, .closed]),
+      (775, ["Laichschongebiet", "Übriger Teich"], [.closed, .open]),
     ] as [(Int, [String], [Status])],
     throughTheYear)
   func aLakeWithAClosedShore(
@@ -121,32 +171,48 @@ extension ShippedRuleBookTests {
     #expect(there.statusReport?.status == .open)
   }
 
-  /// Only the signs there tell the days.
-  @Test func onHuntingDaysASignClosesAllOfTheStockumerSee() throws {
-    let bans = try #require(try water(770).rules).filter { $0.kind == .ban && $0.isOnSite }
-
-    #expect(bans.count == 1)
-    #expect(bans.first?.text.hasPrefix("Kein Angeln an Jagdtagen") == true)
-    #expect(bans.first?.text.contains("Schilder") == true)
-    #expect(bans.first?.periods == [])
-    #expect(bans.first?.weekdays == [])
-    #expect(bans.first?.stretches == [])
-  }
-
-  /// No source says exactly where the marked parts of these two begin and end, unlike
-  /// the sketch of the large Heidesee and the one of the Linner See.
-  @Test func theMarkedPartsThatNoSketchShowsAreApproximate() throws {
-    let approximate = try [505, 720, 721, 740, 748, 770].filter { number in
+  /// No source says exactly where the parts of these three begin and end, unlike the
+  /// sketches of the Rubbenbruchsee, the large Heidesee and the Linner See.
+  @Test func thePartsThatNoSketchShowsAreApproximate() throws {
+    let approximate = try [505, 560, 720, 721, 740, 748, 770, 775].filter { number in
       try water(number).stretches.contains(where: \.hasApproximateEnd)
     }
 
-    #expect(approximate == [720, 770])
+    #expect(approximate == [720, 770, 775])
   }
 
   @Test func theSmallHeideseeSaysThatNoSketchShowsItsMarkedParts() throws {
     let marked = try #require(try water(720).stretches.first)
 
     #expect(marked.description.contains("Keine Skizze der NWA"))
+  }
+
+  /// No source says where the closed parts of 727 and 760 are, or which days are hunting
+  /// days at 770, so the Rule is for the whole Water and leaves its Status open.
+  @Test(
+    "what only signs show as closed is an On-site Rule",
+    arguments: [
+      (727, "Einzelne Strecken sind gesperrt", ["abbrechen", "Schilder"]),
+      (760, "Der Teil, der der Gemeinde Recke gehört, ist gesperrt.", ["Schilder der NWA"]),
+      (770, "Kein Angeln an Jagdtagen", ["Schilder"]),
+    ])
+  func whatOnlySignsShowAsClosed(number: Int, start: String, words: [String]) throws {
+    let bans = try #require(try water(number).rules).filter {
+      $0.kind == .ban && $0.text.hasPrefix(start)
+    }
+
+    expect(bans, toHoldAllYearAs: [(.ban, start)], signs: [start])
+    #expect(bans.first?.stretches == [])
+    for word in words { #expect(bans.first?.text.contains(word) == true, "\(word)") }
+    try expectOpenAllYear(number)
+  }
+
+  @Test func atTheRubbenbruchseeSignsShowTheReleasedPlaces() throws {
+    let onSite = try #require(try water(560).rules).filter(\.isOnSite)
+
+    #expect(onSite.map(\.kind) == [.other])
+    #expect(onSite.first?.stretches == ["Angelstrecke am Westufer"])
+    #expect(onSite.first?.text.contains("Vereinszeitschrift „NWA-Nachrichten“") == true)
   }
 
   // MARK: Boats
@@ -204,21 +270,6 @@ extension ShippedRuleBookTests {
     #expect(report.nextChange == nil)
   }
 
-  @Test(
-    "bait boats are allowed at six of the lakes",
-    arguments: [
-      (505, "Keine Köder- und Futterboote."), (720, "Keine Köder- und Futterboote."),
-      (721, "Köder- und Futterboote sind erlaubt."), (740, "Köder- und Futterboote sind erlaubt."),
-      (748, "Köder- und Futterboote sind erlaubt."), (755, "Köder- und Futterboote sind erlaubt."),
-      (765, "Köder- und Futterboote sind erlaubt."), (770, "Köder- und Futterboote sind erlaubt."),
-    ])
-  func baitBoats(number: Int, text: String) throws {
-    let rules = try #require(try water(number).rules).filter { $0.text.contains(text) }
-
-    #expect(rules.map(\.kind) == [.boats])
-    #expect(rules.first?.periods == [])
-  }
-
   // MARK: What else the sources say
 
   @Test(
@@ -229,7 +280,8 @@ extension ShippedRuleBookTests {
         [
           (.other, "Am Reservebecken neben dem Alfsee ist das Angeln verboten"),
           (.other, "Schilder zeigen, wo die Abschnitte"), (.rodsAndBait, "Nicht vorfüttern"),
-          (.boats, "Nur vom Ufer aus angeln."), (.access, "Den See nicht betreten"),
+          (.boats, "Nur vom Ufer aus angeln. Keine Köder- und Futterboote."),
+          (.access, "Den See nicht betreten"),
           (.access, "Überlaufschwelle und Ausgleichsbauwerk"),
           (.access, "Unbefestigte Flächen außerhalb der Abschnitte"),
           (.access, "Für die Zufahrt gelten eigene Schilder."),
@@ -237,6 +289,24 @@ extension ShippedRuleBookTests {
           (.other, "Keine Pflanzen und keine gebietsfremden Fische"),
         ]
       ),
+      (
+        540,
+        [
+          (.rodsAndBait, "Höchstens 2 Ruten mit beliebigem zulässigem Köder, oder nur 1 Spinnrute"),
+          (.rodsAndBait, "Keine Boilies, weder als Köder noch zum Anfüttern."),
+        ]
+      ),
+      (550, [baitBoatsAreAllowed]),
+      (
+        560,
+        [
+          (.other, "Schilder der NWA zeigen die freigegebenen Stellen."),
+          (.other, "Höchstens 20 Personen dürfen hier zugleich angeln."), baitBoatsAreAllowed,
+          (.access, "Nicht mit dem Auto bis an den See fahren."),
+        ]
+      ),
+      (710, [baitBoatsAreAllowed]),
+      (711, [baitBoatsAreAllowed]),
       (
         720,
         [
@@ -251,16 +321,22 @@ extension ShippedRuleBookTests {
         [
           (.access, "Dieses Ufer nicht betreten."),
           (.other, "Schilder zeigen, wo die erlaubten Strecken"),
-          (.boats, "Köder- und Futterboote sind erlaubt."),
+          baitBoatsAreAllowed,
         ] + theWayToBothHeideseen + [
           (.access, "Für einige Parkplätze wird ein Schlüssel gebraucht."),
           (.access, "Der Stellplatz am Südufer"),
         ] + atBothHeideseen
       ),
       (
+        725,
+        [(.boats, "Keine Köder- und Futterboote, auch keine anderen Modellboote."), needsAKey]
+      ),
+      (727, [baitBoatsAreAllowed, parkOnTheLakesGrounds, needsAKey]),
+      (728, [parkOnTheLakesGrounds, needsAKey]),
+      (
         740,
         [
-          (.boats, "Köder- und Futterboote sind erlaubt."), (.boats, "Auf einem Boot"),
+          baitBoatsAreAllowed, (.boats, "Auf einem Boot"),
           (.access, "Zufahrt nur über die Langelager Straße."), needsAKey,
         ]
       ),
@@ -269,29 +345,44 @@ extension ShippedRuleBookTests {
         [
           (.access, "Die Flachwasserzone nicht betreten"),
           (.boats, "Boote und Belly-Boote dürfen nicht in die Flachwasserzone."),
-          (.boats, "Köder- und Futterboote sind erlaubt."), (.boats, "Auf einem Boot"),
+          baitBoatsAreAllowed, (.boats, "Auf einem Boot"),
           (.other, "Der kleine Teich im Nordosten"), needsAKey,
         ]
       ),
       (
         755,
         [
-          (.boats, "Köder- und Futterboote sind erlaubt."), (.boats, "Auf einem Boot"),
+          baitBoatsAreAllowed, (.boats, "Auf einem Boot"),
           (.access, "Den Weg nur bis zum Sperrschild befahren."), needsAKey,
+        ]
+      ),
+      (
+        760,
+        [
+          (.rodsAndBait, "Nur mit Maden und Würmern anfüttern."),
+          (.rodsAndBait, "Beim Köder am Haken macht dieses Gewässer keine Einschränkung"),
         ]
       ),
       (
         765,
         [
           (.boats, "Außer Belly-Booten sind keine Boote"),
-          (.boats, "Köder- und Futterboote sind erlaubt."),
+          baitBoatsAreAllowed,
         ]
       ),
       (
         770,
         [
-          (.other, "Schilder der NWA zeigen"), (.boats, "Köder- und Futterboote sind erlaubt."),
+          (.other, "Schilder der NWA zeigen"), baitBoatsAreAllowed,
           (.access, "Der See ist nur durch das Osttor"), needsAKey,
+        ]
+      ),
+      (
+        775,
+        [
+          (.other, "Keine Angelzelte."), (.other, "Vorsicht, Lebensgefahr"),
+          (.access, "Auf dem Teichgelände nicht mit Kraftfahrzeugen fahren."),
+          (.access, "Beim Parken Platz"), needsAKey,
         ]
       ),
     ] as [(Int, [(RuleKind, String)])])
@@ -305,7 +396,8 @@ extension ShippedRuleBookTests {
 
   private static let signsAtTheLakes: Set = [
     "Schilder zeigen, wo die Abschnitte", "Schilder zeigen, wo die erlaubten Strecken",
-    "Schilder der NWA zeigen", "Für die Zufahrt gelten eigene Schilder.",
+    "Schilder der NWA zeigen", "Schilder der NWA zeigen die freigegebenen Stellen.",
+    "Für die Zufahrt gelten eigene Schilder.",
     "Auf den Dämmen und Weiden",
   ]
   private static let theWayToBothHeideseen: [(RuleKind, String)] = [
@@ -319,6 +411,12 @@ extension ShippedRuleBookTests {
   ]
   private static let needsAKey: (RuleKind, String) = (
     .access, "Für den Zugang wird ein Schlüssel gebraucht."
+  )
+  private static let baitBoatsAreAllowed: (RuleKind, String) = (
+    .boats, "Köder- und Futterboote sind erlaubt."
+  )
+  private static let parkOnTheLakesGrounds: (RuleKind, String) = (
+    .access, "Nur auf dem eingezäunten Seegelände parken."
   )
 
   /// The barrier in front of it is locked, and the way ends there.
@@ -348,12 +446,29 @@ extension ShippedRuleBookTests {
   @Test(
     "a Rule on which the sources disagree says which one it follows",
     arguments: [
+      (
+        530, "An Laichschongebieten",
+        ["ganze Nordufer", "keinen Teil des Sees als gesperrt"] + spawningGroundOfAPortrait
+      ),
+      (
+        540, "Angeln verboten.",
+        ["Sonnenuntergang als Anfang und als Ende", "Erlaubnisschein vom Dezember 2025"]
+      ),
+      (560, "Angeln verboten.", ["2008", "100 m", "Landspitze", "neueren Skizze", "strengeren"]),
       (720, "Keine Köder- und Futterboote.", ["Erlaubnisschein vom Dezember 2025", "strengeren"]),
       (720, "Zufahrt nur", ["Skizze", "Eckholtweg", "strengeren"]),
       (721, "Zufahrt nur", ["Skizze", "Eckholtweg", "strengeren", "2. Dezember 2026"]),
       (
         721, "Der Stellplatz am Südufer",
         ["Skizze", "keinen Schlüssel", "neueren", "2. Dezember 2026"]
+      ),
+      (
+        727, "An Laichschongebieten",
+        ["schmale Ende", "diesen Teil des Sees nicht als gesperrt"] + spawningGroundOfAPortrait
+      ),
+      (
+        731, "An Laichschongebieten",
+        ["ersten Parkplatz", "keinen Teil des Sees als gesperrt"] + spawningGroundOfAPortrait
       ),
       (
         740, "Wenn Schilder",
@@ -368,6 +483,14 @@ extension ShippedRuleBookTests {
       (755, "Boote und Belly-Boote sind nur", olderLeaflet),
       (748, "Angeln verboten.", ["Weisung", "30. April 2018", "strengeren"]),
       (
+        760, "Nur mit Maden und Würmern anfüttern.",
+        ["Lebendköder", "Erlaubnisschein vom Dezember 2025", "strengeren"]
+      ),
+      (
+        775, "Angeln verboten.",
+        ["8. August 2025", "Laichschongebiet", "Erlaubnisschein vom Dezember 2025", "strengeren"]
+      ),
+      (
         765, "Belly-Boote sind nur", ["Erlaubnisschein vom Dezember 2025", "16. Mai", "strengeren"]
       ),
     ])
@@ -379,6 +502,19 @@ extension ShippedRuleBookTests {
     for word in words { #expect(note.contains(word), "\(word)") }
   }
 
+  /// The sources disagree on lures only while the Predator Rule holds, which has the note.
+  @Test func atTheReckerTeichTheRuleOnLuresLeavesTheirDatesToThePredatorRule() throws {
+    let rules = try #require(try water(760).rules).filter { $0.text.contains("Kunstköder") }
+
+    #expect(rules.count == 1)
+    #expect(rules.first?.text.contains("schonzeit") == false)
+    #expect(rules.first?.note == nil)
+  }
+
+  private static let spawningGroundOfAPortrait = [
+    "älteres Gewässerporträt", "Erlaubnisschein vom Dezember 2025", "nennen keines",
+    "nicht geklärt",
+  ]
   private static let olderLeaflet = [
     "2012", "1. September bis 31. Dezember", "Erlaubnisschein vom Dezember 2025",
   ]
@@ -388,16 +524,18 @@ extension ShippedRuleBookTests {
   @MainActor @Test func thePinsOfTheLakesWhereSignsDecideTooCarryASign() throws {
     let noon = try Date("2027-06-15T12:00:00+02:00", strategy: .iso8601)
     let map = MapModel(launch: .invented(with: try RuleBookDocument.shippedData(), now: { noon }))
-    let pins = map.pins.filter { Self.lakes.contains($0.number) }
+    let numbers = try stillWaters().map(\.number)
+    let pins = map.pins.filter { numbers.contains($0.number) }
 
-    #expect(pins.count == Self.lakes.count)
-    #expect(pins.filter(\.hasOnSiteRule).map(\.number) == [505, 720, 721, 740, 770])
+    #expect(pins.count == numbers.count)
+    #expect(
+      pins.filter(\.hasOnSiteRule).map(\.number) == [
+        505, 530, 560, 720, 721, 727, 731, 740, 760, 770,
+      ])
     #expect(
       pins.first { $0.number == 770 }?.accessibilityLabel
         == "770 Stockumer See, Stillgewässer, Frei, Schilder beachten")
   }
-
-  private static let lakes = [505, 720, 721, 740, 748, 755, 765, 770]
 
   /// Directions lead to the Place. The shores are points of OpenStreetMap's outlines:
   /// one where fishing is allowed, and the closest one where it is closed all year.
@@ -409,6 +547,11 @@ extension ShippedRuleBookTests {
         505, [[52.4899, 7.98536], [52.48878, 7.98417], [52.48687, 7.9831]],
         [[52.49198, 7.96745], [52.48629, 7.9676], [52.47969, 7.96784]]
       ),
+      // The released stretch, and the shore beyond its northern end.
+      (
+        560, [[52.2859, 7.98849], [52.28443, 7.98929], [52.28269, 7.99034]],
+        [[52.286, 7.98841], [52.286, 7.98825], [52.28577, 7.98769]]
+      ),
       // The shore along the Schierloher Weg, and the spawning ground opposite it.
       (
         721, [[52.09495, 8.03614], [52.09595, 8.03642], [52.09685, 8.03649]],
@@ -419,7 +562,12 @@ extension ShippedRuleBookTests {
         770, [[52.26031, 8.16168], [52.25935, 8.16203], [52.25913, 8.16191]],
         [[52.26082, 8.15988], [52.26079, 8.16082], [52.26078, 8.16125]]
       ),
-    ])
+      // The eastern shore, and the south-western corner with the spawning ground.
+      (
+        775, [[52.40739, 8.47718], [52.40729, 8.47706], [52.40669, 8.47711]],
+        [[52.40604, 8.47609], [52.406, 8.4756]]
+      ),
+    ] as [(Int, [[Double]], [[Double]])])
   func thePlaceOfALakeLiesAtAnOpenShore(
     number: Int, open: [[Double]], closed: [[Double]]
   ) throws {

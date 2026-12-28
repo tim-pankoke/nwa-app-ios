@@ -19,7 +19,7 @@ public struct RuleBookDocument: Equatable, Sendable {
       + "Core/Sources/NWACore/Resources/\(fileName)")!
 
   /// Tells a later document from an older one: each change of the document
-  /// raises it by one.
+  /// raises it to one above the version on `main`.
   public let version: Int
   public let ruleBooks: [RuleBook]
   /// The Lines of the rivers, for every Season.

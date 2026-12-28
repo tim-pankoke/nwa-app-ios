@@ -3,7 +3,7 @@ import NWACore
 import Testing
 
 /// The Rule book that ships with the app: its document is valid, and holds the
-/// club's Waters where they are, with the Rules entered so far.
+/// club's Waters where they are, with their Rules.
 @Suite("The Rule book that ships with the app")
 struct ShippedRuleBookTests {
   /// Records one issue per fault, which names the Water, so that `make check`
@@ -22,7 +22,7 @@ struct ShippedRuleBookTests {
     let waters = try waters()
 
     #expect(waters.count == 60)
-    #expect(waters.count { $0.kind == .still } == 30)
+    #expect(try stillWaters().count == 30)
     #expect(waters.count { $0.kind == .river } == 23)
     #expect(
       waters.filter { $0.kind == .canal }.map(\.number) == [300, 301, 302, 303, 304, 400, 401])
@@ -157,10 +157,11 @@ struct ShippedRuleBookTests {
 
   /// By the US Naval Observatory the sun rises there from 5:05 to 5:06 and sets
   /// from 21:55 to 21:56 on 21 June, and on 21 December from 8:36 to 8:38 and
-  /// from 16:16 to 16:17. The moments are two minutes off.
+  /// from 16:16 to 16:17. The Lordsee lies between the others. The moments are two
+  /// minutes off.
   @Test(
-    "at the Riesenfoot and the ponds at Schlichthorst and Dalum the night is closed all year",
-    arguments: [506, 732, 734, 735],
+    "at the Riesenfoot, the Lordsee and the ponds at Schlichthorst and Dalum the night is closed all year",
+    arguments: [506, 540, 732, 734, 735],
     [
       ("2027-01-01T00:00:00+01:00", Status.closed),
       ("2027-06-21T05:03:00+02:00", .closed), ("2027-06-21T05:08:00+02:00", .open),
@@ -330,6 +331,8 @@ struct ShippedRuleBookTests {
   }
 
   func waters() throws -> [Water] { try ruleBook().waters }
+
+  func stillWaters() throws -> [Water] { try waters().filter { $0.kind == .still } }
 
   func report(on number: Int, at moment: String) throws -> StatusReport {
     try #require(try water(number, at: moment).statusReport)

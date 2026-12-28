@@ -30,7 +30,7 @@ What holds at a water on a day is put together from up to four places:
 
 The tables of closed seasons, sizes and catch limits are scanned pictures in the PDFs, without text.
 
-The PDF of the still waters also marks some waters with symbols, which a text export of it leaves out. A key stands for one that the club's office hands out, says the PDF "Gewässerordnung". The three Dalumer Teiche (734, 735, 736) have it, and their pages do not mention it. So have 721, 740, 748, 755 and 770, whose pages do not mention it either. Where bait boats are allowed, a water has the symbol of one: of the eight lakes below, 721, 740, 748, 755, 765 and 770.
+The PDFs of the waters also mark some with symbols, which a text export of them leaves out. A key stands for one that the club's office hands out, says the PDF "Gewässerordnung". The three Dalumer Teiche (734, 735, 736) have it, and their pages do not mention it. So have 149, 721, 725, 727, 728, 740, 748, 755, 770 and 775, whose pages do not mention it either. Where bait boats are allowed, a water has the symbol of one: 550, 560, 710, 711, 721, 727, 740, 748, 755, 765 and 770.
 
 ## The fish
 
@@ -56,11 +56,11 @@ Read again on 2026-12-27: the scanned tables of the four PDFs "Schonzeiten", "Mi
 | One bank of the river | Hunte 152: the east bank from 1 July to 31 October, the west bank in three sections with three periods; Nette 171: the left bank between two points closed from 15 October to 1 June; Hase 142: the bank on the side of the manor, which its sketch names as the left one, closed from October to December; Nonnenbach 180: the right bank alone, which only the PDF says |
 | A closed section | Hunte: around the weir "An der Oelmühle"; Hase 143: along the railway; Recker Aa 112: several, which only its sketch and the signs show, with fishing from the north bank alone at one place |
 | Numbered sections | Alfsee: sections 1 to 6 |
-| Marked parts of the shore alone | both Heideseen (720, 721); Stockumer See: on the east and south shore |
+| Marked parts of the shore alone | both Heideseen (720, 721); Stockumer See: on the east and south shore; Rubbenbruchsee (560): about 400 m of the west shore |
 | A part of a lake for part of the year | Kronensee: the bathing bay from 15 May to 15 September; Linner See: no boats in its right-hand part until 30 June |
 | A season for boats | Kronensee, Linner See and Niedringhaussee: 16 May to 31 January; Schleptruper See: belly boats alone |
 | Gear, bait, tents, boats, parking | many still waters |
-| Only a sign on site says so | hunting days at the Stockumer See, folding signs at the Kronensee, "note the signs" |
+| Only a sign on site says so | hunting days at the Stockumer See, folding signs at the Kronensee, closed parts of the Horstmerschsee (727) and the Recker Teiche (760), "note the signs"; the spawning grounds that only older portraits name (530, 731) |
 
 The last kind cannot be computed from a date. The exact ends of closed sections are often only in a sketch or on a sign.
 
@@ -81,7 +81,7 @@ The last kind cannot be computed from a date. The exact ends of closed sections 
 - Where a stretch begins and ends is in the club's text and sketches, by bridges, streets and distances. It has to be placed by hand, once per stretch.
 - How the stretches were placed is below.
 - The old app has a point for each water, and lines only for 6 canal stretches.
-- Compared with OpenStreetMap on 2026-12-27, all but 4 of these points lie on their water. 149 lies in the Hase beside the pond, 180 below the end of its 650 m, 303 and 304 beside the canal. That of 125 lies on it, but in the part that the app closes all year, so the app has the bridge of the K 149 below the Mammutsee instead. Those of 505, 721 and 770 lie on their lake, but nearest to a shore that is closed all year, so the app has a point off the open one: Abschnitt 4 at the Alfsee, the south-western shore at the large Heidesee, and the eastern shore at the Stockumer See. The club's page of 560 links to the point of 506.
+- Compared with OpenStreetMap on 2026-12-27, all but 4 of these points lie on their water. 149 lies in the Hase beside the pond, 180 below the end of its 650 m, 303 and 304 beside the canal. That of 125 lies on it, but in the part that the app closes all year, so the app has the bridge of the K 149 below the Mammutsee instead. Those of 505, 721 and 770 lie on their lake, but nearest to a shore that is closed all year, so the app has a point off the open one: Abschnitt 4 at the Alfsee, the south-western shore at the large Heidesee, and the eastern shore at the Stockumer See. That of 560 lies off the northern end of the stretch where fishing is allowed, so the app has one off its middle. The club's page of 560 links to the point of 506.
 - Two waters cross the state border: 144 begins in North Rhine-Westphalia and ends in Lower Saxony, where its point is, and 301, whose point is in North Rhine-Westphalia, continues into Lower Saxony.
 
 ### The ends of the stretches
@@ -367,6 +367,70 @@ What the sources leave open, or say differently:
 - **748**: the page does not mention the shallow zone. The board's order of 30 April 2018 makes it a spawning ground and forbids to enter it, and the "Gewässerordnung" forbids fishing at such a place.
 - **765**: the page starts the season on 16 June, both PDFs of December 2025 on 16 May. The page has no date. The Web Archive's copies have 1 July to 31 December until May 2024, and the present dates by 17 June 2026, so it is open which one is newer. The app follows the page, the stricter source, until the User or the Permit of 2027 settles it.
 - **770**: the sketch forbids the north shore. How far the marked part reaches, only the signs tell, so its ends are approximate.
+
+## The rules of the other 22 lakes and ponds
+
+As version 12 of the Rule book has them. All were compared on 2026-12-27 with their pages and the PDFs of December 2025: the entries of the [still waters](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf) ("PDF" below), which has all but 149, those of the [rivers](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512fliessgewaesser.pdf) ("rivers PDF"), which has 149, and the ["Gewässerordnung"](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf). So were the sketches, which 149, 506, 735 and 736 don't have, the portraits of 520, 530, 560, 727, 730, 731 and 775, the board's orders, and the news items [374](https://www.nwaev.de/index.php?section=artikel&id=374) and [395](https://www.nwaev.de/index.php?section=artikel&id=395). The pages and the three PDFs were the same on 2026-12-28. "None of its own" means that neither the page nor the PDF names one; the general rules of the permit hold there all the same.
+
+| Water | Rules | From |
+| --- | --- | --- |
+| 149 Haseteich Gehrde | A key | rivers PDF, by its symbol; the page names no rule |
+| 506 Riesenfoot | Closed at night all year | page and PDF |
+| 506 | At most 2 rods; no boilies, neither as bait nor as groundbait | page and PDF |
+| 506 | No tents, only an umbrella | page and PDF |
+| 506 | Access: at walking pace on the service road along the feeder; no driving inside the gates beside the pond | page and PDF |
+| 520 Holstenteich | None of its own | page and PDF |
+| 530 Kiesekampsee | On site: no fishing at spawning grounds, and the signs at the lake count | "Gewässerordnung"; an older portrait names a spawning ground here, page and PDF name none |
+| 540 Lordsee | Closed at night all year | PDF; the page gives sunset for both ends of the night |
+| 540 | At most 2 rods, or 1 spinning rod or 1 fly rod alone; no boilies, neither as bait nor as groundbait | page and PDF |
+| 540 | No carp may be kept | page and PDF |
+| 540 | Each Wels has to be taken out | PDF |
+| 550 Mammutsee | Bait boats are allowed | page and PDF |
+| 560 Rubbenbruchsee | About 400 m of the west shore alone; the rest is closed all year | news 395, of 12 June 2026, and sketch |
+| 560 | On site: signs show the released places; the club's magazine has notices too | page and PDF |
+| 560 | At most 20 people fish at once | page and PDF |
+| 560 | Bait boats are allowed | page and PDF |
+| 560 | Access: no cars up to the lake | news 395 |
+| 710, 711 Buschmannseen | Bait boats are allowed | page and PDF |
+| 725 Hengemühlensee | No model boats, for any purpose | page; the PDF has no symbol of one |
+| 725 | A key | PDF, by its symbol |
+| 727 Horstmerschsee | On site: parts are closed, since the bank can break off | page and PDF |
+| 727 | On site: no fishing at spawning grounds, and the signs at the lake count | "Gewässerordnung"; an older portrait names a spawning ground here, page and PDF name none |
+| 727 | Bait boats are allowed | page and PDF |
+| 727, 728 | Access: park on the fenced grounds of the lake alone | page and PDF |
+| 727, 728 | A key | PDF, by its symbol |
+| 730 Kellinghaussee | None of its own | page and PDF |
+| 731 Hollesee | On site: no fishing at spawning grounds, and the signs at the lake count | "Gewässerordnung"; an older portrait names a spawning ground here, page and PDF name none |
+| 732 Schlichthorster Teich 1 | Closed at night all year | page and PDF |
+| 732 | At most 1 rod; no boilies, neither as bait nor as groundbait; no tents, only an umbrella | page and PDF |
+| 734, 735 Dalumer Teiche 1 and 2 | Closed at night all year | page and PDF |
+| 734, 735 | At most 2 rods, and not in both ponds at once; no tents, only an umbrella | page and PDF |
+| 734, 735 | No fishing at the small pond (736) and at the biotope beside the ponds | page and PDF |
+| 734, 735 | A key | PDF, by its symbol |
+| 734, 735, 736 | Crayfish that are not native may not be targeted; a Signalkrebs or Kamberkrebs caught as bycatch has to be taken out | the board's order [92](https://www.nwaev.de/index.php?section=weisu&id=92), of 26 November 2025; on bycatch, the app's reading of it (The fish) |
+| 736 Dalumer Teich 3 | Closed all year, as is the biotope beside the ponds | page and PDF |
+| 745 Larbergsee | None of its own | page and PDF |
+| 760 Recker Teiche | On site: the part that belongs to the municipality of Recke is closed | page and PDF |
+| 760 | Only maggots and worms as groundbait; any bait on the hook, lures too | PDF; the page allows live bait as groundbait |
+| 775 Mehner Teich | The spawning ground in the south-west is closed all year | news 374, of 8 August 2025, with the "Gewässerordnung" on spawning grounds |
+| 775 | 1 carp and 1 tench a day | page and PDF |
+| 775 | No tents, only an umbrella; danger to life by a power line and by banks that can break off | page and PDF |
+| 775 | Access: no motor vehicles on the grounds; park out of the way of the farmers | page and PDF |
+| 775 | A key | PDF, by its symbol, and news 374 |
+| 780 Niedermarker See | None of its own | page and PDF |
+
+What the sources leave open, or say differently:
+
+- **149**: its page names no rule, and the text of its entry in the rivers PDF only says where it lies. The key is the symbol beside its name there, on page 2 in the right column, the same one as at 725 and 727 in the PDF of the still waters. A text export leaves it out, so look at the page itself. It is the only rule, and one on access, so the app shows the pond as open all year.
+- **530, 731**: neither page nor PDF names a rule. Their portraits, to which the pages link, each name a spawning ground: the whole north shore of 530 (the text has catches of 2003, the file is of 2007), and at 731 the part beside the first car park (issue 4/2010). The "Gewässerordnung" forbids to fish at a spawning ground. No newer source says whether these two still are some, unlike at 775, where the news of August 2025 does. So each has one rule on site, with a note that says so, and no closed stretch: both lakes stay open, with the sign on the pin. The User decided this on 2026-12-28. Whether the two still exist is a question for the club, and its answer would change the rule.
+- **540**: only the PDF has the Wels, and it asks to follow the news for changes. The fish are in the Rule book as the lake's own.
+- **560**: the page and the PDF speak of released places without saying where. The sketch, a file of January 2024, has them from the headland in the middle of the west shore to a point about 120 m before the lake's southern end. The news of June 2026 gives about 400 m of 3,500 m, and says that the city refused places on the east shore, boats and the way to the lake by car. A portrait of 2008 has the stretch go on for about 100 m beyond the headland. The app follows the sketch, the newer and stricter source, with a note.
+- **727**: no source shows the closed parts. The portrait (issue 1/2011) names a spawning ground at the narrow end of the lake, beside a field of water lilies. It has that end run to the north-west, which must be a slip: in the club's sketch the narrow end with the lilies is in the south-west, and so it is in [OpenStreetMap's outline](https://www.openstreetmap.org/way/905033249), at about 52.2035, 7.7053. The page and the PDF don't name the spawning ground, so it is as unsettled as those of 530 and 731, and the app has the same rule on site with a note, beside the one on the closed parts. What the User decided was about 530 and 731; that 727 follows them is still for the User to confirm.
+- **736**: the PDF has the symbol of a key here too. The app leaves it out, since nobody may fish there.
+- **760**: the sketch does not show the part of the municipality. What the sources say on lures, without a word on the general rule on predators, is above (The fish). The app says so in the note on that rule alone.
+- **775**: the news calls the spawning ground a ditch that is silted up and has to be restored. The portrait, of 2007 or before, has a wooden bridge at its beginning. The page, the PDF and the sketch don't mention it. The app follows the news, the stricter source, as it does with the board's order at 748, and marks the end as approximate.
+- **506, 732, 734, 735, 736**: compared once more, without a difference.
+- The "Gewässerordnung" forbids bait boats at every water without their symbol. The app says so only where a water's page speaks of them.
 
 ## The news
 

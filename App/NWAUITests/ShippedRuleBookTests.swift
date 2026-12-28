@@ -29,11 +29,12 @@ final class ShippedRuleBookTests: XCTestCase {
         XCTAssertTrue(app.frame.contains(pin.frame), pin.label)
       }
     }
-    // A closed, an open and a grey pin, and one with the sign of an On-site Rule.
+    // A closed and an open pin, one of a Water without Rules of its own, and one with
+    // the sign of an On-site Rule.
     for pin in [
       "736 Dalumer Teich 3 (kleiner), Stillgewässer, Gesperrt",
       "145 Tiefe Hase, Fließgewässer, Frei",
-      "530 Kiesekampsee, Stillgewässer, Status unbekannt",
+      "520 Holstenteich bei Ankum, Stillgewässer, Frei",
       "112 Recker Aa, Fließgewässer, Frei, Schilder beachten",
     ] {
       XCTAssertTrue(app.buttons[pin].exists, pin)
