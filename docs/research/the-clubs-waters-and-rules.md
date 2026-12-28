@@ -60,7 +60,7 @@ Read again on 2026-12-27: the scanned tables of the four PDFs "Schonzeiten", "Mi
 | A part of a lake for part of the year | Kronensee: the bathing bay from 15 May to 15 September; Linner See: no boats in its right-hand part until 30 June |
 | A season for boats | Kronensee, Linner See and Niedringhaussee: 16 May to 31 January; Schleptruper See: belly boats alone |
 | Gear, bait, tents, boats, parking | many still waters |
-| Only a sign on site says so | hunting days at the Stockumer See, folding signs at the Kronensee, closed parts of the Horstmerschsee (727) and the Recker Teiche (760), "note the signs" |
+| Only a sign on site says so | hunting days at the Stockumer See, folding signs at the Kronensee, closed parts of the Horstmerschsee (727) and the Recker Teiche (760), "note the signs"; the spawning grounds that only older portraits name (530, 731) |
 
 The last kind cannot be computed from a date. The exact ends of closed sections are often only in a sketch or on a sign.
 
@@ -370,7 +370,7 @@ What the sources leave open, or say differently:
 
 ## The rules of the other 22 lakes and ponds
 
-As version 12 of the Rule book has them. All were compared on 2026-12-27 with their pages and the PDFs of December 2025: the entries of the [still waters](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf) ("PDF" below), which has all but 149, those of the [rivers](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512fliessgewaesser.pdf) ("rivers PDF"), which has 149, and the ["Gewässerordnung"](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf). So were the sketches, which 149, 506, 735 and 736 don't have, the portraits of 520, 530, 560, 727, 730, 731 and 775, the board's orders, and the news items [374](https://www.nwaev.de/index.php?section=artikel&id=374) and [395](https://www.nwaev.de/index.php?section=artikel&id=395). "None of its own" means that neither the page nor the PDF names one; the general rules of the permit hold there all the same.
+As version 12 of the Rule book has them. All were compared on 2026-12-27 with their pages and the PDFs of December 2025: the entries of the [still waters](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf) ("PDF" below), which has all but 149, those of the [rivers](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512fliessgewaesser.pdf) ("rivers PDF"), which has 149, and the ["Gewässerordnung"](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf). So were the sketches, which 149, 506, 735 and 736 don't have, the portraits of 520, 530, 560, 727, 730, 731 and 775, the board's orders, and the news items [374](https://www.nwaev.de/index.php?section=artikel&id=374) and [395](https://www.nwaev.de/index.php?section=artikel&id=395). The pages and the three PDFs were the same on 2026-12-28. "None of its own" means that neither the page nor the PDF names one; the general rules of the permit hold there all the same.
 
 | Water | Rules | From |
 | --- | --- | --- |
@@ -380,7 +380,7 @@ As version 12 of the Rule book has them. All were compared on 2026-12-27 with th
 | 506 | No tents, only an umbrella | page and PDF |
 | 506 | Access: at walking pace on the service road along the feeder; no driving inside the gates beside the pond | page and PDF |
 | 520 Holstenteich | None of its own | page and PDF |
-| 530 Kiesekampsee | None of its own | page and PDF |
+| 530 Kiesekampsee | On site: no fishing at spawning grounds, and the signs at the lake count | "Gewässerordnung"; an older portrait names a spawning ground here, page and PDF name none |
 | 540 Lordsee | Closed at night all year | PDF; the page gives sunset for both ends of the night |
 | 540 | At most 2 rods, or 1 spinning rod or 1 fly rod alone; no boilies, neither as bait nor as groundbait | page and PDF |
 | 540 | No carp may be kept | page and PDF |
@@ -399,7 +399,7 @@ As version 12 of the Rule book has them. All were compared on 2026-12-27 with th
 | 727, 728 | Access: park on the fenced grounds of the lake alone | page and PDF |
 | 727, 728 | A key | PDF, by its symbol |
 | 730 Kellinghaussee | None of its own | page and PDF |
-| 731 Hollesee | None of its own | page and PDF |
+| 731 Hollesee | On site: no fishing at spawning grounds, and the signs at the lake count | "Gewässerordnung"; an older portrait names a spawning ground here, page and PDF name none |
 | 732 Schlichthorster Teich 1 | Closed at night all year | page and PDF |
 | 732 | At most 1 rod; no boilies, neither as bait nor as groundbait; no tents, only an umbrella | page and PDF |
 | 734, 735 Dalumer Teiche 1 and 2 | Closed at night all year | page and PDF |
@@ -420,10 +420,10 @@ As version 12 of the Rule book has them. All were compared on 2026-12-27 with th
 What the sources leave open, or say differently:
 
 - **149**: its page names no rule, and the text of its entry in the rivers PDF only says where it lies. The key is the symbol beside its name there, on page 2 in the right column, the same one as at 725 and 727 in the PDF of the still waters. A text export leaves it out, so look at the page itself. It is the only rule, and one on access, so the app shows the pond as open all year.
-- **530, 731**: open for the User. The app has no rule for them, since neither page nor PDF names one, and so shows the whole lake as open. Their portraits, to which the pages link, each name a spawning ground: the whole north shore of 530 (the text has catches of 2003, the file is of 2007), and at 731 the part beside the first car park (issue 4/2010). The "Gewässerordnung" forbids to fish at a spawning ground. No newer source says whether these two still are some, unlike at 775, where the news of August 2025 does. So the User has to ask the club or look at the signs there, and a closed stretch with a note, as at 775, would follow.
+- **530, 731**: neither page nor PDF names a rule. Their portraits, to which the pages link, each name a spawning ground: the whole north shore of 530 (the text has catches of 2003, the file is of 2007), and at 731 the part beside the first car park (issue 4/2010). The "Gewässerordnung" forbids to fish at a spawning ground. No newer source says whether these two still are some, unlike at 775, where the news of August 2025 does. So each has one rule on site, with a note that says so, and no closed stretch: both lakes stay open, with the sign on the pin. The User decided this on 2026-12-28. Whether the two still exist is a question for the club, and its answer would change the rule.
 - **540**: only the PDF has the Wels, and it asks to follow the news for changes. The fish are in the Rule book as the lake's own.
 - **560**: the page and the PDF speak of released places without saying where. The sketch, a file of January 2024, has them from the headland in the middle of the west shore to a point about 120 m before the lake's southern end. The news of June 2026 gives about 400 m of 3,500 m, and says that the city refused places on the east shore, boats and the way to the lake by car. A portrait of 2008 has the stretch go on for about 100 m beyond the headland. The app follows the sketch, the newer and stricter source, with a note.
-- **727**: no source shows the closed parts. The portrait (issue 1/2011) names a spawning ground at the narrow end of the lake, in the north-west. The page and the PDF don't, so it is as open as at 530 and 731, though the signs for the closed parts may cover it.
+- **727**: no source shows the closed parts. The portrait (issue 1/2011) names a spawning ground at the narrow end of the lake, in the north-west. The page and the PDF don't, so it is as unsettled as those of 530 and 731. The app does not name it: its rule on site refers to the signs for the closed parts, which may cover it.
 - **736**: the PDF has the symbol of a key here too. The app leaves it out, since nobody may fish there.
 - **760**: the sketch does not show the part of the municipality. What the sources say on lures, without a word on the general rule on predators, is above (The fish). The app says so in the note on that rule alone.
 - **775**: the news calls the spawning ground a ditch that is silted up and has to be restored. The portrait, of 2007 or before, has a wooden bridge at its beginning. The page, the PDF and the sketch don't mention it. The app follows the news, the stricter source, as it does with the board's order at 748, and marks the end as approximate.

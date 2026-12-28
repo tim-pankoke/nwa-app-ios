@@ -34,7 +34,7 @@ final class ShippedRuleBookTests: XCTestCase {
     for pin in [
       "736 Dalumer Teich 3 (kleiner), Stillgewässer, Gesperrt",
       "145 Tiefe Hase, Fließgewässer, Frei",
-      "530 Kiesekampsee, Stillgewässer, Frei",
+      "520 Holstenteich bei Ankum, Stillgewässer, Frei",
       "112 Recker Aa, Fließgewässer, Frei, Schilder beachten",
     ] {
       XCTAssertTrue(app.buttons[pin].exists, pin)

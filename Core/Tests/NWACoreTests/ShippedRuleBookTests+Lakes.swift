@@ -10,10 +10,10 @@ extension ShippedRuleBookTests {
   }
 
   /// Neither the page of these nor the Permit names a Rule.
-  @Test func sixStillWatersHaveNoRulesOfTheirOwn() throws {
+  @Test func fourStillWatersHaveNoRulesOfTheirOwn() throws {
     let withoutRules = try stillWaters().filter { $0.rules == [] }
 
-    #expect(withoutRules.map(\.number) == [520, 530, 730, 731, 745, 780])
+    #expect(withoutRules.map(\.number) == [520, 730, 745, 780])
     for water in withoutRules { try expectOpenAllYear(water.number) }
   }
 
@@ -21,6 +21,22 @@ extension ShippedRuleBookTests {
   @Test func theHaseteichNeedsAKeyAndHasNoOtherRule() throws {
     expect(try #require(try water(149).rules), toHoldAllYearAs: [Self.needsAKey])
     try expectOpenAllYear(149)
+  }
+
+  /// It is not settled whether there still is one, so no Stretch is closed.
+  @Test(
+    "a lake where only an older portrait names a spawning ground has one On-site Rule and is open all year",
+    arguments: [530, 731])
+  func aSpawningGroundThatOnlyAnOlderPortraitNames(number: Int) throws {
+    let lake = try water(number)
+
+    expect(
+      try #require(lake.rules),
+      toHoldAllYearAs: [(.ban, "An Laichschongebieten ist das Angeln verboten.")],
+      signs: ["An Laichschongebieten ist das Angeln verboten."])
+    #expect(lake.rules?.first?.text.contains("Schilder am See") == true)
+    #expect(lake.stretches == [])
+    try expectOpenAllYear(number)
   }
 
   private func expectOpenAllYear(
@@ -449,6 +465,7 @@ extension ShippedRuleBookTests {
   @Test(
     "a Rule on which the sources disagree says which one it follows",
     arguments: [
+      (530, "An Laichschongebieten", ["ganze Nordufer"] + spawningGroundOfAPortrait),
       (
         540, "Angeln verboten.",
         ["Sonnenuntergang als Anfang und als Ende", "Erlaubnisschein vom Dezember 2025"]
@@ -461,6 +478,7 @@ extension ShippedRuleBookTests {
         721, "Der Stellplatz am Südufer",
         ["Skizze", "keinen Schlüssel", "neueren", "2. Dezember 2026"]
       ),
+      (731, "An Laichschongebieten", ["ersten Parkplatz"] + spawningGroundOfAPortrait),
       (
         740, "Wenn Schilder",
         ["Mai bis September", "15. Mai bis 15. September", "strengeren", "25. Mai 2025"]
@@ -502,6 +520,10 @@ extension ShippedRuleBookTests {
     #expect(rules.first?.note == nil)
   }
 
+  private static let spawningGroundOfAPortrait = [
+    "älteres Gewässerporträt", "Erlaubnisschein vom Dezember 2025", "nennen keines",
+    "nicht geklärt", "keinen Teil des Sees als gesperrt",
+  ]
   private static let olderLeaflet = [
     "2012", "1. September bis 31. Dezember", "Erlaubnisschein vom Dezember 2025",
   ]
@@ -516,7 +538,9 @@ extension ShippedRuleBookTests {
 
     #expect(pins.count == numbers.count)
     #expect(
-      pins.filter(\.hasOnSiteRule).map(\.number) == [505, 560, 720, 721, 727, 740, 760, 770])
+      pins.filter(\.hasOnSiteRule).map(\.number) == [
+        505, 530, 560, 720, 721, 727, 731, 740, 760, 770,
+      ])
     #expect(
       pins.first { $0.number == 770 }?.accessibilityLabel
         == "770 Stockumer See, Stillgewässer, Frei, Schilder beachten")

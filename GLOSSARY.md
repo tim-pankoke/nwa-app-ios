@@ -86,6 +86,10 @@ A **Species** that the User has caught without setting out to. At some **Waters*
 **On-site Rule** (Regel vor Ort):
 A **Rule** that depends on what a sign or a person at the **Water** says, such as a closure on hunting days, so that no date decides whether it holds.
 
+**Spawning ground** (Laichschongebiet, in a **Board order** also Laichschonbezirk):
+A part of a **Water** that is kept for fish to spawn, and at which the **Permit** forbids to fish. One that the club names today lies in a **Stretch** that is **Closed** all year. Where only an older source names one, and it is not settled whether there still is one, an **On-site Rule** refers to the signs.
+_Avoid_: **Closed season**, which is that of a **Species**
+
 **Closed season** (Schonzeit):
 The part of the year in which a **Species** may not be caught, or all of it. It can differ by the state a **Water** lies in, and a Water can have one of its own.
 _Avoid_: Ban, which is a **Rule** that forbids fishing as such
