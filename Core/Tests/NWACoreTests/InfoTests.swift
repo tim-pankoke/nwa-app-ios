@@ -87,24 +87,40 @@ struct InfoTests {
     #expect(data.links.isEmpty)
   }
 
-  /// What the page says of the data has to hold for the code. `WebNetworkTests` shows
-  /// that the adapter loads from the two hosts alone, and without cookies.
+  /// What the page says of the data has to hold for the code. This finds the calls it
+  /// knows, and no others. `WebNetworkTests` shows that the adapter loads from the two
+  /// hosts alone, and without cookies.
   @Test(
     "the code does nothing else with the data",
     arguments: [
       // It loads through its one adapter.
-      (["URLSession", "NWConnection", "AsyncImage", "WebKit"], ["WebNetwork.swift"]),
+      (
+        ["URLSession", "NWConnection", "NetworkConnection", "AsyncImage", "WebKit"],
+        ["Core/Sources/NWACore/WebNetwork.swift"]
+      ),
+      // These load from the web too, given such an address. Here they read files alone.
+      (
+        ["Data(contentsOf:", "String(contentsOf:", "XMLParser(contentsOf:"],
+        ["Core/Sources/NWACore/KeptFiles.swift", "Core/Sources/NWACore/RuleBookDocument.swift"]
+      ),
       // It tracks nobody, and measures nothing.
       (["AppTrackingTransparency", "AdSupport", "AdServices", "MetricKit", "ForVendor"], []),
-      // It reads no location.
-      (["startUpdatingLocation", "requestLocation(", "CLLocationUpdate", "CLMonitor"], []),
+      // It reads no location. A `CLLocationManager` alone does not: it also asks for the
+      // permission to show the location on Apple's map.
+      (
+        [
+          "startUpdatingLocation", "requestLocation(", "didUpdateLocations", "startMonitoring",
+          "CLLocationUpdate", "CLMonitor",
+        ], []
+      ),
     ])
   func theCodeDoesNothingElse(with calls: [String], butIn files: [String]) throws {
     let sources = try Repo.appSources()
-    try #require(sources["NWAApp.swift"] != nil && sources["Info.swift"] != nil)
+    try #require(sources["App/NWA/NWAApp.swift"] != nil)
+    try #require(sources["Core/Sources/NWACore/Info.swift"] != nil)
 
     let using = sources.filter { source in calls.contains { source.value.contains($0) } }
-    #expect(using.map(\.key) == files)
+    #expect(using.keys.sorted() == files)
   }
 
   /// A package of others could do more than the page says.
