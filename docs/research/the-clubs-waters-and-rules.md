@@ -255,7 +255,7 @@ Placed in the same way on 2026-12-27, on the ways with a `waterway` and the name
 
 Where an end is only in a sketch, the sketch was fitted to OpenStreetMap's course of the river and the end read off. Measured for four of the sketches, such a fit is off by 4 to 8 m on the water on average.
 
-An end is marked as approximate where only a sketch, OpenStreetMap or an aerial image shows it, where the text gives it as "about" so many metres or doesn't say from where, and where the sources differ on it. A stretch with such an end is approximate in the Rule book, also where the end is at a bridge or where the river parts: no text confirms it, so the signs count there. The descriptions in the Rule book give some of these ends by their distance from a bridge, measured along the river's line.
+An end is marked as approximate where only a sketch, OpenStreetMap or an aerial image shows it, where the text gives it as "about" so many metres or doesn't say from where, and where the sources differ on it. A stretch with such an end is approximate in the Rule book, also where the end is at a bridge, at a weir or where the river parts: no text confirms the end, or the sources differ on it, so the signs count there. The descriptions in the Rule book give some of these ends by their distance from a bridge, measured along the river's line.
 
 Their rules, as version 13 of the Rule book has them, with "none of its own" as at the streams. "General rules" are the [PDF of the permit's general rules](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf) of December 2025. All were compared with the pages and the PDFs on 2026-12-27.
 
