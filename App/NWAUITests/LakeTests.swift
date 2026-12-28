@@ -1,7 +1,8 @@
 import XCTest
 
 /// The journey to a lake, its fish and its Depth map while the Predator Rule holds, on
-/// the invented Rule book and with a Depth map drawn by code.
+/// the invented Rule book, with a Depth map drawn by code and without the permission for
+/// the User's location. It ends on the map in the largest text.
 final class LakeTests: XCTestCase {
   override func setUp() {
     continueAfterFailure = false
@@ -17,6 +18,7 @@ final class LakeTests: XCTestCase {
     app.launchArguments += try InventedAnswers.launchArguments([
       InventedRuleBook.depthMap: depthMap()
     ])
+    app.resetAuthorizationStatus(for: .location)
     app.launch()
 
     let pin = app.buttons["590 Mustersee, Stillgewässer, Frei"]
@@ -25,9 +27,16 @@ final class LakeTests: XCTestCase {
     XCTAssertTrue(
       app.staticTexts["An den meisten Gewässern gilt bis 10. Mai: \(rule)"].isHittable)
     XCTAssertTrue(pin.isHittable)
-    try app.performAccessibilityAudit(for: .dynamicType)
+    let audits: XCUIAccessibilityAuditType = [
+      .dynamicType, .hitRegion, .sufficientElementDescription,
+    ]
+    try app.performAccessibilityAudit(for: audits) { issue in
+      // Apple's own link on its map is small.
+      issue.element?.label == "Rechtl. Informationen"
+    }
     screenshot("14-notice-on-lures")
 
+    refuseTheLocation(in: app)
     pin.tap()
     XCTAssertTrue(
       app.staticTexts["Unabhängig davon gilt bis 12. Mai: \(rule)"].waitForExistence(timeout: 10))
@@ -75,6 +84,57 @@ final class LakeTests: XCTestCase {
     app.navigationBars["Tiefenkarte"].buttons["Schließen"].tap()
     XCTAssertTrue(large.waitForNonExistence(timeout: 10))
     XCTAssertTrue(small.isHittable, "the sheet is gone")
+
+    showTheMapInTheLargestText(in: app)
+  }
+
+  /// Refuses the User's location once the app asks for it, without which the rest of the
+  /// journey works.
+  @MainActor
+  private func refuseTheLocation(in app: XCUIApplication) {
+    let button = app.buttons["Eigenen Standort zeigen"]
+    let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    let question = system.alerts.firstMatch
+    XCTAssertFalse(question.exists, "the app asks before a tap on the button")
+    button.tap()
+    XCTAssertTrue(question.waitForExistence(timeout: 10))
+    screenshot("27-question-for-the-location")
+    question.buttons.element(boundBy: question.buttons.count - 1).tap()
+    XCTAssertTrue(question.waitForNonExistence(timeout: 10))
+
+    button.tap()
+    XCTAssertTrue(app.alerts["Der Standort ist nicht erlaubt"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.alerts.buttons["Einstellungen öffnen"].exists)
+    screenshot("28-where-to-allow-the-location")
+    app.alerts.buttons["OK"].tap()
+  }
+
+  /// Launches the app once more, since a test can set the size of the text only then. The
+  /// notice is at its greatest height, where its text scrolls, and leaves the least room
+  /// for the buttons and the pins.
+  @MainActor
+  private func showTheMapInTheLargestText(in app: XCUIApplication) {
+    app.launchArguments += [
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+    ]
+    app.launch()
+
+    let pins = [
+      "590 Mustersee, Stillgewässer, Frei", "190 Musterbach, Fließgewässer, Gesperrt",
+    ].map { app.buttons[$0] }
+    XCTAssertTrue(pins[0].waitForExistence(timeout: 30))
+    let day = app.buttons["Heute"]
+    XCTAssertTrue(day.isHittable)
+    XCTAssertGreaterThan(day.frame.height, 60, "the text is not the largest")
+    for name in [
+      "Gewässer suchen", "Zum Satellitenbild wechseln", "Eigenen Standort zeigen", "Info",
+    ] {
+      let button = app.buttons[name]
+      XCTAssertTrue(button.isHittable, name)
+      XCTAssertEqual(button.frame.height, 44, accuracy: 1, "\(name) has grown over the map")
+    }
+    XCTAssertTrue(pins.allSatisfy(\.isHittable))
+    screenshot("34-map-in-the-largest-text")
   }
 
   /// An invented lake with its depths, from the red shore to the blue middle.

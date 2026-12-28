@@ -34,7 +34,7 @@ extension WaterAtMoment {
   /// where the river is too small on the screen.
   func drawnLines(along lines: [Line], at scale: MapScale) -> [DrawnLine] {
     let waterCourses = WaterCourses(of: water, along: lines)
-    guard waterCourses.extent >= Self.shortestRiver * scale.metresPerPoint else { return [] }
+    guard waterCourses.square.width >= Self.shortestRiver * scale.metresPerPoint else { return [] }
     let drawn = partStatuses.flatMap { part, status in
       waterCourses.courses(of: part.stretch)
         // Points closer than a centimetre are one, which has no direction.
@@ -50,14 +50,6 @@ extension WaterAtMoment {
 }
 
 extension WaterCourses {
-  /// How far they reach from north to south or from east to west, whichever is
-  /// farther, in metres.
-  fileprivate var extent: Double {
-    let points = courses.flatMap(\.points)
-    let ranges = [points.map(\.x), points.map(\.y)].map { ($0.max() ?? 0) - ($0.min() ?? 0) }
-    return ranges.max() ?? 0
-  }
-
   /// Where a Stretch lies on them, or all of them where the Water has none.
   fileprivate func courses(of stretch: Stretch?) -> [Course] {
     guard let stretch else { return courses }

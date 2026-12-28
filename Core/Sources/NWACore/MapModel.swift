@@ -26,10 +26,20 @@ public final class MapModel {
   /// The day that all of it is for.
   public private(set) var shownDay: ShownDay?
   /// The sheet of the Water that is open, or none.
-  public private(set) var openSheet: WaterSheet?
+  public private(set) var openSheet: WaterSheet? {
+    didSet { if openSheet == nil { staysAboveTheSheet = false } }
+  }
+  /// Whether the map keeps what it shows above the open sheet: once it has moved to a
+  /// Water from the search or to the User's location, until the sheet closes. A tap that
+  /// opens a Water leaves the map where it is.
+  public private(set) var staysAboveTheSheet = false
+  public private(set) var kindOfMap: KindOfMap
+  /// Whether north is not at the top, by a degree or more. The map then has a compass.
+  public private(set) var isTurned = false
 
   @ObservationIgnored private let now: @Sendable () -> Date
   @ObservationIgnored private let latestDocument: LatestDocument
+  @ObservationIgnored private let keptKindOfMap: KeptKindOfMap
   @ObservationIgnored private let depthMaps: ClubsPictures
   @ObservationIgnored private let load = SingleLoad()
   /// What `stayCurrent` waits with for the next turn.
@@ -47,6 +57,8 @@ public final class MapModel {
   public init(launch: Launch) {
     now = launch.seams.now
     latestDocument = LatestDocument(launch: launch)
+    keptKindOfMap = KeptKindOfMap(in: launch.seams.storage)
+    kindOfMap = keptKindOfMap.read()
     depthMaps = ClubsPictures(
       network: launch.seams.network, kept: KeptDepthMaps(in: launch.seams.storage))
     document = latestDocument.atLaunch
@@ -156,11 +168,20 @@ public final class MapModel {
     updateLines()
   }
 
+  /// Takes in where the top of the map points to, in degrees from north.
+  public func turn(to heading: Double) { isTurned = (1...359).contains(heading) }
+
   private func updateLines() {
     guard let document, let scale else { return }
     lines = waters.flatMap { water in
       water.drawnLines(along: document.lines(of: water.water), at: scale)
     }
+  }
+
+  /// The notice for a text of that size. In a much larger one it gives way while the map
+  /// stays above a sheet, or it would leave no room there. The sheet has its own.
+  public func notice(inAMuchLargerText isMuchLarger: Bool) -> Notice? {
+    isMuchLarger && staysAboveTheSheet ? nil : notice
   }
 
   /// Whom the map has to name for its lines, while it shows any.
@@ -204,6 +225,19 @@ public final class MapModel {
       .water(number, at: moment, among: document.ruleBooks).map(WaterSheet.init)
   }
 
+  /// Opens a Water that the search has found, and gives the part of the map to go to. It
+  /// is none where the Water is no longer there, since new Rules have come.
+  public func goTo(_ number: Int) -> MapRegion? {
+    guard let document, let water = waters.first(where: { $0.water.number == number })?.water
+    else { return nil }
+    open(number)
+    staysAboveTheSheet = true
+    return MapRegion(for: water, along: document.lines(of: water))
+  }
+
+  /// Takes in that the map moves to the User's location, which only the map knows.
+  public func goToTheUsersLocation() { staysAboveTheSheet = openSheet != nil }
+
   /// What loads the Depth map of the open sheet.
   public func depthMapModel(for depthMap: WaterSheet.DepthMap) -> DepthMapModel {
     DepthMapModel(at: depthMap.address, pictures: depthMaps)
@@ -216,6 +250,12 @@ public final class MapModel {
 
   /// Closes the Water that is open.
   public func close() { openSheet = nil }
+
+  /// Switches between the map and the satellite view, also for the next launches.
+  public func switchKindOfMap() {
+    kindOfMap = kindOfMap.other
+    keptKindOfMap.keep(kindOfMap)
+  }
 }
 
 extension MapModel.Notice {

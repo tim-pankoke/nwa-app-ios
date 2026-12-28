@@ -25,8 +25,12 @@ public struct WaterPin: Equatable, Identifiable, Sendable {
 
   public let number: Int
   public let name: String
+  /// The number and the name, such as "505 Alfsee".
+  public let title: String
   public let place: Place
   public let look: Look
+  /// The name of the Status, such as "Frei", or none for a Canal Water, which has none.
+  public let status: String?
   /// Whether the pin carries a small sign, since a sign at the Water decides too.
   public let hasOnSiteRule: Bool
   /// The pin's name for VoiceOver.
@@ -38,12 +42,13 @@ public struct WaterPin: Equatable, Identifiable, Sendable {
     let (water, status) = (shown.water, shown.status)
     number = water.number
     name = water.name
+    title = "\(water.number) \(water.name)"
     place = water.place
     look = Look(status)
+    self.status = status?.name
     hasOnSiteRule = shown.hasOnSiteRule
     accessibilityLabel = [
-      "\(water.number) \(water.name)", water.kind.name, status?.name,
-      hasOnSiteRule ? "Schilder beachten" : nil,
+      title, water.kind.name, status?.name, hasOnSiteRule ? "Schilder beachten" : nil,
     ].compactMap(\.self).joined(separator: ", ")
   }
 }

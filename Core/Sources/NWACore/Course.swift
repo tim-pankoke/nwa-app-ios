@@ -181,6 +181,17 @@ struct WaterCourses {
     courses = lines.map { plane.course(through: $0.points) }
   }
 
+  /// The square around all of them: its middle, and its width in metres, which is how
+  /// far they reach from north to south or from east to west, whichever is farther.
+  /// Without courses it is the Water's place.
+  var square: (middle: SIMD2<Double>, width: Double) {
+    let points = courses.flatMap(\.points)
+    let (x, y) = (points.map(\.x), points.map(\.y))
+    let start = SIMD2(x.min() ?? 0, y.min() ?? 0)
+    let end = SIMD2(x.max() ?? 0, y.max() ?? 0)
+    return ((start + end) / 2, (end - start).max())
+  }
+
   /// The first course that both ends of a Stretch lie on, and the position of each
   /// end on it.
   func find(_ ends: Stretch.Ends) -> (course: Course, from: Double, to: Double)? {

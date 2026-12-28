@@ -263,6 +263,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "NWA";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Damit zeigt die Karte, an welchem Gewässer und an welcher Strecke man gerade ist. Der Standort verlässt nie das Telefon.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -286,6 +287,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "NWA";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Damit zeigt die Karte, an welchem Gewässer und an welcher Strecke man gerade ist. Der Standort verlässt nie das Telefon.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;

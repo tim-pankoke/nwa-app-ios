@@ -31,3 +31,29 @@ extension MapRegion {
     return (lowest - room)...(highest + room)
   }
 }
+
+extension MapRegion {
+  /// How much wider it is than the river it is for, so that the river still is long
+  /// enough on the narrowest iPhone for the map to draw its lines.
+  private static let widthPerRiver = 1.25
+  /// How wide it is in metres for a Water without lines: enough for the larger lakes,
+  /// and for the ways to them.
+  private static let widthWithoutLines = 2000.0
+
+  /// The part of the map to go to for a Water along these Lines of it: around its place
+  /// or the middle of the river, and as wide as the screen. It is half as high, so that it
+  /// fits above the sheet of the Water, and the map shows as much more to the north and
+  /// south as there is room for. It is none at the edge of the globe.
+  init?(for water: Water, along lines: [Line]) {
+    let courses = WaterCourses(of: water, along: lines)
+    let square = courses.square
+    let width = square.width > 0 ? Self.widthPerRiver * square.width : Self.widthWithoutLines
+    let toTheCorner = SIMD2(width / 2, width / 4)
+    guard let southWest = courses.plane.place(square.middle - toTheCorner),
+      let northEast = courses.plane.place(square.middle + toTheCorner)
+    else { return nil }
+    self.init(
+      latitudes: southWest.latitude...northEast.latitude,
+      longitudes: southWest.longitude...northEast.longitude)
+  }
+}

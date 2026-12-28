@@ -409,6 +409,51 @@ struct MapLinesTests {
       ofWaters: [142, 143])
   }
 
+  // MARK: The way from the search
+
+  /// The part of the map it goes to is as wide as the screen, which is 375 points on
+  /// the narrowest iPhone. The rivers run north and east, for 111 m and for 11 km.
+  @Test(arguments: [
+    [[52.4, 8.0], [52.401, 8.0]], [[52.4, 8.0], [52.5, 8.0]], [[52.4, 8.0], [52.4, 8.00164]],
+    [[52.4, 8.0], [52.4, 8.164]], InventedRiver.bending,
+  ])
+  func theMapGoesToARiverSoThatItsLinesShow(course: [[Double]]) throws {
+    let map = try map(ofRiverThrough: course)
+
+    let region = try #require(map.goTo(142))
+    map.zoom(toMetresPerPoint: metres(across: region) / 375)
+
+    #expect(map.lines.map(\.water) == [142])
+  }
+
+  /// Its pin is at the river's upper end.
+  @Test func theMapGoesToTheMiddleOfARiverAndNotToItsPlace() throws {
+    let map = try map(ofRiverThrough: [[52.4, 8.0], [52.41, 8.01], [52.42, 8.0]])
+
+    let region = try #require(map.goTo(142))
+
+    // The river reaches 2224 m north, and the region is a quarter wider.
+    #expect(abs(metres(across: region) - 2780) < 1)
+    #expect(rounded((region.longitudes.lowerBound + region.longitudes.upperBound) / 2) == 8.005)
+    #expect(rounded((region.latitudes.lowerBound + region.latitudes.upperBound) / 2) == 52.41)
+  }
+
+  /// The points of its Line are one, so that it has no length.
+  @Test func theMapGoesToARiverWithoutALengthAsToALake() throws {
+    let map = try map(ofRiverThrough: [[52.4, 8.0], [52.4, 8.0]])
+
+    let region = try #require(map.goTo(142))
+
+    #expect(abs(metres(across: region) - 2000) < 1)
+  }
+
+  /// How wide the region is at the latitude 52.4.
+  private func metres(across region: MapRegion) -> Double {
+    let edges = [region.longitudes.lowerBound, region.longitudes.upperBound]
+      .map { FlatLine.point([52.4, $0]).x }
+    return edges[1] - edges[0]
+  }
+
   // MARK: The rivers
 
   private func river(

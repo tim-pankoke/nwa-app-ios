@@ -1,7 +1,8 @@
 import Foundation
 
 /// What the app takes from outside itself, and the only things that a test
-/// replaces: the clock, the network and the folder it stores in.
+/// replaces: the clock, the network and the folder it stores in. The User's location
+/// is not among them, since only the system's map knows it (`UsersLocation`).
 public struct Seams: Sendable {
   /// The clock: the moment it is.
   public let now: @Sendable () -> Date

@@ -13,7 +13,17 @@ extension XCTestCase {
     waitForRest(of: pins, movedFrom: frames)
   }
 
-  /// Waits while the map glides to its new scale: until the pins have left the
+  /// Closes the sheet of a Water from the search. The map has kept the Water above the
+  /// sheet, and glides down now, unless a zoom or a pan has moved it since.
+  @MainActor
+  func closeTheSheet(over pins: [XCUIElement], in app: XCUIApplication) {
+    let frames = pins.map(\.frame)
+    app.buttons["Schließen"].tap()
+    XCTAssertTrue(app.buttons["Schließen"].waitForNonExistence(timeout: 10))
+    waitForRest(of: pins, movedFrom: frames)
+  }
+
+  /// Waits while the map glides to its new place or scale: until the pins have left the
   /// frames given, and are then in the same place twice in a row.
   @MainActor
   private func waitForRest(of pins: [XCUIElement], movedFrom start: [CGRect]) {
@@ -24,6 +34,6 @@ extension XCTestCase {
       if frames != start, frames == last { return }
       last = frames
     }
-    XCTFail("the map did not come to rest at a new scale")
+    XCTFail("the map did not come to rest at a new place or scale")
   }
 }

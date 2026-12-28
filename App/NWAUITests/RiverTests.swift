@@ -1,7 +1,7 @@
 import XCTest
 
-/// The journey to a river with two Banks by its lines on the map, today and on another
-/// day, on the invented Rule book.
+/// The journey to a river with two Banks by the search and by its lines on the map, today
+/// and on another day, on the invented Rule book.
 final class RiverTests: XCTestCase {
   override func setUp() {
     continueAfterFailure = false
@@ -30,16 +30,24 @@ final class RiverTests: XCTestCase {
     app.buttons["Abbrechen"].tap()
     XCTAssertTrue(app.buttons["Abbrechen"].waitForNonExistence(timeout: 10))
 
-    zoomIn(on: [pin], step: 0, in: app)
-    XCTAssertTrue(credit.waitForExistence(timeout: 10))
+    try findTheRiver(in: app)
+    let whereItIsOpen = app.staticTexts[
+      "Angeln ist nur hier erlaubt: Musterdorf bis Steinbrücke (rechtes Ufer)."]
+    XCTAssertTrue(whereItIsOpen.waitForExistence(timeout: 10))
+    XCTAssertTrue(credit.waitForExistence(timeout: 10), "the map has not moved to its lines")
+    XCTAssertTrue(pin.isHittable, "the sheet covers the river")
+    app.buttons["Zum Satellitenbild wechseln"].tap()
+    XCTAssertTrue(app.buttons["Zur Karte wechseln"].waitForExistence(timeout: 10))
+    screenshot("26-satellite-view")
+    app.buttons["Zur Karte wechseln"].tap()
+
+    closeTheSheet(over: [pin], in: app)
+    XCTAssertFalse(whereItIsOpen.exists)
     XCTAssertTrue(credit.isHittable)
     screenshot("18-river-lines")
-
     // South of the pin, on the line of the left Bank, which is the west one.
     app.coordinate(withNormalizedOffset: .zero)
       .withOffset(CGVector(dx: pin.frame.midX - 15, dy: pin.frame.midY + 110)).tap()
-    let whereItIsOpen = app.staticTexts[
-      "Angeln ist nur hier erlaubt: Musterdorf bis Steinbrücke (rechtes Ufer)."]
     XCTAssertTrue(whereItIsOpen.waitForExistence(timeout: 10))
     XCTAssertTrue(app.staticTexts["Eingeschränkt"].exists)
     XCTAssertTrue(app.staticTexts["Frei ab 1. Juli."].exists)
@@ -85,6 +93,22 @@ final class RiverTests: XCTestCase {
 
     // The fish are between the Rules and the way there.
     scroll(to: app.buttons["Route in Apple Karten"], in: app)
+  }
+
+  /// Finds the river by a part of its name, and opens it from the list.
+  @MainActor
+  private func findTheRiver(in app: XCUIApplication) throws {
+    app.buttons["Gewässer suchen"].tap()
+    let field = app.searchFields["Name oder Nummer"]
+    XCTAssertTrue(field.waitForExistence(timeout: 10))
+    let result = app.buttons["190 Musterbach, Eingeschränkt"]
+    let lake = app.buttons["590 Mustersee, Frei"]
+    XCTAssertTrue(lake.waitForExistence(timeout: 10))
+    field.typeText("RBACH")
+    XCTAssertTrue(lake.waitForNonExistence(timeout: 10))
+    try app.performAccessibilityAudit(for: .dynamicType)
+    screenshot("25-search")
+    result.tap()
   }
 
   /// Picks 12 October over the open sheet, four months after today.

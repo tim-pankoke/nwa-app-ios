@@ -34,6 +34,18 @@ _Avoid_: Side, shore
 What has a **Status** of its own at a **Water**, whose Status follows from those of its Parts: a **Stretch** or, where it is split into its **Banks**, one Bank of it. A Water without Stretches is a single Part.
 _Avoid_: **Place**, which is the Water's point on the map
 
+**Search** (Suche):
+Finds the **Waters** whose name has a text in it, or whose number begins with it, also with the name after the number, such as "505 Alf". A name with an umlaut is found by each of the usual spellings: the Düte by "Düte", "Dute" and "Duete". An umlaut in the text finds only an umlaut, or the same letter written out.
+_Avoid_: Filter, which would hide Waters on the map
+
+**Kind of map** (Karte, Satellitenbild):
+What the pins and the **Lines** lie on: the map, or the satellite view, which shows paths and banks. The User switches it, and the app keeps it.
+_Avoid_: **Kind** alone, which is a Water's; map type, layer
+
+**Location** (Standort):
+Where the User is. The map shows it once the User has tapped its button and allowed it. Only the system's map knows it: the app's own code neither reads, stores nor sends it.
+_Avoid_: **Place**, which is a Water's; position
+
 **Canal Water** (Kanalstrecke):
 A **Water** on a canal, for which the regional association AVN issues the permit and makes the rules, not the club. The app shows no **Rules** for it.
 

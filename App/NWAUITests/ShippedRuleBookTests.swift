@@ -40,10 +40,12 @@ final class ShippedRuleBookTests: XCTestCase {
     }
     screenshot("01-map")
 
+    let place = canal.frame
     canal.tap()
     XCTAssertTrue(app.staticTexts["Hier gelten die Regeln des AVN"].waitForExistence(timeout: 10))
     XCTAssertTrue(app.buttons["Regeln des AVN"].isHittable)
     screenshot("02-canal-water")
+    XCTAssertEqual(canal.frame, place, "the tap has moved the map")
     app.buttons["Schließen"].tap()
     XCTAssertTrue(app.buttons["Schließen"].waitForNonExistence(timeout: 10))
 
