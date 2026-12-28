@@ -449,7 +449,9 @@ struct MapLinesTests {
 
   /// How wide the region is at the latitude 52.4.
   private func metres(across region: MapRegion) -> Double {
-    (region.longitudes.upperBound - region.longitudes.lowerBound) * 67_846
+    let edges = [region.longitudes.lowerBound, region.longitudes.upperBound]
+      .map { FlatLine.point([52.4, $0]).x }
+    return edges[1] - edges[0]
   }
 
   // MARK: The rivers

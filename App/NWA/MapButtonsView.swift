@@ -17,9 +17,7 @@ struct MapButtonsView: View {
     VStack(spacing: 8) {
       button("Gewässer suchen", systemImage: "magnifyingglass", action: search)
       button(
-        kindOfMap.nameOfSwitch,
-        systemImage: kindOfMap == .map ? "globe.europe.africa.fill" : "map.fill",
-        action: switchKindOfMap)
+        kindOfMap.nameOfSwitch, systemImage: kindOfMap.symbolOfSwitch, action: switchKindOfMap)
       button(
         "Eigenen Standort zeigen", systemImage: isLocationOnTheMap ? "location.fill" : "location",
         action: showLocation)

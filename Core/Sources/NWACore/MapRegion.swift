@@ -46,11 +46,11 @@ extension MapRegion {
   /// south as there is room for. It is none at the edge of the globe.
   init?(for water: Water, along lines: [Line]) {
     let courses = WaterCourses(of: water, along: lines)
-    let river = courses.square
-    let width = river.width > 0 ? Self.widthPerRiver * river.width : Self.widthWithoutLines
+    let square = courses.square
+    let width = square.width > 0 ? Self.widthPerRiver * square.width : Self.widthWithoutLines
     let toTheCorner = SIMD2(width / 2, width / 4)
-    guard let southWest = courses.plane.place(river.middle - toTheCorner),
-      let northEast = courses.plane.place(river.middle + toTheCorner)
+    guard let southWest = courses.plane.place(square.middle - toTheCorner),
+      let northEast = courses.plane.place(square.middle + toTheCorner)
     else { return nil }
     self.init(
       latitudes: southWest.latitude...northEast.latitude,

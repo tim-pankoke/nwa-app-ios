@@ -16,6 +16,14 @@ public enum KindOfMap: String, Sendable {
     case .satellite: "Zum Satellitenbild wechseln"
     }
   }
+
+  /// The SF Symbol on that button, for what a tap leads to as well.
+  public var symbolOfSwitch: String {
+    switch other {
+    case .map: "map.fill"
+    case .satellite: "globe.europe.africa.fill"
+    }
+  }
 }
 
 /// The kind of map that the User has switched to last, kept for the next launch.

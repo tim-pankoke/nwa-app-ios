@@ -47,11 +47,12 @@ struct KindOfMapTests {
 
   @Test func itsButtonSaysWhatATapLeadsTo() throws {
     let map = try launchedMap()
-    let toSatellite = map.kindOfMap.nameOfSwitch
-    map.switchKindOfMap()
+    #expect(map.kindOfMap.nameOfSwitch == "Zum Satellitenbild wechseln")
+    #expect(map.kindOfMap.symbolOfSwitch == "globe.europe.africa.fill")
 
-    #expect(toSatellite == "Zum Satellitenbild wechseln")
+    map.switchKindOfMap()
     #expect(map.kindOfMap.nameOfSwitch == "Zur Karte wechseln")
+    #expect(map.kindOfMap.symbolOfSwitch == "map.fill")
   }
 
   /// The map as the app starts with it, each time on the same storage.
