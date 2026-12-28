@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": 12,
+  "version": 13,
   "ruleBooks": [
     {
       "season": 2027,
@@ -3375,6 +3375,11 @@
               "source": "https://www.nwaev.de/index.php?section=weisu&id=19"
             },
             {
+              "text": "Vom Boot oder Belly-Boot aus keine Montagen, keine Köder und kein Futter auslegen. Boote und Belly-Boote dürfen nicht in Schilf oder Röhricht, nicht in gesperrte Teile des Sees und nicht in Laichschongebiete.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf"
+            },
+            {
               "text": "Zufahrt nur über die Langelager Straße.",
               "kind": "access",
               "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf",
@@ -3506,6 +3511,11 @@
               "source": "https://www.nwaev.de/index.php?section=weisu&id=19"
             },
             {
+              "text": "Vom Boot oder Belly-Boot aus keine Montagen, keine Köder und kein Futter auslegen. Boote und Belly-Boote dürfen nicht in Schilf oder Röhricht, nicht in gesperrte Teile des Sees und nicht in Laichschongebiete.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf"
+            },
+            {
               "text": "Der kleine Teich im Nordosten, an der Linner Landstraße, gehört nicht zum Linner See. Dort ist das Angeln verboten.",
               "kind": "other",
               "source": "https://www.nwaev.de/06gewaesser/748/748_skizze.jpg"
@@ -3575,6 +3585,11 @@
               "text": "Auf einem Boot sind höchstens 2 Personen, und nur Mitglieder der NWA angeln. Die Mitgliedsnummer steht auf beiden Seiten so groß, dass man sie vom Ufer aus mit einem Fernglas lesen kann. In der Dämmerung und im Dunkeln ein weißes Licht führen, das von allen Seiten zu sehen ist. Kein Alkohol und keine anderen Rauschmittel. Es gelten sinngemäß die Regeln der Binnenschifffahrt.",
               "kind": "boats",
               "source": "https://www.nwaev.de/index.php?section=weisu&id=19"
+            },
+            {
+              "text": "Vom Boot oder Belly-Boot aus keine Montagen, keine Köder und kein Futter auslegen. Boote und Belly-Boote dürfen nicht in Schilf oder Röhricht, nicht in gesperrte Teile des Sees und nicht in Laichschongebiete.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf"
             },
             {
               "text": "Den Weg nur bis zum Sperrschild befahren.",
@@ -3691,6 +3706,11 @@
               "text": "Köder- und Futterboote sind erlaubt.",
               "kind": "boats",
               "source": "https://www.nwaev.de/index.php?section=gew_einz&nr=765&gewaess=still"
+            },
+            {
+              "text": "Vom Belly-Boot aus keine Montagen, keine Köder und kein Futter auslegen. Belly-Boote dürfen nicht in Schilf oder Röhricht, nicht in gesperrte Teile des Sees und nicht in Laichschongebiete.",
+              "kind": "boats",
+              "source": "https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf"
             }
           ]
         },

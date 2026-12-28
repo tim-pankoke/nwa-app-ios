@@ -317,7 +317,7 @@ What the sources leave open there, and what the app does:
 
 ## The rules of eight lakes
 
-These are the lakes with parts of their own, with seasons for boats or with hunting days, as version 8 of the Rule book has them. All were compared on 2026-12-27 with their pages, their sketches, and three PDFs of December 2025: the entries of the [still waters](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf) ("PDF" below), the [use of boats](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512bootsbenutzung.pdf) ("boats PDF") and the ["Gewässerordnung"](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf). The other sources are the board's orders [19](https://www.nwaev.de/index.php?section=weisu&id=19) and [52](https://www.nwaev.de/index.php?section=weisu&id=52), the news items [369](https://www.nwaev.de/index.php?section=artikel&id=369) and [400](https://www.nwaev.de/index.php?section=artikel&id=400), and the ticker's notice [253](https://www.nwaev.de/index.php?section=tick&id=253).
+These are the lakes with parts of their own, with seasons for boats or with hunting days, as version 13 of the Rule book has them. All were compared on 2026-12-27 with their pages, their sketches, and three PDFs of December 2025: the entries of the [still waters](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512stillgewaesser.pdf) ("PDF" below), the [use of boats](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512bootsbenutzung.pdf) ("boats PDF") and the ["Gewässerordnung"](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/2512gewaesserordnung.pdf). The other sources are the board's orders [19](https://www.nwaev.de/index.php?section=weisu&id=19) and [52](https://www.nwaev.de/index.php?section=weisu&id=52), the news items [369](https://www.nwaev.de/index.php?section=artikel&id=369) and [400](https://www.nwaev.de/index.php?section=artikel&id=400), and the ticker's notice [253](https://www.nwaev.de/index.php?section=tick&id=253). The "Gewässerordnung" was read again on 2026-12-28 for what it forbids on a boat.
 
 | Water | Rules | From |
 | --- | --- | --- |
@@ -353,6 +353,7 @@ These are the lakes with parts of their own, with seasons for boats or with hunt
 | 770 | On site: closed on hunting days, which only the signs tell; signs at the ends of the marked part | page and PDF |
 | 770 | Access through the eastern gate alone; bait boats are allowed | page and PDF |
 | 740, 748, 755 | On a boat: at most 2 persons, members alone fish, the member's number on both sides, a white light in the dark, no alcohol | order 19, of 11 May 2012 |
+| 740, 748, 755, 765 | From a boat or belly boat, at 765 from a belly boat, lay out no rigs, bait or groundbait; they may not enter reeds, closed parts of the water or spawning grounds | "Gewässerordnung", in the column of what is forbidden |
 | 748, 755, 770 | A key | PDF |
 
 What the sources leave open, or say differently:
@@ -364,6 +365,7 @@ What the sources leave open, or say differently:
 - **740, the signs**: page and PDF have them from May to September, the sketch from 15 May to 15 September. The app has the longer time. The news 369, of 25 May 2025, says that the permit forbids fishing at the campsite for the whole bathing season. The PDF of December 2025, which is newer, forbids it only while the signs say so, and the app follows it, with a note.
 - **740, the way in**: the PDF allows the Langelager Straße alone, while the page names a car park there and two at other streets. The app follows the PDF, with a note.
 - **740, 748, 755**: an older [leaflet on boats](https://www.nwaev.de/00/script_datei.php?verz=norm&datei=nwa/nwa-bootsangeln.pdf) still has the season from 1 September to 31 December. Pages and PDFs agree on the newer one.
+- **740, 748, 755, 765, where a boat may not go**: the "Gewässerordnung" names belly boats where it forbids to lay out rigs and bait, but only boats where it keeps them out of reeds, closed parts and spawning grounds. The app takes both for both, the stricter reading.
 - **748**: the page does not mention the shallow zone. The board's order of 30 April 2018 makes it a spawning ground and forbids to enter it, and the "Gewässerordnung" forbids fishing at such a place.
 - **765**: the page starts the season on 16 June, both PDFs of December 2025 on 16 May. The page has no date. The Web Archive's copies have 1 July to 31 December until May 2024, and the present dates by 17 June 2026, so it is open which one is newer. The app follows the page, the stricter source, until the User or the Permit of 2027 settles it.
 - **770**: the sketch forbids the north shore. How far the marked part reaches, only the signs tell, so its ends are approximate.
